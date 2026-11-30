@@ -18,6 +18,7 @@ import org.jetbrains.exposed.v1.r2dbc.insertAndGetId
 import org.jetbrains.exposed.v1.r2dbc.select
 import org.jetbrains.exposed.v1.r2dbc.update
 import java.math.BigDecimal
+import java.time.Instant
 import kotlin.uuid.Uuid
 import kotlin.uuid.toJavaUuid
 
@@ -249,5 +250,63 @@ class OrderExposedRepository : OrderRepository {
                         .maxOrNull(),
                 )
             }
+    }
+
+    override suspend fun findByStatus(status: String): List<Order> {
+        val orderRows = selectQuery()
+            .where { OrderTable.status eq status }
+            .orderBy(OrderTable.preferredDeparture to SortOrder.ASC)
+            .toList()
+
+        if (orderRows.isEmpty()) return emptyList()
+
+        val orderIds = orderRows.map { it[OrderTable.id].value }
+
+        val routesByOrderId = OrderRouteTable
+            .select(OrderRouteTable.columns)
+            .where { OrderRouteTable.orderId inList orderIds }
+            .map(ResultRow::toOrderRoute)
+            .toList()
+            .associateBy { it.orderId }
+
+        val cargoesByOrderId = OrderCargoTable
+            .select(OrderCargoTable.columns)
+            .where { OrderCargoTable.orderId inList orderIds }
+            .map(ResultRow::toOrderCargo)
+            .toList()
+            .associateBy { it.orderId }
+
+        return orderRows.map { row ->
+            val id = row[OrderTable.id].value
+            row.toOrder(
+                route = routesByOrderId[id],
+                cargo = cargoesByOrderId[id],
+            )
+        }
+    }
+
+    override suspend fun assignToTrainSet(
+        orderId: Uuid,
+        trainSetId: Uuid,
+        status: String,
+        totalPrice: BigDecimal,
+        locomotivePrice: BigDecimal,
+        loadDate: Instant,
+        unloadDate: Instant,
+    ) {
+        OrderTable.update({ OrderTable.id eq orderId }) {
+            it[OrderTable.trainSetId] = trainSetId
+            it[OrderTable.status] = status
+            it[OrderTable.totalPrice] = totalPrice
+            it[OrderTable.locomotivePrice] = locomotivePrice
+            it[OrderTable.loadDate] = loadDate
+            it[OrderTable.unloadDate] = unloadDate
+        }
+
+        OrderStatusHistoryTable.insert {
+            it[id] = Uuid.random()
+            it[OrderStatusHistoryTable.orderId] = orderId
+            it[OrderStatusHistoryTable.status] = status
+        }
     }
 }

@@ -10,6 +10,7 @@ import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.inList
+import org.jetbrains.exposed.v1.r2dbc.insert
 import org.jetbrains.exposed.v1.r2dbc.select
 import kotlin.uuid.Uuid
 
@@ -60,4 +61,18 @@ class TrainSetExposedRepository : TrainSetRepository {
             .map(ResultRow::toTrainSet)
             .toList()
             .firstOrNull()
+
+    override suspend fun create(trainSet: TrainSet): TrainSet {
+        TrainSetTable.insert {
+            it[id] = trainSet.id.value
+            it[locomotiveId] = trainSet.locomotiveId
+            it[stationFrom] = trainSet.stationFrom
+            it[stationTo] = trainSet.stationTo
+            it[code] = trainSet.code
+            it[departureDate] = trainSet.departureDate
+            it[arrivalDate] = trainSet.arrivalDate
+            it[expirationDate] = trainSet.expirationDate
+        }
+        return trainSet
+    }
 }

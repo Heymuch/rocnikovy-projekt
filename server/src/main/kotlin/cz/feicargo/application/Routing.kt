@@ -43,6 +43,7 @@ fun Application.routingModule() {
                 with(OrderRoutes.Delete) { delete() }
                 with(UserRoutes.Search) { get() }
                 with(UserRoutes.Block) { patch() }
+                with(TrainSetRoutes.Assemble) { post() }
             }
         }
     }

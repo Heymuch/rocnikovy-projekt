@@ -8,6 +8,7 @@ import cz.feicargo.order.usecase.GetOrderDetailUseCase
 import cz.feicargo.order.usecase.SearchOrdersUseCase
 import cz.feicargo.order.usecase.UpdateOrderUseCase
 import cz.feicargo.station.usecase.SearchForStationsUseCase
+import cz.feicargo.trainset.usecase.AssembleTrainSetsUseCase
 import cz.feicargo.trainset.usecase.GetTrainSetDetailUseCase
 import cz.feicargo.trainset.usecase.SearchTrainSetsUseCase
 import cz.feicargo.user.usecase.BlockUserUseCase
@@ -120,6 +121,12 @@ fun DependencyRegistry.useCases() {
         BlockUserUseCase(
             userRepository = resolve(),
             transactionManager = resolve(),
+        )
+    }
+
+    provide<AssembleTrainSetsUseCase> {
+        AssembleTrainSetsUseCase(
+            trainAssemblyService = resolve(),
         )
     }
 }

@@ -20,4 +20,8 @@ class TrainSets {
         val parent: TrainSets = TrainSets(),
         val id: String,
     )
+
+    @Serializable
+    @Resource("/assemble")
+    class Assemble(val parent: TrainSets = TrainSets())
 }

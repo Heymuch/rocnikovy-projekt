@@ -7,12 +7,16 @@ import kotlinx.serialization.Serializable
 data class LocomotiveDTO(
     val id: Long,
     val name: String,
+    val maxTowingWeight: Double,
+    val maxSpeed: Double,
     val fixedRentPrice: Double,
 )
 
 fun Locomotive.toDTO() =
     LocomotiveDTO(
-        this.id.value,
-        this.name,
+        id = this.id.value,
+        name = this.name,
+        maxTowingWeight = this.maxTowingWeight,
+        maxSpeed = this.maxSpeed,
         fixedRentPrice = this.fixedRentPrice,
     )

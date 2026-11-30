@@ -4,6 +4,8 @@ import cz.feicargo.order.service.OrderCalculationService
 import cz.feicargo.order.service.implementation.OrderCalculationServiceImpl
 import cz.feicargo.route.service.RouteService
 import cz.feicargo.route.service.implementation.RoutePostgresService
+import cz.feicargo.trainset.service.TrainAssemblyService
+import cz.feicargo.trainset.service.implementation.TrainAssemblyServiceImpl
 import io.ktor.server.plugins.di.DependencyRegistry
 
 fun DependencyRegistry.services() {
@@ -19,6 +21,17 @@ fun DependencyRegistry.services() {
             cargoTypeRepository = resolve(),
             wagonRepository = resolve(),
             locomotiveRepository = resolve(),
+            transactionManager = resolve(),
+        )
+    }
+
+    provide<TrainAssemblyService> {
+        TrainAssemblyServiceImpl(
+            orderRepository = resolve(),
+            trainSetRepository = resolve(),
+            wagonRepository = resolve(),
+            locomotiveRepository = resolve(),
+            routeService = resolve(),
             transactionManager = resolve(),
         )
     }

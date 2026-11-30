@@ -26,4 +26,14 @@ interface OrderRepository {
     suspend fun delete(id: Uuid): Boolean
     suspend fun selectStatusHistoryByOrderId(orderId: Uuid): List<OrderStatusHistory>
     suspend fun selectUserStats(userIds: List<Uuid>): Map<Uuid, UserOrderStats>
+    suspend fun findByStatus(status: String): List<Order>
+    suspend fun assignToTrainSet(
+        orderId: Uuid,
+        trainSetId: Uuid,
+        status: String,
+        totalPrice: BigDecimal,
+        locomotivePrice: BigDecimal,
+        loadDate: Instant,
+        unloadDate: Instant,
+    )
 }
