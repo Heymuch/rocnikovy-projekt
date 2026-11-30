@@ -1,4 +1,4 @@
-import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy, signal } from '@angular/core';
 import { MatToolbar } from '@angular/material/toolbar';
 import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
@@ -17,10 +17,13 @@ import { OidcSecurityService } from 'angular-auth-oidc-client';
 export class Navbar {
   readonly #authService = inject(AuthService);
   readonly #securityService = inject(OidcSecurityService);
+
   readonly isAdmin = this.#authService.isAdmin();
   readonly isCustomer = this.#authService.isCustomer();
   readonly isAuthenticated = this.#authService.isAuthenticated();
   readonly username = this.#authService.username;
+
+  readonly isMenuOpen = signal(false);
 
   currentLanguage = 'cs';
 
@@ -31,16 +34,28 @@ export class Navbar {
     this.currentLanguage = current || fallback || 'cs';
   }
 
-  toggleLanguage() {
-    this.currentLanguage = this.currentLanguage === 'cs' ? 'en' : 'cs';
+  toggleMenu(): void {
+    this.isMenuOpen.update(open => !open);
+  }
+
+  closeMenu(): void {
+    this.isMenuOpen.set(false);
+  }
+
+  toggleLanguage(): void {
+    this.currentLanguage =
+      this.currentLanguage === 'cs' ? 'en' : 'cs';
+
     this.translate.use(this.currentLanguage);
   }
 
   login(): void {
+    this.closeMenu();
     this.#securityService.authorize();
   }
 
   logout(): void {
+    this.closeMenu();
     this.#authService.logout();
   }
 }

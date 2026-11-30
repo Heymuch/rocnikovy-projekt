@@ -33,7 +33,7 @@
 }
 
 .departure-marker {
-  color: #32834f;
+  color: var(--app-station-start-color);
 }
 
 .arrival-marker {
@@ -45,8 +45,7 @@
   height: 24px;
   margin: -12px 0 12px 13px;
 
-  border-left: 2px dashed
-  var(--md-sys-color-outline-variant);
+  border-left: 2px dashed var(--md-sys-color-outline-variant);
 }
 
 @media (max-width: 600px) {
