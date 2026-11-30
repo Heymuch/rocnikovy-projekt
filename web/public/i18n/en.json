@@ -1,4 +1,174 @@
 {
+  "common": {
+    "fields": {
+      "name": "Name",
+      "status": "Status",
+      "cargoType": "Cargo type",
+      "route": "Route (from – to)",
+      "departure": "Departure",
+      "arrival": "Arrival",
+      "volume": "Volume",
+      "weight": "Weight",
+      "distance": "Distance",
+      "wagonCount": "Number of wagons",
+      "wagonType": "Wagon type",
+      "trainSetExpiration": "Train set expiration",
+      "date": "Date",
+      "time": "Time"
+    },
+    "messages": {
+      "loading": "Loading data…",
+      "loadError": "Failed to load data.",
+      "noData": "No data found."
+    },
+    "actions": {
+      "back": "Back",
+      "cancel": "Cancel",
+      "next": "Next"
+    }
+  },
+  "menu": {
+    "myOrders": "Order overview",
+    "newOrder": "New order",
+    "trainOverview": "Train overview",
+    "logout": "Log out",
+    "login": "Log in",
+    "navigation": "Navigation menu"
+  },
+  "home": {
+    "title": "Rail freight transport",
+    "description": "Welcome to the official portal for efficient management, planning, and optimization of rail freight transport.",
+    "features": {
+      "routeOptimization": {
+        "title": "Route optimization",
+        "description": "We utilize railway network data to find the most cost-effective routes and calculate estimated shipping prices."
+      },
+      "smartGrouping": {
+        "title": "Smart grouping",
+        "description": "We combine smaller orders into shared trains using an intelligent queue for maximum efficiency."
+      },
+      "clearSystem": {
+        "title": "Clear overview",
+        "description": "Track loading and unloading schedules as well as real-time statuses of your shipments all in one place."
+      }
+    }
+  },
+  "order": {
+    "fields": {
+      "code": "Order code",
+      "price": "Transport price",
+      "preferredDeparture": "Preferred departure",
+      "preferredArrival": "Preferred arrival",
+      "client": "Client"
+    },
+    "sections": {
+      "information": "Order information"
+    },
+    "statuses": {
+      "inQueue": "In queue",
+      "confirmed": "Confirmed",
+      "inTransit": "In transit",
+      "completed": "Completed",
+      "delivered": "Delivered"
+    },
+    "detail": {
+      "actions": {
+        "edit": "EDIT",
+        "cancel": "CANCEL ORDER",
+        "cancelling": "CANCELLING ORDER…",
+        "cancelConfirm": "Are you sure you want to cancel this order? This action cannot be undone.",
+        "cancelError": "The order could not be cancelled."
+      },
+      "routeLogistics": {
+        "title": "Route and logistics",
+        "actualDeparture": "Train departure",
+        "actualArrival": "Train arrival",
+        "loadStart": "Loading start",
+        "unloadStart": "Unloading start",
+        "assignedTrain": "Assigned train (ID)",
+        "unassigned": "Unassigned",
+        "assignedWagons": "Assigned wagons"
+      },
+      "statusHistory": {
+        "title": "Order history",
+        "currentStatus": "Current status",
+        "noHistory": "No order history available yet."
+      }
+    },
+    "creation": {
+      "description": "Enter the details of your requested freight transport.",
+      "orderName": "Order name",
+      "routeTitle": "Transport route",
+      "datesTitle": "Transport dates",
+      "departureInfo": "Departure can be scheduled at least {{ days }} days in advance.",
+      "summaryTitle": "Order summary",
+      "actions": {
+        "submit": "Create order"
+      },
+      "calculateError": "The transport price could not be calculated.",
+      "createError": "The order could not be created."
+    }
+  },
+  "train": {
+    "fields": {
+      "code": "Train code"
+    },
+    "statuses": {
+      "upcoming": "Scheduled",
+      "departed": "Departed"
+    },
+    "detail": {
+      "routeInfo": {
+        "title": "Route and train parameters",
+        "departure": "Actual departure",
+        "arrival": "Actual arrival",
+        "locomotiveType": "Locomotive type",
+        "totalPrice": "Total price"
+      },
+      "orders": {
+        "title": "Assigned orders"
+      }
+    }
+  },
+  "cargoTypes": {
+    "WOOD": "Wood",
+    "COAL": "Coal",
+    "IRON_ORE": "Iron ore",
+    "BULK_MATERIALS": "Bulk materials",
+    "LIQUID_CHEMICALS": "Liquid chemicals"
+  },
+  "stationCombobox": {
+    "stationFrom": "Departure station",
+    "stationTo": "Destination station",
+    "search": "Search for a station…",
+    "noResults": "No stations found.",
+    "loadMore": "Load more records"
+  },
+  "routeMap": {
+    "title": "Route map",
+    "noRoute": "Route is not available."
+  },
+  "pagination": {
+    "itemsPerPage": "Items per page:",
+    "nextPage": "Next page",
+    "previousPage": "Previous page",
+    "firstPage": "First page",
+    "lastPage": "Last page",
+    "of": "of",
+    "ariaLabel": "Table pagination"
+  },
+  "validation": {
+    "required": "This field is required.",
+    "maxLength": "Maximum length is {{ max }} characters.",
+    "min": "Minimum value is {{ min }}.",
+    "max": "Maximum value is {{ max }}.",
+    "invalidDate": "Please enter a valid date.",
+    "invalidTime": "Please enter a valid time.",
+    "minDepartureDate": "Date must be at least {{ days }} days in advance.",
+    "arrivalBeforeDeparture": "Arrival must be after departure.",
+    "dateTooEarly": "Selected date is too early.",
+    "invalid": "Invalid value."
+  },
   "codeOrder": "Order Code",
   "name": "Name",
   "status": "Status",
@@ -9,43 +179,12 @@
   "loading": "Loading data…",
   "loadError": "Failed to load data.",
   "noData": "No data found.",
-  "cargoTypes": {
-    "WOOD": "Wood",
-    "COAL": "Coal",
-    "IRON_ORE": "Iron ore",
-    "BULK_MATERIALS": "Bulk materials",
-    "LIQUID_CHEMICALS": "Liquid chemicals"
-  },
-  "home": {
-    "title": "Rail Freight Transport",
-    "description": "Welcome to the official portal for efficient management, planning, and optimization of rail freight transport.",
-    "features": {
-      "routeOptimization": {
-        "title": "Route Optimization",
-        "description": "We utilize railway network data to find the most cost-effective routes and calculate estimated shipping prices."
-      },
-      "smartGrouping": {
-        "title": "Smart Grouping",
-        "description": "We combine smaller orders into shared trains using an intelligent queue for maximum efficiency."
-      },
-      "clearSystem": {
-        "title": "Clear Overview",
-        "description": "Track loading and unloading schedules as well as real-time statuses of your shipments all in one place."
-      }
-    }
-  },
-  "menu": {
-    "myOrders": "My Orders",
-    "newOrder": "New Order",
-    "trainOverview": "Train Overview",
-    "logout": "Log Out",
-    "login": "Log In"
-  },
   "orderStatuses": {
-    "inQueue": "In Queue",
+    "inQueue": "In queue",
     "confirmed": "Confirmed",
-    "inTransit": "In Transit",
-    "completed": "Completed"
+    "inTransit": "In transit",
+    "completed": "Completed",
+    "delivered": "Delivered"
   },
   "orderDetail": {
     "back": "Back",
@@ -55,7 +194,7 @@
       "cancelling": "CANCELLING ORDER...",
       "cancelConfirm": "Are you sure you want to cancel this order? This action cannot be undone.",
       "cancelError": "The order could not be cancelled."
-  },
+    },
     "cargoInfo": {
       "title": "Order Information",
       "client": "Client",
@@ -110,38 +249,6 @@
       "departed": "Departed"
     }
   },
-  "validation": {
-    "required": "This field is required.",
-    "maxLength": "Maximum length is {{ max }} characters.",
-    "min": "Minimum value is {{ min }}.",
-    "max": "Maximum value is {{ max }}.",
-    "invalidDate": "Please enter a valid date.",
-    "invalidTime": "Please enter a valid time.",
-    "minDepartureDate": "Date must be at least {{ days }} days in advance.",
-    "arrivalBeforeDeparture": "Arrival must be after departure.",
-    "dateTooEarly": "Selected date is too early.",
-    "invalid": "Invalid value."
-  },
-  "routeMap": {
-    "title": "Route Map",
-    "noRoute": "Route is not available"
-  },
-  "pagination": {
-    "itemsPerPage": "Items per page:",
-    "nextPage": "Next page",
-    "previousPage": "Previous page",
-    "firstPage": "First page",
-    "lastPage": "Last page",
-    "of": "of",
-    "ariaLabel": "Table pagination"
-  },
-  "stationCombobox": {
-    "stationFrom": "Departure station",
-    "stationTo": "Destination station",
-    "search": "Search for a station...",
-    "noResults": "No stations found.",
-    "loadMore": "Load more records"
-  },
   "volume": "Volume",
   "weight": "Weight",
   "preferredDepartureDate": "Date",
@@ -156,13 +263,21 @@
     "departureInfo": "Departure can be scheduled at least {{ days }} days in advance.",
     "actions": {
       "cancel": "Cancel",
-      "next": "Next"
-    }
+      "next": "Next",
+      "submit": "Create order",
+      "back": "Back"
+    },
+    "summaryTitle": "Order summary",
+    "calculateError": "The transport price could not be calculated.",
+    "createError": "The order could not be created.",
+    "wagonCount": "Number of wagons",
+    "wagonType": "Wagon type"
   },
+  "navigation": "Navigation menu",
   "actions": {
     "edit": "EDIT",
     "cancel": "CANCEL ORDER",
-    "cancelling": "CANCELLING ORDER...",
+    "cancelling": "CANCELLING ORDER…",
     "cancelConfirm": "Are you sure you want to cancel this order? This action cannot be undone.",
     "cancelError": "The order could not be cancelled."
   }

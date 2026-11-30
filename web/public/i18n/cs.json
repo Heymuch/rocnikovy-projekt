@@ -1,20 +1,39 @@
 {
-  "codeOrder": "Kód objednávky",
-  "name": "Název",
-  "status": "Stav",
-  "cargoType": "Typ zboží",
-  "route": "Trasa (Odkud - Kam)",
-  "departureDate": "Odjezd",
-  "arrivalDate": "Příjezd",
-  "loading": "Načítání dat…",
-  "loadError": "Nepodařilo se načíst data.",
-  "noData": "Nebyla nalezena žádná data.",
-  "cargoTypes": {
-    "WOOD": "Dřevo",
-    "COAL": "Uhlí",
-    "IRON_ORE": "Železná ruda",
-    "BULK_MATERIALS": "Sypké materiály",
-    "LIQUID_CHEMICALS": "Kapalné chemikálie"
+  "common": {
+    "fields": {
+      "name": "Název",
+      "status": "Stav",
+      "cargoType": "Typ zboží",
+      "route": "Trasa (odkud – kam)",
+      "departure": "Odjezd",
+      "arrival": "Příjezd",
+      "volume": "Objem",
+      "weight": "Hmotnost",
+      "distance": "Vzdálenost",
+      "wagonCount": "Počet vagónů",
+      "wagonType": "Typ vagónů",
+      "trainSetExpiration": "Expirace soupravy",
+      "date": "Datum",
+      "time": "Čas"
+    },
+    "messages": {
+      "loading": "Načítání dat…",
+      "loadError": "Nepodařilo se načíst data.",
+      "noData": "Nebyla nalezena žádná data."
+    },
+    "actions": {
+      "back": "Zpět",
+      "cancel": "Zrušit",
+      "next": "Další"
+    }
+  },
+  "menu": {
+    "myOrders": "Přehled objednávek",
+    "newOrder": "Nová objednávka",
+    "trainOverview": "Přehled vlaků",
+    "logout": "Odhlásit se",
+    "login": "Přihlásit se",
+    "navigation": "Navigační menu"
   },
   "home": {
     "title": "Nákladní železniční doprava",
@@ -34,18 +53,138 @@
       }
     }
   },
-  "menu": {
-    "myOrders": "Přehled objednávek",
-    "newOrder": "Nová objednávka",
-    "trainOverview": "Přehled vlaků",
-    "logout": "Odhlásit se",
-    "login": "Přihlásit se"
+  "order": {
+    "fields": {
+      "code": "Kód objednávky",
+      "price": "Cena přepravy",
+      "preferredDeparture": "Preferovaný odjezd",
+      "preferredArrival": "Preferovaný příjezd",
+      "client": "Zadavatel"
+    },
+    "sections": {
+      "information": "Informace o objednávce"
+    },
+    "statuses": {
+      "inQueue": "Čeká ve frontě",
+      "confirmed": "Potvrzená",
+      "inTransit": "V přepravě",
+      "completed": "Dokončená",
+      "delivered": "Doručená"
+    },
+    "detail": {
+      "actions": {
+        "edit": "EDITOVAT",
+        "cancel": "ZRUŠIT OBJEDNÁVKU",
+        "cancelling": "RUŠENÍ OBJEDNÁVKY…",
+        "cancelConfirm": "Opravdu chcete zrušit tuto objednávku? Tuto akci nelze vrátit zpět.",
+        "cancelError": "Objednávku se nepodařilo zrušit."
+      },
+      "routeLogistics": {
+        "title": "Trasa a logistika",
+        "actualDeparture": "Odjezd vlaku",
+        "actualArrival": "Příjezd vlaku",
+        "loadStart": "Začátek nakládání",
+        "unloadStart": "Začátek vykládání",
+        "assignedTrain": "Přiřazený vlak (ID)",
+        "unassigned": "Nepřiřazeno",
+        "assignedWagons": "Přiřazené vagóny"
+      },
+      "statusHistory": {
+        "title": "Historie objednávky",
+        "currentStatus": "Aktuální stav",
+        "noHistory": "Historie objednávky zatím není k dispozici."
+      }
+    },
+    "creation": {
+      "description": "Vyplňte údaje o požadované přepravě zboží.",
+      "orderName": "Název objednávky",
+      "routeTitle": "Trasa přepravy",
+      "datesTitle": "Termíny přepravy",
+      "departureInfo": "Odjezd je možné naplánovat nejdříve za {{ days }} dní.",
+      "summaryTitle": "Souhrn objednávky",
+      "actions": {
+        "submit": "Vytvořit objednávku"
+      },
+      "calculateError": "Nepodařilo se vypočítat cenu přepravy.",
+      "createError": "Objednávku se nepodařilo vytvořit."
+    }
   },
+  "train": {
+    "fields": {
+      "code": "Kód vlaku"
+    },
+    "statuses": {
+      "upcoming": "Plánovaný",
+      "departed": "Odjetý"
+    },
+    "detail": {
+      "routeInfo": {
+        "title": "Trasa a parametry vlaku",
+        "departure": "Skutečný odjezd",
+        "arrival": "Skutečný příjezd",
+        "locomotiveType": "Typ lokomotivy",
+        "totalPrice": "Celková cena"
+      },
+      "orders": {
+        "title": "Přiřazené objednávky"
+      }
+    }
+  },
+  "cargoTypes": {
+    "WOOD": "Dřevo",
+    "COAL": "Uhlí",
+    "IRON_ORE": "Železná ruda",
+    "BULK_MATERIALS": "Sypké materiály",
+    "LIQUID_CHEMICALS": "Kapalné chemikálie"
+  },
+  "stationCombobox": {
+    "stationFrom": "Výchozí stanice",
+    "stationTo": "Cílová stanice",
+    "search": "Vyhledat stanici…",
+    "noResults": "Nebyly nalezeny žádné stanice.",
+    "loadMore": "Načíst další záznamy"
+  },
+  "routeMap": {
+    "title": "Mapa trasy",
+    "noRoute": "Trasa není k dispozici."
+  },
+  "pagination": {
+    "itemsPerPage": "Záznamů na stránku:",
+    "nextPage": "Další stránka",
+    "previousPage": "Předchozí stránka",
+    "firstPage": "První stránka",
+    "lastPage": "Poslední stránka",
+    "of": "z",
+    "ariaLabel": "Stránkování tabulky"
+  },
+  "validation": {
+    "required": "Toto pole je povinné.",
+    "maxLength": "Maximální délka je {{ max }} znaků.",
+    "min": "Minimální hodnota je {{ min }}.",
+    "max": "Maximální hodnota je {{ max }}.",
+    "invalidDate": "Zadejte platné datum.",
+    "invalidTime": "Zadejte platný čas.",
+    "minDepartureDate": "Termín musí být alespoň {{ days }} dní dopředu.",
+    "arrivalBeforeDeparture": "Příjezd musí být až po odjezdu.",
+    "dateTooEarly": "Zvolené datum je příliš brzy.",
+    "invalid": "Neplatná hodnota."
+  },
+  "codeOrder": "Kód objednávky",
+  "name": "Název",
+  "status": "Stav",
+  "cargoType": "Typ zboží",
+  "route": "Trasa (Odkud - Kam)",
+  "departureDate": "Odjezd",
+  "arrivalDate": "Příjezd",
+  "loading": "Načítání dat…",
+  "loadError": "Nepodařilo se načíst data.",
+  "noData": "Nebyla nalezena žádná data.",
   "orderStatuses": {
     "inQueue": "Čeká ve frontě",
     "confirmed": "Potvrzená",
     "inTransit": "V přepravě",
-    "completed": "Dokončená"
+    "completed": "Dokončená",
+    "delivered": "Doručená"
   },
   "orderDetail": {
     "back": "Zpět",
@@ -55,7 +194,7 @@
       "cancelling": "RUŠENÍ OBJEDNÁVKY...",
       "cancelConfirm": "Opravdu chcete zrušit tuto objednávku? Tuto akci nelze vrátit zpět.",
       "cancelError": "Objednávku se nepodařilo zrušit."
-  },
+    },
     "cargoInfo": {
       "title": "Informace o objednávce",
       "client": "Zadavatel",
@@ -110,38 +249,6 @@
       "departed": "Odjetý"
     }
   },
-  "validation": {
-    "required": "Toto pole je povinné.",
-    "maxLength": "Maximální délka je {{ max }} znaků.",
-    "min": "Minimální hodnota je {{ min }}.",
-    "max": "Maximální hodnota je {{ max }}.",
-    "invalidDate": "Zadejte platné datum.",
-    "invalidTime": "Zadejte platný čas.",
-    "minDepartureDate": "Termín musí být alespoň {{ days }} dní dopředu.",
-    "arrivalBeforeDeparture": "Příjezd musí být až po odjezdu.",
-    "dateTooEarly": "Zvolené datum je příliš brzy.",
-    "invalid": "Neplatná hodnota."
-  },
-  "routeMap": {
-    "title": "Mapa trasy",
-    "noRoute": "Trasa není k dispozici"
-  },
-  "pagination": {
-    "itemsPerPage": "Záznamů na stránku:",
-    "nextPage": "Další stránka",
-    "previousPage": "Předchozí stránka",
-    "firstPage": "První stránka",
-    "lastPage": "Poslední stránka",
-    "of": "z",
-    "ariaLabel": "Stránkování tabulky"
-  },
-  "stationCombobox": {
-    "stationFrom": "Výchozí stanice",
-    "stationTo": "Cílová stanice",
-    "search": "Vyhledat stanici...",
-    "noResults": "Nebyly nalezeny žádné stanice.",
-    "loadMore": "Načíst další záznamy"
-  },
   "volume": "Objem",
   "weight": "Hmotnost",
   "preferredDepartureDate": "Datum",
@@ -156,7 +263,22 @@
     "departureInfo": "Odjezd je možné naplánovat nejdříve za {{ days }} dní.",
     "actions": {
       "cancel": "Zrušit",
-      "next": "Další"
-    }
+      "next": "Další",
+      "submit": "Vytvořit objednávku",
+      "back": "Zpět"
+    },
+    "summaryTitle": "Souhrn objednávky",
+    "calculateError": "Nepodařilo se vypočítat cenu přepravy.",
+    "createError": "Objednávku se nepodařilo vytvořit.",
+    "wagonCount": "Počet vagónů",
+    "wagonType": "Typ vagónů"
+  },
+  "navigation": "Navigační menu",
+  "actions": {
+    "edit": "EDITOVAT",
+    "cancel": "ZRUŠIT OBJEDNÁVKU",
+    "cancelling": "RUŠENÍ OBJEDNÁVKY…",
+    "cancelConfirm": "Opravdu chcete zrušit tuto objednávku? Tuto akci nelze vrátit zpět.",
+    "cancelError": "Objednávku se nepodařilo zrušit."
   }
 }
