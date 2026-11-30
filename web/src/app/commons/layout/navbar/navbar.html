@@ -1,41 +1,138 @@
-<mat-toolbar class="app-toolbar-sticky">
-  <a routerLink="/" class="logo-link">
-    <img src="logo.png" alt="Logo aplikace" class="app-logo">
+<mat-toolbar
+  class="app-toolbar-sticky"
+  (keydown.escape)="closeMenu()">
+
+  <!-- Logo aplikace -->
+  <a
+    routerLink="/"
+    class="logo-link"
+    (click)="closeMenu()">
+
+    <img
+      src="logo.png"
+      alt="FEICargo"
+      class="app-logo">
+
   </a>
 
-  @if (isAuthenticated) {
-    <a mat-button routerLink="/my-orders">{{ 'menu.myOrders' | translate }}</a>
-  }
-  @if (isCustomer) {
-    <a mat-button routerLink="/new-order">{{ 'menu.newOrder' | translate }}</a>
-  }
-    @if (isAdmin) {
-      <a mat-button routerLink="/train-overview">{{ 'menu.trainOverview' | translate }}</a>
-    }
+  <!-- Hamburger menu -->
+  <button
+    type="button"
+    mat-button
+    class="navbar-menu-toggle"
+    [attr.aria-expanded]="isMenuOpen()"
+    [attr.aria-label]="'menu.navigation' | translate"
+    aria-controls="navbar-content"
+    (click)="toggleMenu()">
 
+    <mat-icon>
+      {{ isMenuOpen() ? 'close' : 'menu' }}
+    </mat-icon>
 
-  <span class="spacer"></span>
-
-  @if (isAuthenticated && username()) {
-    <div class="navbar-user">
-      <mat-icon aria-hidden="true">account_circle</mat-icon>
-      <span class="navbar-username">{{ username() }}</span>
-    </div>
-  }
-
-  <button type="button" mat-button (click)="toggleLanguage()">
-    <mat-icon>language</mat-icon>
-    {{ currentLanguage === 'cs' ? 'EN' : 'CS' }}
   </button>
 
-  @if (isAuthenticated) {
-    <button type="button" mat-button class="logout-btn" (click)="logout()">
-      <mat-icon class="logout-icon">logout</mat-icon>
-      <span class="logout-text">Odhlásit se</span>
+  <!-- Obsah navigace -->
+  <nav
+    id="navbar-content"
+    class="navbar-content"
+    [class.menu-open]="isMenuOpen()"
+    [attr.aria-label]="'menu.navigation' | translate">
+
+    @if (isAuthenticated) {
+      <a
+        mat-button
+        routerLink="/my-orders"
+        (click)="closeMenu()">
+
+        {{ 'menu.myOrders' | translate }}
+
+      </a>
+    }
+
+    @if (isCustomer) {
+      <a
+        mat-button
+        routerLink="/new-order"
+        (click)="closeMenu()">
+
+        {{ 'menu.newOrder' | translate }}
+
+      </a>
+    }
+
+    @if (isAdmin) {
+      <a
+        mat-button
+        routerLink="/train-overview"
+        (click)="closeMenu()">
+
+        {{ 'menu.trainOverview' | translate }}
+
+      </a>
+    }
+
+    <span class="spacer"></span>
+
+    <!-- Přihlášený uživatel -->
+    @if (isAuthenticated && username()) {
+      <div class="navbar-user">
+
+        <mat-icon aria-hidden="true">
+          account_circle
+        </mat-icon>
+
+        <span class="navbar-username">
+          {{ username() }}
+        </span>
+
+      </div>
+    }
+
+    <!-- Přepínání jazyka -->
+    <button
+      type="button"
+      mat-button
+      (click)="toggleLanguage()">
+
+      <mat-icon>language</mat-icon>
+
+      {{ currentLanguage === 'cs' ? 'EN' : 'CS' }}
+
     </button>
-  } @else {
-    <button type="button" mat-button (click)="login()">
-      <mat-icon>login</mat-icon>
-    </button>
-  }
+
+    <!-- Přihlášení a odhlášení -->
+    @if (isAuthenticated) {
+      <button
+        type="button"
+        mat-button
+        class="logout-btn"
+        [attr.aria-label]="'menu.logout' | translate"
+        (click)="logout()">
+
+        <mat-icon class="logout-icon">logout</mat-icon>
+
+        <span class="logout-text">
+          {{ 'menu.logout' | translate }}
+        </span>
+
+      </button>
+    } @else {
+      <button
+        type="button"
+        mat-button
+        class="login-btn"
+        [attr.aria-label]="'menu.login' | translate"
+        (click)="login()">
+
+        <mat-icon>login</mat-icon>
+
+        <span class="login-text">
+          {{ 'menu.login' | translate }}
+        </span>
+
+      </button>
+    }
+
+  </nav>
+
 </mat-toolbar>

@@ -1,61 +1,49 @@
+/* Order detail: asymmetric desktop grid. */
 .page-container {
   padding-top: 2.5rem;
 }
 
-/* Order detail layout */
-
 .order-detail-grid {
-  display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   grid-template-areas:
-    "info info logistics logistics"
-    "history map map map";
-
-  align-items: stretch;
-  gap: 2rem;
+    'info info logistics logistics'
+    'history map map map';
 }
-
-/* Grid areas */
 
 .order-info-card {
   grid-area: info;
 }
-
 .logistics-card {
   grid-area: logistics;
 }
-
 .history-card {
   grid-area: history;
 }
-
 .map-card {
   grid-area: map;
 }
 
-.order-info-card,
-.logistics-card,
-.history-card,
-.map-card {
-  min-width: 0;
-}
-
-/* Route map */
-
-.map-content {
-  margin-top: 1rem;
-  min-height: 400px;
-}
-
-/* Responsive adjustments */
-
 @media (max-width: 900px) {
+  .page-container {
+    padding-top: 2rem;
+  }
   .order-detail-grid {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      "info"
-      "logistics"
-      "history"
-      "map";
+    grid-template-areas: 'info' 'logistics' 'history' 'map';
+  }
+}
+
+@media (max-width: 600px) {
+  .page-container {
+    padding-top: 1.5rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .page-container {
+    padding-top: 1rem;
+  }
+  .order-detail-grid {
+    gap: 0.75rem;
   }
 }
