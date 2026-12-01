@@ -1,46 +1,6 @@
-/* Train detail: assigned-order card and framed map. */
-.orders-card {
-  padding-block: 1.5rem;
-
-  .card-title {
-    padding-inline: 2rem;
-  }
-}
-
+// Mapa vyplní zbytek výšky karty vedle parametrů vlaku.
 .map-content {
   display: flex;
-  flex-direction: column;
   flex: 1;
-  padding: 0 !important;
-  overflow: hidden;
-  border: var(--app-border);
-  border-radius: var(--app-radius-sm);
-  background: var(--md-sys-color-surface-container-low);
-}
-
-@media (max-width: 900px) {
-  .grid-cards {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .orders-card {
-    .card-title {
-      padding-inline: 1rem;
-    }
-  }
-}
-
-@media (max-width: 600px) {
-  .orders-card {
-    margin-top: 1rem;
-    padding-block: 1rem;
-    .card-title {
-      padding-inline: 0;
-    }
-  }
-}
-
-@media (max-width: 380px) {
-  .orders-card {
-    margin-top: 0.75rem;
-  }
+  flex-direction: column;
 }

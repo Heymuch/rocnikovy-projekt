@@ -111,9 +111,9 @@ export class RouteMap implements AfterViewInit, OnDestroy {
         point.longitude
       ]);
 
-    // Bílý obrys trasy
+    // Obrys trasy
     L.polyline(coordinates, {
-      color: '#ffffff',
+      color: this.themeColor('--mat-sys-surface-container-lowest'),
       weight: 9,
       opacity: 0.95,
       smoothFactor: 1,
@@ -124,7 +124,7 @@ export class RouteMap implements AfterViewInit, OnDestroy {
 
     // Hlavní zvýrazněná trasa
     const polyline = L.polyline(coordinates, {
-      color: '#00677b',
+      color: this.themeColor('--mat-sys-primary'),
       weight: 5,
       opacity: 1,
       smoothFactor: 1,
@@ -136,10 +136,10 @@ export class RouteMap implements AfterViewInit, OnDestroy {
     const end = coordinates[coordinates.length - 1];
 
     // Výchozí stanice
-    this.addStationMarker(start, stationFrom, '#2e7d32');
+    this.addStationMarker(start, stationFrom, this.themeColor('--app-station-start-color'));
 
     // Cílová stanice
-    this.addStationMarker(end, stationTo, '#c62828');
+    this.addStationMarker(end, stationTo, this.themeColor('--app-station-end-color'));
 
     this.map.invalidateSize();
 
@@ -147,6 +147,19 @@ export class RouteMap implements AfterViewInit, OnDestroy {
       padding: [50, 50],
       maxZoom: 15
     });
+  }
+
+  /**
+   * Barvy mapy se berou z theme, aby odpovídaly světlému i tmavému režimu.
+   * Tokeny jsou definované přes light-dark(), proto se hodnota nechá prohlížečem
+   * vyhodnotit jako `color` a přečte se výsledná rgb() barva.
+   */
+  private themeColor(token: string): string {
+    const element = this.mapContainer.nativeElement;
+    element.style.color = `var(${token})`;
+    const color = getComputedStyle(element).color;
+    element.style.removeProperty('color');
+    return color;
   }
 
   private addStationMarker(
@@ -161,7 +174,7 @@ export class RouteMap implements AfterViewInit, OnDestroy {
 
     const marker = L.circleMarker(coordinates, {
       radius: 8,
-      color: '#ffffff',
+      color: this.themeColor('--mat-sys-surface-container-lowest'),
       weight: 3,
       fillColor: color,
       fillOpacity: 1

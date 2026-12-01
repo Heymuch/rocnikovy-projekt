@@ -12,6 +12,7 @@ import {
   MatPaginatorModule,
   PageEvent
 } from '@angular/material/paginator';
+import { StateMessage } from 'src/app/commons/ui/state-message/state-message';
 import { PaginatedTableDirective } from 'src/app/commons/directives/paginated-table.directive';
 
 @Component({
@@ -20,11 +21,11 @@ import { PaginatedTableDirective } from 'src/app/commons/directives/paginated-ta
     OrdersTable,
     TranslatePipe,
     MatPaginatorModule,
-    PaginatedTableDirective
+    PaginatedTableDirective,
+    StateMessage,
   ],
   templateUrl: './my-orders.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './my-orders.scss',
 })
 export class MyOrders implements OnInit {
 

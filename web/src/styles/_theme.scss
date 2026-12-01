@@ -1,0 +1,52 @@
+@use '@angular/material' as mat;
+@use 'theme-colors' as colors;
+
+// Angular Material theme (M3). Generuje všechny `--mat-sys-*` tokeny
+// (barvy, typografie, tvary, elevace), které používají Material komponenty
+// i naše vlastní styly.
+html {
+  // `light` = jen světlý režim, `light dark` = podle nastavení systému.
+  color-scheme: light;
+
+  @include mat.theme(
+    (
+      color: (
+        primary: colors.$primary-palette,
+        tertiary: colors.$tertiary-palette,
+      ),
+      typography: Inter,
+      density: 0,
+    )
+  );
+}
+
+// Vlastní tokeny aplikace – vše, co Material theme nepokrývá.
+:root {
+  // Layout
+  --app-content-width: 1500px;
+  --app-content-wide-width: 1536px;
+  --app-page-gutter: 1.5rem;
+  --app-grid-gap: 2rem;
+  --app-navbar-height: 64px;
+  --app-touch-target: 44px;
+  --app-map-height: 400px;
+
+  // Tvary a efekty
+  --app-radius-sm: 0.5rem;
+  --app-radius-md: 0.75rem;
+  --app-radius-lg: 1rem;
+  --app-border: 1px solid var(--mat-sys-outline-variant);
+  --app-shadow-card: 0 2px 8px rgb(0 0 0 / 5%);
+  --app-shadow-hover: 0 8px 18px rgb(0 0 0 / 7%);
+  --app-transition: 180ms ease;
+
+  // Doménové barvy (light-dark() přepíná podle color-scheme)
+  --app-status-queue-bg: light-dark(rgb(255 240 203), rgb(92 66 0));
+  --app-status-queue-text: light-dark(rgb(121 83 0), rgb(255 222 160));
+  --app-status-confirmed-bg: light-dark(rgb(217 240 222), rgb(23 76 44));
+  --app-status-confirmed-text: light-dark(rgb(36 91 53), rgb(178 239 192));
+  --app-status-upcoming-bg: light-dark(rgb(220 203 255), rgb(60 22 130));
+  --app-status-upcoming-text: light-dark(rgb(84 38 166), rgb(220 203 255));
+  --app-station-start-color: light-dark(rgb(50 131 79), rgb(120 220 150));
+  --app-station-end-color: var(--mat-sys-error);
+}

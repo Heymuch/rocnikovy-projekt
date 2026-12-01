@@ -1,0 +1,118 @@
+@use '@angular/material' as mat;
+@use 'breakpoints' as bp;
+
+// Tabulky (table mat-table class="app-table" uvnitř .table-container)
+
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+  border: var(--app-border);
+  border-radius: var(--app-radius-md);
+  background: var(--mat-sys-surface-container-lowest);
+  box-shadow: var(--app-shadow-card);
+  scrollbar-width: thin;
+}
+
+.app-table {
+  @include mat.table-overrides(
+    (
+      background-color: transparent,
+      header-headline-color: var(--mat-sys-on-surface-variant),
+      header-headline-size: 0.75rem,
+      header-headline-weight: 700,
+      row-item-label-text-size: 0.9rem,
+      row-item-outline-color: var(--mat-sys-surface-container),
+    )
+  );
+
+  .mat-mdc-header-cell,
+  .mat-mdc-cell {
+    padding: 1rem 1.5rem;
+  }
+
+  .mat-mdc-header-cell {
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .mat-mdc-row {
+    cursor: pointer;
+    transition: background-color var(--app-transition);
+
+    &:hover {
+      background: var(--mat-sys-surface-container-low);
+    }
+  }
+
+  .mat-column-code {
+    color: var(--mat-sys-primary);
+    font-weight: 600;
+  }
+
+  .empty-state {
+    padding: 4rem 2rem;
+    color: var(--mat-sys-outline);
+    font-style: italic;
+    text-align: center;
+  }
+
+  @include bp.down(md) {
+    .mat-mdc-header-cell,
+    .mat-mdc-cell {
+      padding: 0.875rem 1rem;
+      white-space: nowrap;
+    }
+
+    .mat-column-name,
+    .mat-column-route {
+      min-width: 180px;
+      white-space: normal;
+    }
+  }
+
+  @include bp.down(sm) {
+    .mat-mdc-header-cell,
+    .mat-mdc-cell {
+      padding: 0.75rem;
+    }
+  }
+}
+
+// Tabulka se stránkováním (direktiva appPaginatedTable přidá třídu)
+
+.paginated-table {
+  display: block;
+  overflow: hidden;
+  border: var(--app-border);
+  border-radius: var(--app-radius-md);
+  background: var(--mat-sys-surface-container-lowest);
+  box-shadow: var(--app-shadow-card);
+
+  .table-container {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .mat-mdc-paginator {
+    border-top: 2px solid var(--mat-sys-surface-container-high);
+  }
+}
+
+.mat-mdc-paginator {
+  @include mat.paginator-overrides(
+    (
+      container-background-color: var(--mat-sys-surface-container-lowest),
+      container-size: 64px,
+    )
+  );
+
+  @include bp.down(sm) {
+    .mat-mdc-paginator-container {
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.75rem 0.5rem;
+    }
+  }
+}

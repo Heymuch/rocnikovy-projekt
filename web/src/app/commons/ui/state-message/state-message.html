@@ -1,0 +1,15 @@
+@switch (state()) {
+  @case ('loading') {
+    <mat-progress-spinner mode="indeterminate" diameter="32" />
+  }
+  @case ('error') {
+    <mat-icon aria-hidden="true">error_outline</mat-icon>
+  }
+  @default {
+    <mat-icon aria-hidden="true">inbox</mat-icon>
+  }
+}
+
+<p>{{ messageKey() | translate }}</p>
+
+<ng-content />

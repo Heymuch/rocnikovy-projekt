@@ -1,0 +1,20 @@
+@use 'sass:map';
+
+// Jediné místo, kde jsou definované breakpointy aplikace.
+// Desktop-first: mixin `down` platí pro šířku MENŠÍ nebo rovnou breakpointu.
+$breakpoints: (
+  xs: 380px,
+  sm: 600px,
+  md: 900px,
+  lg: 1200px,
+);
+
+@mixin down($name) {
+  @if not map.has-key($breakpoints, $name) {
+    @error 'Neznámý breakpoint `#{$name}`. Povolené: #{map.keys($breakpoints)}';
+  }
+
+  @media (max-width: map.get($breakpoints, $name)) {
+    @content;
+  }
+}

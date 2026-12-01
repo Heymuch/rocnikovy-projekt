@@ -15,6 +15,7 @@ import {
   PageEvent
 } from '@angular/material/paginator';
 
+import { StateMessage } from 'src/app/commons/ui/state-message/state-message';
 import { PaginatedTableDirective } from 'src/app/commons/directives/paginated-table.directive';
 
 @Component({
@@ -23,11 +24,11 @@ import { PaginatedTableDirective } from 'src/app/commons/directives/paginated-ta
     TrainTable,
     TranslatePipe,
     MatPaginatorModule,
-    PaginatedTableDirective
+    PaginatedTableDirective,
+    StateMessage,
   ],
   templateUrl: './train-overview.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './train-overview.scss',
 })
 export class TrainOverview implements OnInit {
 

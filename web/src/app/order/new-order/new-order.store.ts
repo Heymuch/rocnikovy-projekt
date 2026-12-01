@@ -70,7 +70,7 @@ export const NewOrderStore = signalStore(
 
                   patchState(state, {
                     isCalculating: false,
-                    error: 'newOrder.calculateError',
+                    error: 'order.form.calculateError',
                   });
                 },
               }),
@@ -104,7 +104,7 @@ export const NewOrderStore = signalStore(
 
                   patchState(state, {
                     isSubmitting: false,
-                    error: 'newOrder.createError',
+                    error: 'order.form.createError',
                   });
                 },
               }),

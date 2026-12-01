@@ -1,49 +1,30 @@
-/* Order detail: asymmetric desktop grid. */
-.page-container {
-  padding-top: 2.5rem;
-}
+@use 'styles/breakpoints' as bp;
 
-.order-detail-grid {
+// Asymetrická mřížka detailu objednávky
+.detail-grid {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   grid-template-areas:
     'info info logistics logistics'
     'history map map map';
-}
 
-.order-info-card {
-  grid-area: info;
-}
-.logistics-card {
-  grid-area: logistics;
-}
-.history-card {
-  grid-area: history;
-}
-.map-card {
-  grid-area: map;
-}
-
-@media (max-width: 900px) {
-  .page-container {
-    padding-top: 2rem;
-  }
-  .order-detail-grid {
+  @include bp.down(md) {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: 'info' 'logistics' 'history' 'map';
   }
 }
 
-@media (max-width: 600px) {
-  .page-container {
-    padding-top: 1.5rem;
-  }
+.info-card {
+  grid-area: info;
 }
 
-@media (max-width: 380px) {
-  .page-container {
-    padding-top: 1rem;
-  }
-  .order-detail-grid {
-    gap: 0.75rem;
-  }
+.logistics-card {
+  grid-area: logistics;
+}
+
+.history-card {
+  grid-area: history;
+}
+
+.map-card {
+  grid-area: map;
 }

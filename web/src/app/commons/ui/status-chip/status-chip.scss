@@ -1,0 +1,41 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  background: var(--mat-sys-surface-variant);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+:host([data-tone='IN_QUEUE']) {
+  background: var(--app-status-queue-bg);
+  color: var(--app-status-queue-text);
+}
+
+:host([data-tone='CONFIRMED']) {
+  background: var(--app-status-confirmed-bg);
+  color: var(--app-status-confirmed-text);
+}
+
+:host([data-tone='IN_TRANSIT']) {
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+}
+
+:host([data-tone='COMPLETED']) {
+  background: var(--mat-sys-tertiary-container);
+  color: var(--mat-sys-on-tertiary-container);
+}
+
+:host([data-tone='UPCOMING']) {
+  background: var(--app-status-upcoming-bg);
+  color: var(--app-status-upcoming-text);
+}
+
+// DEPARTED = výchozí neutrální vzhled

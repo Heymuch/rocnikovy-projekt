@@ -1,11 +1,7 @@
-<div
-  class="station-combobox"
-  cdkOverlayOrigin
-  #origin="cdkOverlayOrigin">
-
+<div cdkOverlayOrigin #origin="cdkOverlayOrigin">
   <mat-form-field
     appearance="outline"
-    class="station-field"
+    class="field"
     (click)="$event.preventDefault(); toggleDropdown()">
 
     <mat-label>{{ label() | translate }}</mat-label>
@@ -18,22 +14,16 @@
       [required]="control().hasValidator(requiredValidator)"
       [attr.aria-expanded]="isOpen()"
       (keydown.enter)="$event.preventDefault(); toggleDropdown()"
-      (keydown.escape)="closeDropdown()">
+      (keydown.escape)="closeDropdown()" />
 
-    <mat-icon matSuffix>
-      {{ isOpen() ? 'expand_less' : 'expand_more' }}
-    </mat-icon>
-
+    <mat-icon matSuffix>{{ isOpen() ? 'expand_less' : 'expand_more' }}</mat-icon>
   </mat-form-field>
 
   @if (control().invalid && control().touched) {
     @if (control().errors | validationError; as err) {
-      <div class="station-error">
-        {{ err.key | translate: err.params }}
-      </div>
+      <p class="error" role="alert">{{ err.key | translate: err.params }}</p>
     }
   }
-
 </div>
 
 <ng-template
@@ -44,90 +34,49 @@
   (overlayOutsideClick)="onOutsideClick($event, origin.elementRef.nativeElement)"
   (detach)="closeDropdown()">
 
-  <div
-    class="station-dropdown"
-    (keydown.escape)="closeDropdown()">
-
-    <div class="station-search">
-
-      <mat-form-field
-        appearance="outline"
-        subscriptSizing="dynamic">
-
+  <div class="dropdown" (keydown.escape)="closeDropdown()">
+    <div class="search">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
         <mat-icon matPrefix>search</mat-icon>
-
         <input
+          #searchInput
           matInput
           [value]="searchQuery()"
-          [placeholder]="'stationCombobox.search' | translate"
-          (input)="onSearchChange($event)">
-
+          [placeholder]="'station.search' | translate"
+          (input)="onSearchChange($event)" />
       </mat-form-field>
-
     </div>
 
-    <div class="station-options">
-
+    <div class="options">
       @for (station of store.stations(); track station.id) {
-
+        @let selected = control().value === station.id;
         <button
           type="button"
-          class="station-option"
-          [class.selected]="control().value === station.id"
+          class="option"
+          [class.option--selected]="selected"
           (click)="selectStation(station)">
-
           <span>{{ station.name }}</span>
-
-          @if (control().value === station.id) {
+          @if (selected) {
             <mat-icon>check</mat-icon>
           }
-
         </button>
-
       }
 
       @if (store.isLoading()) {
-        <div class="station-message">
-          {{ 'loading' | translate }}
-        </div>
-      }
-
-      @if (store.error()) {
-        <div class="station-message station-error">
-          {{ 'loadError' | translate }}
-        </div>
-      }
-
-      @if (
-        !store.isLoading() &&
-        !store.error() &&
-        store.stations().length === 0
-        ) {
-        <div class="station-message">
-          {{ 'stationCombobox.noResults' | translate }}
-        </div>
+        <p class="message">{{ 'common.state.loading' | translate }}</p>
+      } @else if (store.error()) {
+        <p class="message error">{{ 'common.state.loadError' | translate }}</p>
+      } @else if (store.stations().length === 0) {
+        <p class="message">{{ 'station.noResults' | translate }}</p>
       }
 
       @if (store.hasMore()) {
-
-        <div class="station-footer">
-
-          <button
-            mat-stroked-button
-            type="button"
-            [disabled]="store.isLoading()"
-            (click)="loadMore()">
-
-            {{ 'stationCombobox.loadMore' | translate }}
-
+        <div class="footer">
+          <button type="button" matButton="outlined" [disabled]="store.isLoading()" (click)="loadMore()">
+            {{ 'common.actions.loadMore' | translate }}
           </button>
-
         </div>
-
       }
-
     </div>
-
   </div>
-
 </ng-template>

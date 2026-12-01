@@ -6,70 +6,38 @@ export type ValidationErrorResult = {
   params?: Record<string, unknown>;
 };
 
+/**
+ * Vestavěné chyby Angularu / Materialu mají jiný název nebo parametry než náš překlad.
+ * Vlastní validátory nic mapovat nemusí: chyba `sameStations` → klíč `validation.sameStations`,
+ * pokud je hodnota chyby objekt, předá se jako parametry překladu.
+ */
+const BUILT_IN_ERRORS: Record<string, (error: any) => ValidationErrorResult> = {
+  required: () => ({ key: 'validation.required' }),
+  maxlength: (e) => ({ key: 'validation.maxLength', params: { max: e.requiredLength } }),
+  minlength: (e) => ({ key: 'validation.minLength', params: { min: e.requiredLength } }),
+  min: (e) => ({ key: 'validation.min', params: { min: e.min } }),
+  max: (e) => ({ key: 'validation.max', params: { max: e.max } }),
+  matDatepickerParse: () => ({ key: 'validation.invalidDate' }),
+  matDatepickerMin: () => ({ key: 'validation.dateTooEarly' }),
+  matTimepickerParse: () => ({ key: 'validation.invalidTime' }),
+};
+
 @Pipe({
   name: 'validationError',
 })
 export class ValidationErrorPipe implements PipeTransform {
   transform(errors: ValidationErrors | null | undefined): ValidationErrorResult | null {
-    if (!errors) {
+    const [name, value] = Object.entries(errors ?? {})[0] ?? [];
+
+    if (!name) {
       return null;
     }
 
-    if (errors['required']) {
-      return { key: 'validation.required' };
-    }
-
-    if (errors['maxlength']) {
-      return {
-        key: 'validation.maxLength',
-        params: { max: errors['maxlength'].requiredLength },
-      };
-    }
-
-    if (errors['min']) {
-      return {
-        key: 'validation.min',
-        params: { min: errors['min'].min },
-      };
-    }
-
-    if (errors['max']) {
-      return {
-        key: 'validation.max',
-        params: { max: errors['max'].max },
-      };
-    }
-
-    if (errors['matDatepickerParse']) {
-      return { key: 'validation.invalidDate' };
-    }
-
-    if (errors['matTimepickerParse']) {
-      return { key: 'validation.invalidTime' };
-    }
-
-    if (errors['minDepartureDate']) {
-      return {
-        key: 'validation.minDepartureDate',
-        params: { days: errors['minDepartureDate'].days },
-      };
-    }
-
-    if (errors['arrivalBeforeDeparture']) {
-      return { key: 'validation.arrivalBeforeDeparture' };
-    }
-
-    if (errors['minTimeWindow']) {
-      return {
-        key: 'validation.minTimeWindow',
-        params: { days: errors['minTimeWindow'].days },
-      };
-    }
-
-    if (errors['matDatepickerMin']) {
-      return { key: 'validation.dateTooEarly' };
-    }
-
-    return { key: 'validation.invalid' };
+    return (
+      BUILT_IN_ERRORS[name]?.(value) ?? {
+        key: `validation.${name}`,
+        params: typeof value === 'object' ? value : undefined,
+      }
+    );
   }
 }

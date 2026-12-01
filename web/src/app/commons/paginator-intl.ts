@@ -17,7 +17,7 @@ export class PaginatorIntl extends MatPaginatorIntl {
   constructor() {
     super();
 
-    this.translate.stream('pagination')
+    this.translate.stream('common.pagination')
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
         this.translateLabels();
@@ -27,19 +27,19 @@ export class PaginatorIntl extends MatPaginatorIntl {
   private translateLabels(): void {
 
     this.itemsPerPageLabel =
-      this.translate.instant('pagination.itemsPerPage');
+      this.translate.instant('common.pagination.itemsPerPage');
 
     this.nextPageLabel =
-      this.translate.instant('pagination.nextPage');
+      this.translate.instant('common.pagination.nextPage');
 
     this.previousPageLabel =
-      this.translate.instant('pagination.previousPage');
+      this.translate.instant('common.pagination.previousPage');
 
     this.firstPageLabel =
-      this.translate.instant('pagination.firstPage');
+      this.translate.instant('common.pagination.firstPage');
 
     this.lastPageLabel =
-      this.translate.instant('pagination.lastPage');
+      this.translate.instant('common.pagination.lastPage');
 
     this.changes.next();
   }
@@ -50,7 +50,7 @@ export class PaginatorIntl extends MatPaginatorIntl {
     length: number
   ): string => {
 
-    const of = this.translate.instant('pagination.of');
+    const of = this.translate.instant('common.pagination.of');
 
     if (length === 0 || pageSize === 0) {
       return `0 ${of} ${length}`;
