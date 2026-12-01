@@ -110,9 +110,10 @@ class OrderExposedRepository : OrderRepository {
         }
     }
 
-    override suspend fun findById(id: Uuid): Order? {
+    override suspend fun findById(id: Uuid, forUpdate: Boolean): Order? {
         val row = selectQuery()
             .where { OrderTable.id eq id }
+            .let { if (forUpdate) it.forUpdate() else it }
             .map { it }
             .toList()
             .firstOrNull() ?: return null
@@ -252,10 +253,11 @@ class OrderExposedRepository : OrderRepository {
             }
     }
 
-    override suspend fun findByStatus(status: String): List<Order> {
+    override suspend fun findByStatus(status: String, forUpdate: Boolean): List<Order> {
         val orderRows = selectQuery()
             .where { OrderTable.status eq status }
             .orderBy(OrderTable.preferredDeparture to SortOrder.ASC)
+            .let { if (forUpdate) it.forUpdate() else it }
             .toList()
 
         if (orderRows.isEmpty()) return emptyList()

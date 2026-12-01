@@ -319,18 +319,16 @@
 
                 <mat-datepicker #arrivalDatePicker />
 
-                @let arrDateErr =
-                  (preferredArrivalDate.errors ??
-                    (formGroup.hasError('arrivalBeforeDeparture')
-                      ? { arrivalBeforeDeparture: true }
-                      : null))
-                    | validationError;
+                @let arrGroupErr =
+                  formGroup.hasError('arrivalBeforeDeparture')
+                    ? { arrivalBeforeDeparture: true }
+                    : formGroup.hasError('minTimeWindow')
+                      ? { minTimeWindow: formGroup.getError('minTimeWindow') }
+                      : null;
 
-                @if (
-                  (preferredArrivalDate.invalid ||
-                    formGroup.hasError('arrivalBeforeDeparture')) &&
-                  arrDateErr
-                  ) {
+                @let arrDateErr = (preferredArrivalDate.errors ?? arrGroupErr) | validationError;
+
+                @if ((preferredArrivalDate.invalid || arrGroupErr) && arrDateErr) {
                   <mat-error>
                     {{ arrDateErr.key | translate: arrDateErr.params }}
                   </mat-error>

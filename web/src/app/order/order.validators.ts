@@ -40,7 +40,8 @@ export function minDepartureDateValidator(
 }
 
 /**
- * Křížový validátor na úrovni FormGroup: příjezd musí být až po odjezdu.
+ * Křížový validátor na úrovni FormGroup: příjezd musí být až po odjezdu
+ * a mezi odjezdem a příjezdem musí být alespoň N dní.
  */
 export const arrivalAfterDepartureValidator: ValidatorFn = (
   group: AbstractControl,
@@ -66,7 +67,15 @@ export const arrivalAfterDepartureValidator: ValidatorFn = (
     return null;
   }
 
-  return arrival.getTime() <= departure.getTime() ? { arrivalBeforeDeparture: true } : null;
+  if (arrival.getTime() <= departure.getTime()) {
+    return { arrivalBeforeDeparture: true };
+  }
+
+  const days = ORDER_VALIDATION.dates.minTimeWindowDays;
+  const minArrival = new Date(departure);
+  minArrival.setDate(minArrival.getDate() + days);
+
+  return arrival.getTime() < minArrival.getTime() ? { minTimeWindow: { days } } : null;
 };
 
 /**
@@ -77,8 +86,10 @@ export class ArrivalErrorStateMatcher implements ErrorStateMatcher {
     const isSubmitted = !!form?.submitted;
     const isInteracted = (control?.dirty || control?.touched || isSubmitted);
     const hasControlError = !!(control?.invalid && isInteracted);
+    const root = control?.parent?.parent;
     const hasGroupError = !!(
-      control?.parent?.parent?.hasError('arrivalBeforeDeparture') && isInteracted
+      (root?.hasError('arrivalBeforeDeparture') || root?.hasError('minTimeWindow')) &&
+      isInteracted
     );
     return hasControlError || hasGroupError;
   }

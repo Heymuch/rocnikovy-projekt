@@ -119,6 +119,7 @@
     "invalidTime": "Zadejte platný čas.",
     "minDepartureDate": "Termín musí být alespoň {{ days }} dní dopředu.",
     "arrivalBeforeDeparture": "Příjezd musí být až po odjezdu.",
+    "minTimeWindow": "Mezi odjezdem a příjezdem musí být alespoň {{ days }} dny.",
     "dateTooEarly": "Zvolené datum je příliš brzy.",
     "invalid": "Neplatná hodnota.",
     "sameStationsError": "Výchozí a cílová stanice nesmí být stejné."

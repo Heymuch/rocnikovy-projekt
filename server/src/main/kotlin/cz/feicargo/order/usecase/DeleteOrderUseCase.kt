@@ -25,7 +25,7 @@ class DeleteOrderUseCase(
 
     override suspend fun invoke(context: Context): Result =
         transactionManager.newTransaction {
-            val existingOrder = orderRepository.findById(context.orderId)
+            val existingOrder = orderRepository.findById(context.orderId, forUpdate = true)
                 ?: return@newTransaction Result.NotFound
 
             if (!context.isAdmin && existingOrder.userId != context.userId) {
