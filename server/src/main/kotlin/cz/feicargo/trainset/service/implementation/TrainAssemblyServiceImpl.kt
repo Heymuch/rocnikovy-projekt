@@ -30,7 +30,7 @@ class TrainAssemblyServiceImpl(
 ) : TrainAssemblyService {
 
     companion object {
-        // Minimální využití kapacity vybrané lokomotivy (70 %) pro okamžité vypravení vlaku
+        // Minimální naplnění vlaku (70 %) vůči NEJVĚTŠÍ kapacitě ze všech lokomotiv pro okamžité vypravení
         private const val CAPACITY_UTILIZATION_THRESHOLD = 0.70
 
         // Pokud zbývá do preferredDeparture 72 hodin (3 dny) nebo méně, objednávka je urgentní
@@ -56,26 +56,30 @@ class TrainAssemblyServiceImpl(
     private data class GroupDraft(
         val items: MutableList<CandidateOrder>,
         var grossWeight: Double,
-        var earliestDeparture: Instant, // nejdřívější možný odjezd vlaku (nesmí být dříve než preferredDeparture)
+        var earliestDeparture: Instant, // nejdřívější možný odjezd vlaku (nesmí být dříve než preferredDeparture ani než "teď + naložení")
         var latestDeparture: Instant,   // nejpozdější možný odjezd vlaku (aby stihl preferredArrival)
         val travelDuration: Duration,
     )
 
-    override suspend fun assembleTrains(): TrainAssemblyResult {
+    // Celé sestavování běží v JEDNÉ transakci. Objednávky ve frontě se na jejím začátku zamknou (SELECT ... FOR UPDATE),
+    // takže je během sestavování nikdo nemůže upravit ani smazat a souběžný běh sestavování počká, než tento skončí.
+    // Po odemčení PostgreSQL znovu vyhodnotí podmínku status = 'IN_QUEUE', takže už potvrzené objednávky druhý běh nevidí.
+    override suspend fun assembleTrains(): TrainAssemblyResult = transactionManager.newTransaction {
         val now = Instant.now()
         val urgentThreshold = now.plus(URGENT_DEPARTURE_HOURS, ChronoUnit.HOURS)
 
-        // 1. Načteme čekající objednávky, seznam lokomotiv (od nejlevnější) a potřebné vagóny
-        val (queuedOrders, locomotives, wagonsById) = transactionManager.newTransaction {
-            val orders = orderRepository.findByStatus("IN_QUEUE")
-            val locos = locomotiveRepository.selectAll().sortedBy { it.fixedRentPrice }
-            val wagonIds = orders.mapNotNull { it.cargo?.wagonId }.distinct()
-            val wagons = wagonRepository.selectByIds(wagonIds).associateBy { it.id.value }
-            Triple(orders, locos, wagons)
-        }
+        // Vlak nesmí odjet dřív, než se stihne naložit. Běžně to nehraje roli (odjezd je min. 7 dní dopředu),
+        // ale po výpadku aplikace se tím odjezd posune z minulosti na nejbližší možný termín.
+        val notBefore = now.plus(LOAD_HOURS_BEFORE_DEPARTURE, ChronoUnit.HOURS)
+
+        // 1. Načteme a zamkneme čekající objednávky, seznam lokomotiv (od nejlevnější) a potřebné vagóny
+        val queuedOrders = orderRepository.findByStatus("IN_QUEUE", forUpdate = true)
+        val locomotives = locomotiveRepository.selectAll().sortedBy { it.fixedRentPrice }
+        val wagonIds = queuedOrders.mapNotNull { it.cargo?.wagonId }.distinct()
+        val wagonsById = wagonRepository.selectByIds(wagonIds).associateBy { it.id.value }
 
         if (queuedOrders.isEmpty() || locomotives.isEmpty()) {
-            return TrainAssemblyResult(0, 0, emptyList())
+            return@newTransaction TrainAssemblyResult(0, 0, emptyList())
         }
 
         val maxLocomotiveCapacity = locomotives.maxOf { it.maxTowingWeight }
@@ -100,6 +104,7 @@ class TrainAssemblyServiceImpl(
 
         val createdCodes = mutableListOf<String>()
         var assignedOrdersCount = 0
+        var unfulfillableOrdersCount = 0
 
         // 3. Každou trasu řešíme zvlášť; objednávky řadíme podle nejbližšího preferredDeparture
         for ((routeNodes, routeOrders) in ordersByRoute) {
@@ -111,18 +116,23 @@ class TrainAssemblyServiceImpl(
             while (pool.isNotEmpty()) {
                 val seed = pool.removeAt(0)
 
+                // Nejdřívější možný odjezd: preferredDeparture, ale ne dřív než "teď + čas na naložení"
+                val seedEarliestDeparture = maxOf(seed.order.preferredDeparture, notBefore)
                 // Nejpozdější možný odjezd vlaku, aby tato objednávka stihla svůj preferredArrival
                 val seedLatestDeparture = seed.order.preferredArrival.minus(travelDuration)
 
-                // Pokud už ani při odjezdu v preferredDeparture nestihne příjezd, nebo je sama těžší než max lokomotiva, přeskočíme
-                if (seed.order.preferredDeparture.isAfter(seedLatestDeparture) || seed.grossWeight > maxLocomotiveCapacity) {
+                // Objednávku už nejde stihnout (typicky po delším výpadku aplikace), nebo je sama těžší než max lokomotiva.
+                // Zůstává ve frontě, nevypravíme ji.
+                // TODO: přepnout do samostatného stavu (např. EXPIRED) + notifikace uživateli - vyřešíme se stavy později
+                if (seedEarliestDeparture.isAfter(seedLatestDeparture) || seed.grossWeight > maxLocomotiveCapacity) {
+                    unfulfillableOrdersCount++
                     continue
                 }
 
                 val draft = GroupDraft(
                     items = mutableListOf(seed),
                     grossWeight = seed.grossWeight,
-                    earliestDeparture = seed.order.preferredDeparture,
+                    earliestDeparture = seedEarliestDeparture,
                     latestDeparture = seedLatestDeparture,
                     travelDuration = travelDuration,
                 )
@@ -135,8 +145,9 @@ class TrainAssemblyServiceImpl(
                     val combinedWeight = draft.grossWeight + candidate.grossWeight
                     if (combinedWeight > maxLocomotiveCapacity) continue
 
+                    val candidateEarliestDeparture = maxOf(candidate.order.preferredDeparture, notBefore)
                     val candidateLatestDeparture = candidate.order.preferredArrival.minus(draft.travelDuration)
-                    val nextEarliest = maxOf(draft.earliestDeparture, candidate.order.preferredDeparture)
+                    val nextEarliest = maxOf(draft.earliestDeparture, candidateEarliestDeparture)
                     val nextLatest = minOf(draft.latestDeparture, candidateLatestDeparture)
 
                     // Pokud se intervaly odjezdu vůbec neprotínají, objednávku nepřidáme
@@ -149,17 +160,27 @@ class TrainAssemblyServiceImpl(
                     iter.remove()
                 }
 
-                // 5. Najdeme nejlevnější lokomotivu, která utáhne celou sestavenou skupinu
-                val locomotive = selectCheapestLocomotive(locomotives, draft.grossWeight) ?: continue
-
-                val utilization = draft.grossWeight / locomotive.maxTowingWeight
+                // 5. Naplnění měříme vůči NEJVĚTŠÍ lokomotivě (= "plný vlak").
+                // Kdybychom ho měřili vůči nejmenší vyhovující lokomotivě, malé objednávky by odjížděly hned samy
+                // a ke spojování by skoro nedocházelo.
+                val utilization = draft.grossWeight / maxLocomotiveCapacity
                 val isCapacityMet = utilization >= CAPACITY_UTILIZATION_THRESHOLD
                 val isUrgent = draft.items.any { !it.order.preferredDeparture.isAfter(urgentThreshold) }
 
-                // Vypravíme jen pokud je >= 70 % vytížení NEBO je alespoň jedna objednávka urgentní
+                // Vypravíme jen pokud je >= 70 % naplnění NEBO je alespoň jedna objednávka urgentní
                 if (!isCapacityMet && !isUrgent) {
+                    // Vlak zatím nevypravíme. Seed zůstává ve frontě do dalšího běhu, ostatní objednávky
+                    // vrátíme do poolu, aby mohly v tomto běhu vytvořit skupinu s jinými objednávkami.
+                    if (draft.items.size > 1) {
+                        pool.addAll(draft.items.drop(1))
+                        pool.sortBy { it.order.preferredDeparture }
+                    }
                     continue
                 }
+
+                // 6. Najdeme nejlevnější lokomotivu, která utáhne celou sestavenou skupinu
+                // (vždy existuje, protože draft.grossWeight <= maxLocomotiveCapacity)
+                val locomotive = selectCheapestLocomotive(locomotives, draft.grossWeight) ?: continue
 
                 val departureDate = draft.earliestDeparture
                 val arrivalDate = departureDate.plus(draft.travelDuration)
@@ -187,23 +208,21 @@ class TrainAssemblyServiceImpl(
                     .valueOf(locomotive.fixedRentPrice * equalShare)
                     .setScale(2, RoundingMode.HALF_UP)
 
-                // 6. V jedné transakci založíme vlak a aktualizujeme všechny přiřazené objednávky
-                transactionManager.newTransaction {
-                    trainSetRepository.create(newTrainSet)
+                // 7. Založíme vlak a aktualizujeme všechny přiřazené objednávky (stále v téže transakci)
+                trainSetRepository.create(newTrainSet)
 
-                    draft.items.forEach { item ->
-                        val newTotalPrice = (item.order.totalPrice - item.order.locomotivePrice) + newLocomotivePrice
+                draft.items.forEach { item ->
+                    val newTotalPrice = (item.order.totalPrice - item.order.locomotivePrice) + newLocomotivePrice
 
-                        orderRepository.assignToTrainSet(
-                            orderId = item.order.id.value,
-                            trainSetId = trainSetId,
-                            status = "CONFIRMED",
-                            totalPrice = newTotalPrice,
-                            locomotivePrice = newLocomotivePrice,
-                            loadDate = loadDate,
-                            unloadDate = unloadDate,
-                        )
-                    }
+                    orderRepository.assignToTrainSet(
+                        orderId = item.order.id.value,
+                        trainSetId = trainSetId,
+                        status = "CONFIRMED",
+                        totalPrice = newTotalPrice,
+                        locomotivePrice = newLocomotivePrice,
+                        loadDate = loadDate,
+                        unloadDate = unloadDate,
+                    )
                 }
 
                 createdCodes.add(trainCode)
@@ -211,10 +230,11 @@ class TrainAssemblyServiceImpl(
             }
         }
 
-        return TrainAssemblyResult(
+        TrainAssemblyResult(
             createdTrainSetsCount = createdCodes.size,
             assignedOrdersCount = assignedOrdersCount,
             createdTrainSetCodes = createdCodes,
+            unfulfillableOrdersCount = unfulfillableOrdersCount,
         )
     }
 

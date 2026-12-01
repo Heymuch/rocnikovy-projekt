@@ -16,6 +16,7 @@ object OrderValidator {
     const val MAX_WEIGHT = 1500.0
 
     const val MIN_DEPARTURE_DAYS_AHEAD = 7L
+    const val MIN_TIME_WINDOW_DAYS = 3L
 
     fun validateCalculationInput(
         stationFrom: Uuid,
@@ -60,6 +61,9 @@ object OrderValidator {
         }
         require(preferredArrival.isAfter(preferredDeparture)) {
             "Preferred arrival must be after preferred departure."
+        }
+        require(!preferredArrival.isBefore(preferredDeparture.plus(MIN_TIME_WINDOW_DAYS, ChronoUnit.DAYS))) {
+            "Preferred arrival must be at least $MIN_TIME_WINDOW_DAYS days after preferred departure."
         }
     }
 

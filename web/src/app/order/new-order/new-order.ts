@@ -152,10 +152,15 @@ export class NewOrder {
 
   protected get minArrivalDate(): Date {
     const departure = this.preferredDepartureDate.value;
-    if (departure instanceof Date && departure.getTime() > this.minDate.getTime()) {
-      return departure;
-    }
-    return this.minDate;
+    const base =
+      departure instanceof Date && departure.getTime() > this.minDate.getTime()
+        ? departure
+        : this.minDate;
+
+    // Příjezd nejdříve N dní po odjezdu (přesnou kontrolu včetně času dělá arrivalAfterDepartureValidator)
+    const minArrival = new Date(base);
+    minArrival.setDate(minArrival.getDate() + this.validation.dates.minTimeWindowDays);
+    return minArrival;
   }
 
   protected cancel(): void {

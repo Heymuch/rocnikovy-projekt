@@ -119,6 +119,7 @@
     "invalidTime": "Please enter a valid time.",
     "minDepartureDate": "Date must be at least {{ days }} days in advance.",
     "arrivalBeforeDeparture": "Arrival must be after departure.",
+    "minTimeWindow": "There must be at least {{ days }} days between departure and arrival.",
     "dateTooEarly": "Selected date is too early.",
     "invalid": "Invalid value.",
     "sameStationsError": "The source and destination stations cannot be the same."

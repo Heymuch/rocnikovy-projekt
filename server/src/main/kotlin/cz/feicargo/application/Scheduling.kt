@@ -27,6 +27,12 @@ fun Application.schedulingModule() {
                         result.createdTrainSetCodes,
                     )
                 }
+                if (result.unfulfillableOrdersCount > 0) {
+                    log.warn(
+                        "Train assembly: {} queued order(s) can no longer meet their preferred arrival",
+                        result.unfulfillableOrdersCount,
+                    )
+                }
             } catch (e: Exception) {
                 log.error("Scheduled train assembly failed", e)
             }

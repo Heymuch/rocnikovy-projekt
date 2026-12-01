@@ -92,16 +92,25 @@ class UpdateOrderUseCase(
             ),
         )
 
-        val savedOrder = transactionManager.newTransaction {
-            orderRepository.update(updatedOrder)
-        }
+        // Zápis: řádek objednávky zamkneme a stav zkontrolujeme znovu, protože ji mezitím mohlo
+        // sestavování vlaků potvrdit (nebo ji uživatel smazal)
+        return transactionManager.newTransaction {
+            val lockedOrder = orderRepository.findById(context.orderId, forUpdate = true)
+                ?: return@newTransaction Result.NotFound
 
-        return Result.Success(
-            OrderDetailResponseDTO(
-                order = savedOrder.toDTO(),
-                routeLengthKm = calculation.routeLengthKm,
-                extend = null,
-            ),
-        )
+            if (lockedOrder.status != "IN_QUEUE") {
+                return@newTransaction Result.InvalidStatus(lockedOrder.status)
+            }
+
+            val savedOrder = orderRepository.update(updatedOrder)
+
+            Result.Success(
+                OrderDetailResponseDTO(
+                    order = savedOrder.toDTO(),
+                    routeLengthKm = calculation.routeLengthKm,
+                    extend = null,
+                ),
+            )
+        }
     }
 }

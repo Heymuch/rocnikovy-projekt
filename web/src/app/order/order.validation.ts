@@ -4,6 +4,7 @@ export const ORDER_VALIDATION = {
   },
   dates: {
     minDaysBeforeDeparture: 7,
+    minTimeWindowDays: 3,
   },
   cargo: {
     volume: {

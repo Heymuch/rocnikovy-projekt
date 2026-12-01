@@ -59,6 +59,13 @@ export class ValidationErrorPipe implements PipeTransform {
       return { key: 'validation.arrivalBeforeDeparture' };
     }
 
+    if (errors['minTimeWindow']) {
+      return {
+        key: 'validation.minTimeWindow',
+        params: { days: errors['minTimeWindow'].days },
+      };
+    }
+
     if (errors['matDatepickerMin']) {
       return { key: 'validation.dateTooEarly' };
     }
