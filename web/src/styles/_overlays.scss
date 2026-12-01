@@ -1,0 +1,67 @@
+@use '@angular/material' as mat;
+
+// Vyskakovací panely (select, datepicker, timepicker, combobox stanic).
+// Záměrně bílé pozadí s jemným rámečkem místo výchozích šedých M3 ploch.
+
+:root {
+  --app-overlay-background: light-dark(#ffffff, var(--mat-sys-surface-container));
+  --app-disabled-date-color: light-dark(#b0b8bc, #5c666a);
+}
+
+html {
+  @include mat.select-overrides(
+    (
+      panel-background-color: var(--app-overlay-background),
+      container-elevation-shadow: var(--app-shadow-card),
+    )
+  );
+
+  @include mat.option-overrides(
+    (
+      hover-state-layer-color: var(--mat-sys-surface-container-high),
+      focus-state-layer-color: var(--mat-sys-surface-container-high),
+      selected-state-layer-color: var(--mat-sys-secondary-container),
+    )
+  );
+
+  @include mat.datepicker-overrides(
+    (
+      calendar-container-background-color: var(--app-overlay-background),
+      calendar-container-shape: var(--app-radius-md),
+      calendar-container-elevation-shadow: var(--app-shadow-card),
+      calendar-date-selected-state-background-color: var(--mat-sys-primary),
+      calendar-date-selected-state-text-color: var(--mat-sys-on-primary),
+      calendar-date-today-outline-color: var(--mat-sys-primary),
+      calendar-date-today-selected-state-outline-color: var(--mat-sys-on-primary),
+      calendar-date-hover-state-background-color: var(--mat-sys-surface-container-high),
+      calendar-date-focus-state-background-color: var(--mat-sys-secondary-container),
+      calendar-date-disabled-state-text-color: var(--app-disabled-date-color),
+    )
+  );
+
+  @include mat.timepicker-overrides(
+    (
+      container-background-color: var(--app-overlay-background),
+      container-shape: var(--app-radius-sm),
+      container-elevation-shadow: var(--app-shadow-card),
+    )
+  );
+}
+
+// Rámeček a zaoblení (pro tyto vlastnosti Material token nemá).
+// Prefix .cdk-overlay-pane zvyšuje specificitu nad styly Materialu, takže není potřeba !important.
+.cdk-overlay-pane {
+  div.mat-mdc-select-panel,
+  .mat-datepicker-content,
+  .mat-timepicker-panel {
+    border: var(--app-border);
+  }
+
+  div.mat-mdc-select-panel {
+    border-radius: var(--app-radius-sm);
+  }
+}
+
+.mat-calendar-body-disabled {
+  cursor: not-allowed;
+}

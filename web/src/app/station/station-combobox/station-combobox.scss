@@ -26,12 +26,14 @@
 .dropdown {
   display: flex;
   flex-direction: column;
+  // Overlay pane je flex kontejner – bez šířky by se panel smrskl na obsah.
+  width: 100%;
   margin-top: 4px;
   overflow: hidden;
   border: var(--app-border);
   border-radius: var(--app-radius-md);
-  background: var(--mat-sys-surface-container);
-  box-shadow: var(--mat-sys-level2);
+  background: var(--app-overlay-background);
+  box-shadow: var(--app-shadow-card);
 }
 
 .search {
