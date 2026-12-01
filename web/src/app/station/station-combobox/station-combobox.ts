@@ -1,8 +1,11 @@
 import {
   Component,
+  ElementRef,
+  effect,
   inject,
   input,
   signal,
+  viewChild,
   ChangeDetectionStrategy, model
 } from '@angular/core';
 
@@ -46,6 +49,16 @@ export class StationCombobox {
   protected readonly isOpen = signal(false);
   protected readonly searchQuery = signal('');
   readonly selectedStation = model<StationDTO | null>(null);
+
+  /** Vyhledávací pole v rozbalené nabídce (existuje jen, když je nabídka otevřená). */
+  private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
+
+  constructor() {
+    // Po otevření nabídky dát kurzor rovnou do vyhledávání, aby šlo hned psát.
+    effect(() => {
+      this.searchInput()?.nativeElement.focus();
+    });
+  }
 
   protected toggleDropdown(): void {
 
