@@ -1,38 +1,42 @@
 import { Component, inject, OnInit, ChangeDetectionStrategy, computed } from '@angular/core';
-import { Location, NgClass } from '@angular/common';
+import { CurrencyPipe, DecimalPipe, Location } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
-import { MatToolbarModule } from '@angular/material/toolbar';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
-import { MatDivider } from '@angular/material/list';
 
 import { OrderStatus } from 'src/app/order/order-status/order-status';
 import { DaytimeDisplayPipe } from 'src/app/commons/daytime-display.pipe';
-import { OrderStatusDisplayPipe } from 'src/app/order/order-status/order-status-display.pipe';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 
 import { OrderDetailStore } from 'src/app/order/order-detail/order-detail.store';
 import {RouteMap} from 'src/app/commons/route-map/route-map';
 import { OrderStatusHistory } from 'src/app/order/order-status-history/order-status-history';
+import { LanguageService } from 'src/app/commons/i18n/language.service';
+import { DetailToolbar } from 'src/app/commons/ui/detail-toolbar/detail-toolbar';
+import { RouteHeader } from 'src/app/commons/ui/route-header/route-header';
+import { StateMessage } from 'src/app/commons/ui/state-message/state-message';
+import { StatusChip } from 'src/app/commons/ui/status-chip/status-chip';
 
 @Component({
   selector: 'app-order-detail',
   standalone: true,
   imports: [
-    MatToolbarModule,
-    MatButtonModule,
-    MatIconModule,
+    MatButton,
+    MatIcon,
     MatCardModule,
-    MatDivider,
+    CurrencyPipe,
+    DecimalPipe,
     DaytimeDisplayPipe,
-    OrderStatusDisplayPipe,
     TranslatePipe,
-    NgClass,
     RouterLink,
     RouteMap,
-    OrderStatusHistory
+    OrderStatusHistory,
+    DetailToolbar,
+    RouteHeader,
+    StateMessage,
+    StatusChip,
   ],
   providers: [OrderDetailStore],
   templateUrl: './order-detail.html',
@@ -46,6 +50,7 @@ export class OrderDetail implements OnInit {
   readonly store = inject(OrderDetailStore);
   private readonly translate = inject(TranslateService);
   readonly order = this.store.order;
+  protected readonly language = inject(LanguageService);
 
   // TODO: Napojit na skutečnou roli uživatele z Keycloaku.
   isAdmin = true;
@@ -87,7 +92,7 @@ export class OrderDetail implements OnInit {
     }
 
     const confirmed = window.confirm(
-      this.translate.instant('orderDetail.actions.cancelConfirm')
+      this.translate.instant('order.cancel.confirm')
     );
 
     if (confirmed) {

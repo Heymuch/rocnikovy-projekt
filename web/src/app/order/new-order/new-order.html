@@ -1,30 +1,27 @@
-<div class="page-container new-order-page">
+<div class="page">
 
-  <header class="form-page-header">
-    <h1>{{ 'menu.newOrder' | translate }}</h1>
-
-    <p>{{ 'newOrder.description' | translate }}</p>
+  <header class="page-header">
+    <h1>{{ 'order.form.title' | translate }}</h1>
+    <p>{{ 'order.form.description' | translate }}</p>
   </header>
 
   @if (store.step() === 'form') {
   <form
     [formGroup]="formGroup"
     (ngSubmit)="calculate()"
-    class="form-layout form-layout--two-columns">
+    class="card-grid card-grid--2">
 
     <!-- Karta 1: Informace o objednávce -->
-    <mat-card class="data-card form-card">
+    <mat-card class="data-card">
 
       <mat-card-header>
-        <mat-card-title class="card-title">
+        <mat-card-title>
           <mat-icon>inventory_2</mat-icon>
-          {{ 'orderDetail.cargoInfo.title' | translate }}
+          {{ 'order.form.cargoTitle' | translate }}
         </mat-card-title>
       </mat-card-header>
 
       <mat-card-content>
-
-        <mat-divider class="form-divider"></mat-divider>
 
         <div class="form-fields">
 
@@ -34,7 +31,7 @@
             subscriptSizing="dynamic">
 
             <mat-label>
-              {{ 'newOrder.orderName' | translate }}
+              {{ 'order.field.name' | translate }}
             </mat-label>
 
             <input
@@ -67,7 +64,7 @@
               appearance="outline"
               subscriptSizing="dynamic">
 
-              <mat-label>{{ 'volume' | translate }}</mat-label>
+              <mat-label>{{ 'order.field.volume' | translate }}</mat-label>
 
               <input
                 matInput
@@ -95,7 +92,7 @@
               appearance="outline"
               subscriptSizing="dynamic">
 
-              <mat-label>{{ 'weight' | translate }}</mat-label>
+              <mat-label>{{ 'order.field.weight' | translate }}</mat-label>
 
               <input
                 matInput
@@ -127,18 +124,16 @@
     </mat-card>
 
     <!-- Karta 2: Trasa přepravy -->
-    <mat-card class="data-card form-card">
+    <mat-card class="data-card">
 
       <mat-card-header>
-        <mat-card-title class="card-title">
+        <mat-card-title>
           <mat-icon>route</mat-icon>
-          {{ 'newOrder.routeTitle' | translate }}
+          {{ 'order.form.routeTitle' | translate }}
         </mat-card-title>
       </mat-card-header>
 
       <mat-card-content>
-
-        <mat-divider class="form-divider"></mat-divider>
 
         <div class="station-route">
 
@@ -154,7 +149,7 @@
             <app-station-combobox
               [control]="stationFrom"
               [(selectedStation)]="selectedStationFrom"
-              label="stationCombobox.stationFrom"
+              label="order.field.stationFrom"
             />
 
           </div>
@@ -177,7 +172,7 @@
             <app-station-combobox
               [control]="stationTo"
               [(selectedStation)]="selectedStationTo"
-              label="stationCombobox.stationTo"
+              label="order.field.stationTo"
             />
 
           </div>
@@ -185,7 +180,7 @@
         </div>
 
         @if (formGroup.hasError('sameStations') && (stationFrom.touched || stationTo.touched)) {
-          <p>{{ 'validation.sameStationsError' | translate }}</p>
+          <p class="form-error" role="alert">{{ 'validation.sameStations' | translate }}</p>
         }
 
 
@@ -194,26 +189,24 @@
     </mat-card>
 
     <!-- Karta 3: Termíny přepravy -->
-    <mat-card class="data-card form-card form-full-width">
+    <mat-card class="data-card card-grid__full">
 
       <mat-card-header>
-        <mat-card-title class="card-title">
+        <mat-card-title>
           <mat-icon>calendar_month</mat-icon>
-          {{ 'newOrder.datesTitle' | translate }}
+          {{ 'order.form.datesTitle' | translate }}
         </mat-card-title>
       </mat-card-header>
 
       <mat-card-content>
 
-        <mat-divider class="form-divider"></mat-divider>
-
-        <div class="form-row form-row--responsive">
+        <div class="form-row">
 
           <!-- Preferovaný odjezd -->
-          <div class="form-group">
+          <div>
 
             <h3 class="form-group-title">
-              {{ 'orderDetail.routeLogistics.preferredDeparture' | translate }}
+              {{ 'order.field.preferredDeparture' | translate }}
             </h3>
 
             <div class="form-row form-row--date-time">
@@ -224,7 +217,7 @@
                 subscriptSizing="dynamic">
 
                 <mat-label>
-                  {{ 'preferredDepartureDate' | translate }}
+                  {{ 'order.field.date' | translate }}
                 </mat-label>
 
                 <input
@@ -257,7 +250,7 @@
                 subscriptSizing="dynamic">
 
                 <mat-label>
-                  {{ 'preferredDepartureTime' | translate }}
+                  {{ 'order.field.time' | translate }}
                 </mat-label>
 
                 <input
@@ -287,10 +280,10 @@
           </div>
 
           <!-- Preferovaný příjezd -->
-          <div class="form-group">
+          <div>
 
             <h3 class="form-group-title">
-              {{ 'orderDetail.routeLogistics.preferredArrival' | translate }}
+              {{ 'order.field.preferredArrival' | translate }}
             </h3>
 
             <div class="form-row form-row--date-time">
@@ -301,7 +294,7 @@
                 subscriptSizing="dynamic">
 
                 <mat-label>
-                  {{ 'preferredArrivalDate' | translate }}
+                  {{ 'order.field.date' | translate }}
                 </mat-label>
 
                 <input
@@ -341,7 +334,7 @@
                 subscriptSizing="dynamic">
 
                 <mat-label>
-                  {{ 'preferredArrivalTime' | translate }}
+                  {{ 'order.field.time' | translate }}
                 </mat-label>
 
                 <input
@@ -384,7 +377,7 @@
 
           <span>
             {{
-              'newOrder.departureInfo' | translate: {
+              'order.form.departureInfo' | translate: {
                 days: validation.dates.minDaysBeforeDeparture
               }
             }}
@@ -397,92 +390,110 @@
     </mat-card>
 
     @if (store.error(); as errorKey) {
-      <p class="form-full-width">{{ errorKey | translate }}</p>
+      <p class="alert-error card-grid__full" role="alert">{{ errorKey | translate }}</p>
     }
 
     <!-- Tlačítka -->
-    <div class="form-actions form-full-width">
+    <div class="form-actions card-grid__full">
 
       <button
         type="button"
-        class="btn-primary btn-cancel"
-        (click)="cancel()"
-        [disabled]="store.isCalculating()">
-
-        {{ 'newOrder.actions.cancel' | translate }}
-
+        matButton="outlined"
+        [disabled]="store.isCalculating()"
+        (click)="cancel()">
+        {{ 'common.actions.cancel' | translate }}
       </button>
 
       <button
         type="submit"
-        class="btn-primary"
+        matButton="filled"
         [disabled]="formGroup.invalid || store.isCalculating()">
-
-        {{ (store.isCalculating() ? 'loading' : 'newOrder.actions.next') | translate }}
-
-        <mat-icon aria-hidden="true">
-          arrow_forward
-        </mat-icon>
-
+        {{ (store.isCalculating() ? 'common.state.loading' : 'order.form.calculate') | translate }}
+        <mat-icon iconPositionEnd aria-hidden="true">arrow_forward</mat-icon>
       </button>
 
     </div>
 
   </form>
   } @else if (store.calculation(); as calc) {
-    <!-- Krok 2: Souhrn a potvrzení objednávky (bez stylování) -->
-    <section>
-      <h2>{{ 'newOrder.summaryTitle' | translate }}</h2>
+    <!-- Krok 2: Souhrn a potvrzení objednávky -->
+    <div class="card-grid card-grid--2">
+      <mat-card class="data-card">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon>receipt_long</mat-icon>
+            {{ 'order.form.summaryTitle' | translate }}
+          </mat-card-title>
+        </mat-card-header>
 
-      <dl>
-        <dt>{{ 'orderDetail.cargoInfo.price' | translate }}</dt>
-        <dd>{{ calc.totalPrice | number: '1.2-2' }} Kč</dd>
+        <mat-card-content>
+          <dl class="data-list">
+            <div class="data-list__row">
+              <dt>{{ 'order.field.cargoType' | translate }}</dt>
+              <dd>{{ 'cargoType.' + calc.cargoType.name | translate }}</dd>
+            </div>
 
-        <dt>{{ 'orderDetail.routeLogistics.distance' | translate }}</dt>
-        <dd>{{ calc.routeLengthKm | number: '1.2-2' }} km</dd>
+            <div class="data-list__row">
+              <dt>{{ 'order.field.wagonType' | translate }}</dt>
+              <dd>{{ calc.wagon.name }}</dd>
+            </div>
 
-        <dt>{{ 'newOrder.wagonCount' | translate }}</dt>
-        <dd>{{ calc.wagonCount }}</dd>
+            <div class="data-list__row">
+              <dt>{{ 'order.field.wagonCount' | translate }}</dt>
+              <dd>{{ calc.wagonCount }}</dd>
+            </div>
 
-        <dt>{{ 'newOrder.wagonType' | translate }}</dt>
-        <dd>{{ calc.wagon.name }}</dd>
+            <div class="data-list__row">
+              <dt>{{ 'order.field.distance' | translate }}</dt>
+              <dd>{{ calc.routeLengthKm | number: '1.0-1' : language.locale() }} km</dd>
+            </div>
 
-        <dt>{{ 'orderDetail.cargoInfo.cargoType' | translate }}</dt>
-        <dd>{{ 'cargoTypes.' + calc.cargoType.name | translate }}</dd>
-      </dl>
+            <div class="data-list__row data-list__row--highlight">
+              <dt>{{ 'order.field.price' | translate }}</dt>
+              <dd>{{ calc.totalPrice | currency: 'CZK' : 'symbol-narrow' : '1.0-2' : language.locale() }}</dd>
+            </div>
+          </dl>
+        </mat-card-content>
+      </mat-card>
 
-    <app-route-map
-      [routePoints]="calc.routePoints"
-      [stationFrom]="selectedStationFrom()?.name ?? ''"
-      [stationTo]="selectedStationTo()?.name ?? ''"
-    />
+      <mat-card class="data-card">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon>map</mat-icon>
+            {{ 'routeMap.title' | translate }}
+          </mat-card-title>
+        </mat-card-header>
+
+        <mat-card-content>
+          <app-route-map
+            [routePoints]="calc.routePoints"
+            [stationFrom]="selectedStationFrom()?.name ?? ''"
+            [stationTo]="selectedStationTo()?.name ?? ''" />
+        </mat-card-content>
+      </mat-card>
 
       @if (store.error(); as errorKey) {
-        <p>{{ errorKey | translate }}</p>
+        <p class="alert-error card-grid__full" role="alert">{{ errorKey | translate }}</p>
       }
 
-      <div>
+      <div class="form-actions card-grid__full">
         <button
           type="button"
-          class="btn-primary btn-cancel"
-          (click)="store.backToForm()"
-          [disabled]="store.isSubmitting()">
-
-          {{ 'newOrder.actions.back' | translate }}
-
+          matButton="outlined"
+          [disabled]="store.isSubmitting()"
+          (click)="store.backToForm()">
+          {{ 'order.form.backToForm' | translate }}
         </button>
 
         <button
           type="button"
-          class="btn-primary"
-          (click)="submitOrder()"
-          [disabled]="store.isSubmitting()">
-
-          {{ (store.isSubmitting() ? 'loading' : 'newOrder.actions.submit') | translate }}
-
+          matButton="filled"
+          [disabled]="store.isSubmitting()"
+          (click)="submitOrder()">
+          {{ (store.isSubmitting() ? 'common.state.loading' : 'order.form.submit') | translate }}
         </button>
       </div>
-    </section>
+    </div>
   }
 
 </div>

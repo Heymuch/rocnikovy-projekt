@@ -1,248 +1,121 @@
-/* Main navigation toolbar */
+@use 'styles/breakpoints' as bp;
 
-.app-toolbar-sticky {
+:host {
+  display: block;
   position: sticky;
   top: 0;
   z-index: 1000;
+}
 
+.navbar {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-
-  width: 100%;
-  min-width: 0;
   height: 72px;
   padding-inline: var(--app-page-gutter);
-
   border-bottom: var(--app-border);
-  background-color: var(--md-sys-color-surface);
-  color: var(--md-sys-color-on-surface);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
-
-  a[mat-button],
-  button[mat-button] {
-    padding: 0.5rem 1rem;
-    border-radius: var(--app-radius-sm);
-
-    color: var(--md-sys-color-on-surface-variant);
-
-    font-size: 0.95rem;
-    font-weight: 500;
-
-    transition:
-      background-color 0.2s ease,
-      color 0.2s ease;
-
-    &:hover {
-      background-color: var(--md-sys-color-surface-container-high);
-      color: var(--md-sys-color-primary);
-    }
-  }
-
-  a[mat-button] {
-    transition:
-      background-color 0.2s ease,
-      color 0.2s ease,
-      transform 0.2s ease,
-      box-shadow 0.2s ease;
-
-    &:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.06);
-    }
-  }
+  background: var(--mat-sys-surface);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 2%);
 }
 
-/* Application logo */
-
-.logo-link {
+.logo {
   display: flex;
-  align-items: center;
   flex-shrink: 0;
-
   margin-right: 1.5rem;
 
-  text-decoration: none;
-  cursor: pointer;
+  img {
+    height: 40px;
+  }
 }
 
-.app-logo {
-  width: auto;
-  height: 40px;
-  object-fit: contain;
-}
-
-/* Navigation content */
-
-.navbar-content {
-  display: flex;
-  align-items: center;
-  flex: 1;
-  gap: 0.5rem;
-  min-width: 0;
-}
-
-/* Hamburger button */
-
-.app-toolbar-sticky .navbar-menu-toggle {
+.menu-toggle {
   display: none;
 }
 
-/* Logged-in user */
+.nav {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
 
-.navbar-user {
+  a.active {
+    background: var(--mat-sys-secondary-container);
+    color: var(--mat-sys-on-secondary-container);
+  }
+}
+
+.user {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-
   min-width: 0;
   padding: 0.25rem 1rem;
-  margin-right: 0.5rem;
-
   border-right: var(--app-border);
-
-  color: var(--md-sys-color-on-surface-variant);
-  font-size: 0.95rem;
+  color: var(--mat-sys-on-surface-variant);
   font-weight: 500;
-  cursor: default;
 
   mat-icon {
     flex-shrink: 0;
+    color: var(--mat-sys-primary);
+  }
 
-    width: 26px;
-    height: 26px;
-    font-size: 26px;
-
-    color: var(--md-sys-color-primary);
+  &__name {
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 
-.navbar-username {
-  min-width: 0;
-  max-width: 200px;
-
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* Login and logout */
-
-.login-text,
-.logout-text {
+// Text tlačítka přihlášení/odhlášení je na desktopu skrytý (jen ikona),
+// v rozbaleném mobilním menu se zobrazí.
+.label-collapsible {
   display: none;
 }
 
-.logout-btn {
-  position: relative;
-
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  .logout-icon {
-    display: inline-block;
-  }
-
-  &:hover {
-    .logout-icon {
-      display: none;
-    }
-
-    .logout-text {
-      display: inline-block;
-    }
-  }
-}
-
-/* Responsive navigation */
-
-@media (max-width: 1200px) {
+@include bp.down(lg) {
+  // Host drží místo, samotná lišta je fixní.
   :host {
+    position: static;
     height: var(--app-navbar-height);
-    min-height: var(--app-navbar-height);
-    flex-shrink: 0;
   }
 
-  .app-toolbar-sticky {
+  .navbar {
     position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-
-    max-width: 100vw;
+    inset: 0 0 auto;
+    z-index: 1000;
     height: var(--app-navbar-height);
-
-    justify-content: space-between;
   }
 
-  .logo-link {
+  .logo {
     margin-right: 0;
-    min-width: 0;
-    flex-shrink: 1;
-  }
 
-  .app-logo {
-    height: 36px;
-  }
-
-  /* Hamburger button */
-
-  .app-toolbar-sticky .navbar-menu-toggle {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-
-    flex-shrink: 0;
-
-    width: var(--app-touch-target);
-    min-width: var(--app-touch-target);
-    height: var(--app-touch-target);
-    min-height: var(--app-touch-target);
-
-    padding: 0;
-    margin-left: auto;
-
-    mat-icon {
-      width: 28px;
-      height: 28px;
-      margin: 0;
-
-      font-size: 28px;
-      color: var(--md-sys-color-primary);
+    img {
+      height: 36px;
     }
   }
 
-  /* Collapsible navigation */
+  .menu-toggle {
+    display: inline-flex;
+    margin-left: auto;
+  }
 
-  .navbar-content {
+  .nav {
     display: none;
-
     position: absolute;
     top: 100%;
-    left: 0;
-    right: 0;
-
-    width: 100%;
-    min-width: 0;
-
+    inset-inline: 0;
     flex-direction: column;
     align-items: stretch;
-    gap: 0.5rem;
-
-    max-height: calc(100vh - var(--app-navbar-height));
     max-height: calc(100dvh - var(--app-navbar-height));
-
     overflow-y: auto;
-
     padding: 1rem var(--app-page-gutter);
-
-    background-color: var(--md-sys-color-surface);
-
     border-bottom: var(--app-border);
+    background: var(--mat-sys-surface);
     box-shadow: var(--app-shadow-card);
 
-    &.menu-open {
+    &--open {
       display: flex;
     }
 
@@ -250,76 +123,26 @@
       display: none;
     }
 
-    a[mat-button],
-    button[mat-button] {
-      display: flex;
+    a,
+    button {
       justify-content: flex-start;
-
-      width: 100%;
       min-height: var(--app-touch-target);
-      padding: 0.75rem 1rem;
-
-      text-align: left;
-      white-space: normal;
-
-      &:hover {
-        transform: none;
-        box-shadow: none;
-      }
     }
   }
 
-  /* Logged-in user */
-
-  .navbar-user {
+  .user {
     order: -1;
-
-    margin: 0 0 0.5rem;
     padding: 0.75rem 1rem 1rem;
-
-    border-right: none;
+    border-right: 0;
     border-bottom: var(--app-border);
-  }
 
-  .navbar-username {
-    max-width: none;
-
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-
-  /* Login and logout */
-
-  .login-text,
-  .logout-text {
-    display: inline-block;
-  }
-
-  .logout-btn,
-  .logout-btn:hover {
-    .logout-icon,
-    .logout-text {
-      display: inline-block;
+    &__name {
+      max-width: none;
+      white-space: normal;
     }
   }
-}
 
-/* Mobile devices */
-
-@media (max-width: 600px) {
-  .app-logo {
-    height: 48px;
-  }
-
-  .navbar-content {
-    padding-block: 0.75rem;
-  }
-}
-
-/* Extra small mobile devices */
-
-@media (max-width: 380px) {
-  .app-logo {
-    height: var(--app-touch-target);
+  .label-collapsible {
+    display: inline;
   }
 }

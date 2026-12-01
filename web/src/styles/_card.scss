@@ -1,0 +1,167 @@
+@use 'breakpoints' as bp;
+
+// Karta s daty (mat-card class="data-card")
+
+.mat-mdc-card.data-card {
+  min-width: 0;
+  padding: 2rem;
+  border: var(--app-border);
+  border-radius: var(--app-radius-lg);
+  background: var(--mat-sys-surface-container-lowest);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 4%);
+
+  .mat-mdc-card-header,
+  .mat-mdc-card-content {
+    padding: 0;
+  }
+
+  .mat-mdc-card-title {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+    color: var(--mat-sys-on-surface);
+    font-size: 1.35rem;
+    font-weight: 600;
+
+    mat-icon {
+      flex-shrink: 0;
+      color: var(--mat-sys-primary);
+    }
+  }
+
+  @include bp.down(md) {
+    padding: 1.5rem;
+  }
+
+  @include bp.down(sm) {
+    padding: 1rem;
+
+    .mat-mdc-card-title {
+      margin-bottom: 1rem;
+      font-size: 1.15rem;
+    }
+  }
+}
+
+// Seznam hodnot (dl.data-list > div.data-list__row > dt + dd)
+
+.data-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+
+  &__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1.25rem;
+    padding: 1rem 0;
+    border-bottom: 1px dashed var(--mat-sys-outline-variant);
+
+    &:first-child {
+      padding-top: 0;
+    }
+
+    &:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    dt {
+      color: var(--mat-sys-on-surface-variant);
+    }
+
+    dd {
+      margin: 0;
+      color: var(--mat-sys-on-surface);
+      font-weight: 500;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    dd a {
+      font-weight: 600;
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+
+    &--highlight {
+      align-items: center;
+      margin-top: 0.25rem;
+      padding-top: 1.25rem;
+      border-top: 2px solid var(--mat-sys-outline-variant);
+      border-bottom: 0;
+      font-size: 1.15rem;
+
+      dt,
+      dd {
+        color: var(--mat-sys-primary);
+        font-weight: 700;
+      }
+    }
+
+    &:has(+ .data-list__row--highlight) {
+      border-bottom: 0;
+    }
+  }
+
+  @include bp.down(sm) {
+    &__row {
+      flex-direction: column;
+      gap: 0.35rem;
+      padding-block: 0.75rem;
+      font-size: 0.875rem;
+
+      dd {
+        text-align: left;
+      }
+
+      &--highlight {
+        font-size: 1rem;
+      }
+    }
+  }
+}
+
+// Interaktivní karta (domovská stránka)
+
+.app-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 1.5rem;
+  border: var(--app-border);
+  border-radius: var(--app-radius-md);
+  background: var(--mat-sys-surface-container-low);
+  box-shadow: var(--app-shadow-card);
+  transition:
+    transform var(--app-transition),
+    box-shadow var(--app-transition),
+    background-color var(--app-transition);
+
+  &--interactive:hover {
+    transform: translateY(-3px);
+    background: var(--mat-sys-surface-container);
+    box-shadow: var(--app-shadow-hover);
+  }
+
+  &__title {
+    margin: 0 0 0.75rem;
+    color: var(--mat-sys-on-surface);
+  }
+
+  &__text {
+    margin: 0;
+    color: var(--mat-sys-on-surface-variant);
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  @include bp.down(sm) {
+    padding: 1rem;
+  }
+}

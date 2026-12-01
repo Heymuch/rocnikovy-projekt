@@ -21,7 +21,6 @@ import { ValidationErrorPipe } from 'src/app/commons/error/validation-error.pipe
   ],
   templateUrl: './cargo-type-select.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './cargo-type-select.scss',
 })
 export class CargoTypeSelect {
   private readonly cargoTypeService = inject(CargoTypeService);

@@ -1,168 +1,89 @@
-/* Hero section */
+@use 'styles/breakpoints' as bp;
 
-.hero-section {
+.hero {
   position: relative;
-
-  width: 100%;
-  min-width: 0;
-
-  margin-bottom: 3rem;
-  padding: 4rem 2rem 16rem;
-
   overflow: hidden;
-
+  padding: 4rem 2rem 16rem;
   border-radius: var(--app-radius-lg);
-  background-color: var(--md-sys-color-surface-container-low);
-
+  background: var(--mat-sys-surface-container-low);
   text-align: center;
-}
 
-.hero-content {
-  position: relative;
-  z-index: 2;
-
-  width: 100%;
-  min-width: 0;
-}
-
-/* Main logo */
-
-.hero-logo {
-  width: auto;
-  height: auto;
-  max-width: 100%;
-  max-height: 120px;
-
-  margin-bottom: 2rem;
-
-  object-fit: contain;
-}
-
-/* Hero description */
-
-.hero-description {
-  max-width: 650px;
-  margin: 0 auto;
-
-  color: var(--md-sys-color-on-surface-variant);
-  font-size: 1.125rem;
-  line-height: 1.6;
-
-  overflow-wrap: anywhere;
-}
-
-/* Background train illustration */
-
-.bg-train-wrapper {
-  position: absolute;
-  bottom: -25px;
-  left: -40px;
-  z-index: 1;
-
-  display: flex;
-  width: 100%;
-  max-width: 900px;
-
-  justify-content: flex-start;
-
-  opacity: 0.35;
-  pointer-events: none;
-}
-
-.bg-train-image {
-  width: 100%;
-  height: auto;
-
-  object-fit: contain;
-}
-
-/* Feature cards */
-
-.feature-card-content {
-  .feature-icon {
-    margin-bottom: 1rem;
-
-    color: var(--md-sys-color-primary);
-    font-size: 32px;
+  &__content {
+    position: relative;
+    z-index: 2;
   }
-}
 
-/* Tablets */
-
-@media (max-width: 900px) {
-  .hero-section {
+  &__logo {
+    max-height: 120px;
     margin-bottom: 2rem;
+    object-fit: contain;
+  }
+
+  &__description {
+    max-width: 650px;
+    margin: 0 auto;
+    color: var(--mat-sys-on-surface-variant);
+    font-size: 1.125rem;
+    line-height: 1.6;
+  }
+
+  &__train {
+    position: absolute;
+    bottom: -25px;
+    left: -40px;
+    z-index: 1;
+    width: 100%;
+    max-width: 900px;
+    opacity: 0.35;
+    pointer-events: none;
+  }
+
+  @include bp.down(md) {
     padding: 3rem 1.5rem 13rem;
+
+    &__logo {
+      max-height: 100px;
+      margin-bottom: 1.5rem;
+    }
+
+    &__train {
+      max-width: 700px;
+      bottom: -15px;
+      left: -20px;
+    }
   }
 
-  .hero-logo {
-    max-height: 100px;
-    margin-bottom: 1.5rem;
-  }
-
-  .hero-description {
-    font-size: 1.05rem;
-  }
-
-  .bg-train-wrapper {
-    max-width: 700px;
-    left: -20px;
-    bottom: -15px;
-  }
-}
-
-/* Mobile devices */
-
-@media (max-width: 600px) {
-  .hero-section {
-    margin-bottom: 1.5rem;
+  @include bp.down(sm) {
     padding: 2.5rem 1rem 8rem;
 
-    h1 {
-      font-size: 1.65rem;
-      overflow-wrap: anywhere;
+    &__logo {
+      max-height: 80px;
+    }
+
+    &__description {
+      font-size: 1rem;
+    }
+
+    &__train {
+      bottom: 0;
+      left: 0;
     }
   }
 
-  .hero-logo {
-    max-height: 80px;
-    margin-bottom: 1.5rem;
-  }
+  @include bp.down(xs) {
+    padding: 2rem 0.75rem 6rem;
 
-  .hero-description {
-    font-size: 1rem;
-  }
-
-  .bg-train-wrapper {
-    left: 0;
-    bottom: 0;
-  }
-
-  .feature-card-content {
-    .feature-icon {
-      margin-bottom: 0.75rem;
-      font-size: 28px;
+    &__logo {
+      max-height: 65px;
+      margin-bottom: 1rem;
     }
   }
 }
 
-/* Extra small mobile devices */
-
-@media (max-width: 380px) {
-  .hero-section {
-    padding: 2rem 0.75rem 6rem;
-
-    h1 {
-      font-size: 1.4rem;
-    }
-  }
-
-  .hero-logo {
-    max-height: 65px;
-    margin-bottom: 1rem;
-  }
-
-  .hero-description {
-    font-size: 0.9rem;
-  }
+.feature-icon {
+  width: 32px;
+  height: 32px;
+  margin-bottom: 1rem;
+  color: var(--mat-sys-primary);
+  font-size: 32px;
 }

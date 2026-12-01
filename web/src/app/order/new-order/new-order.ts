@@ -16,12 +16,13 @@ import {
 } from 'src/app/order/order.validators';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
-import { MatDividerModule } from '@angular/material/divider';
+import { MatButton } from '@angular/material/button';
 import { NewOrderStore } from 'src/app/order/new-order/new-order.store';
 import { Router } from '@angular/router';
 import { OrderCalculateRequestDTO, OrderCreateRequestDTO } from 'src/app/order/order';
 import { RouteMap } from 'src/app/commons/route-map/route-map';
-import { DecimalPipe } from '@angular/common';
+import { CurrencyPipe, DecimalPipe } from '@angular/common';
+import { LanguageService } from 'src/app/commons/i18n/language.service';
 import { StationDTO } from 'src/app/station/station';
 
 @Component({
@@ -46,9 +47,10 @@ import { StationDTO } from 'src/app/station/station';
     MatTimepicker,
     MatCardModule,
     MatIconModule,
-    MatDividerModule,
+    MatButton,
     RouteMap,
-    DecimalPipe
+    DecimalPipe,
+    CurrencyPipe,
   ],
   providers: [NewOrderStore],
   templateUrl: './new-order.html',
@@ -60,6 +62,7 @@ export class NewOrder {
   readonly #router = inject(Router);
 
   readonly store = inject(NewOrderStore);
+  protected readonly language = inject(LanguageService);
 
   protected readonly validation = ORDER_VALIDATION;
   protected readonly minDate = getMinDepartureDate();

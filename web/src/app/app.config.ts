@@ -9,6 +9,7 @@ import { provideRouter } from '@angular/router';
 import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { registerLocaleData } from '@angular/common';
 import localeCs from '@angular/common/locales/cs';
+import localeEnGb from '@angular/common/locales/en-GB';
 import { provideTranslateService } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 
@@ -24,7 +25,10 @@ import { PaginatorIntl } from 'src/app/commons/paginator-intl';
 import { provideNativeDateAdapter } from '@angular/material/core';
 import { MAT_TIMEPICKER_CONFIG } from '@angular/material/timepicker';
 
+import { DEFAULT_LANGUAGE, LanguageService, SUPPORTED_LANGUAGES } from 'src/app/commons/i18n/language.service';
+
 registerLocaleData(localeCs, 'cs-CZ');
+registerLocaleData(localeEnGb, 'en-GB');
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -72,11 +76,11 @@ export const appConfig: ApplicationConfig = {
       );
     }),
     provideTranslateService({
-      loader: provideTranslateHttpLoader({
-        prefix: './i18n/',
-        suffix: '.json',
-      }),
+      loader: provideTranslateHttpLoader({ prefix: './i18n/', suffix: '.json' }),
+      langs: [...SUPPORTED_LANGUAGES],
+      fallbackLang: DEFAULT_LANGUAGE,
     }),
+    provideAppInitializer(() => inject(LanguageService).init()),
     { provide: LOCALE_ID, useValue: 'cs-CZ' },
   ],
 };

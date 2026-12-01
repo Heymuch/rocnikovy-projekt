@@ -1,10 +1,10 @@
 <mat-form-field appearance="outline" subscriptSizing="dynamic">
-  <mat-label>{{ 'cargoType' | translate }}</mat-label>
+  <mat-label>{{ 'order.field.cargoType' | translate }}</mat-label>
 
   <mat-select [formControl]="control()">
     @for (type of cargoTypes(); track type.id) {
       <mat-option [value]="type.id">
-        {{ 'cargoTypes.' + type.name | translate }}
+        {{ 'cargoType.' + type.name | translate }}
       </mat-option>
     }
   </mat-select>

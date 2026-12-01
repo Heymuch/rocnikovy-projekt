@@ -1,0 +1,91 @@
+@use 'styles/breakpoints' as bp;
+
+:host {
+  display: block;
+  max-height: 350px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+
+  @include bp.down(sm) {
+    max-height: 300px;
+  }
+}
+
+.timeline {
+  margin: 0;
+  padding: 0.5rem 0;
+  list-style: none;
+
+  &__item {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding-bottom: 2rem;
+
+    &:last-child {
+      padding-bottom: 0;
+    }
+
+    // Spojovací čára mezi body
+    &:not(:last-child)::before {
+      content: '';
+      position: absolute;
+      top: 28px;
+      bottom: 0;
+      left: 13px;
+      width: 2px;
+      background: var(--mat-sys-outline-variant);
+    }
+
+    @include bp.down(sm) {
+      gap: 0.75rem;
+      padding-bottom: 1.5rem;
+    }
+  }
+
+  &__marker {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--mat-sys-surface-container-lowest);
+    color: var(--mat-sys-primary);
+  }
+
+  &__item--current &__marker {
+    background: var(--mat-sys-secondary-container);
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    min-width: 0;
+    padding-top: 2px;
+  }
+
+  &__date {
+    color: var(--mat-sys-on-surface-variant);
+    font-size: 0.875rem;
+  }
+
+  &__current {
+    color: var(--mat-sys-primary);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+}
+
+.empty {
+  margin: 0;
+  padding: 1rem 0;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.875rem;
+}

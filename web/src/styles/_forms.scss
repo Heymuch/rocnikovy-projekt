@@ -1,0 +1,91 @@
+@use '@angular/material' as mat;
+@use 'breakpoints' as bp;
+
+// Formuláře
+
+html {
+  @include mat.form-field-overrides(
+    (
+      outlined-container-shape: var(--app-radius-sm),
+    )
+  );
+}
+
+.form-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+
+  .mat-mdc-form-field {
+    width: 100%;
+  }
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1rem;
+
+  &--date-time {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  @include bp.down(sm) {
+    &,
+    &--date-time {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+
+.form-group-title {
+  margin: 0 0 0.75rem;
+  color: var(--mat-sys-on-surface);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+// Chyba mimo mat-form-field (např. validace celé skupiny)
+.form-error {
+  margin: 0.5rem 0 0;
+  color: var(--mat-sys-error);
+  font: var(--mat-sys-body-small);
+}
+
+.form-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.875rem;
+
+  mat-icon {
+    flex-shrink: 0;
+    color: var(--mat-sys-primary);
+  }
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 1rem;
+
+  @include bp.down(sm) {
+    > * {
+      flex: 1;
+    }
+  }
+}
+
+// Chybová hláška akce (alert)
+.alert-error {
+  margin: 0;
+  padding: 1rem;
+  border-radius: var(--app-radius-sm);
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+  font-size: 0.875rem;
+}

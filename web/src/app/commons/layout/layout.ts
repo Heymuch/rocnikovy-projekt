@@ -5,7 +5,6 @@ import { Navbar } from './navbar/navbar';
   selector: 'app-layout',
   imports: [Navbar],
   templateUrl: './layout.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './layout.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Layout {}

@@ -1,35 +1,21 @@
-<div class="page-container">
-
-  <section class="hero-section">
-    <div class="hero-content">
-      <img src="logo.png" alt="Logo projektu" class="hero-logo" />
+<div class="page">
+  <section class="hero">
+    <div class="hero__content">
+      <img src="logo.png" [alt]="'app.name' | translate" class="hero__logo" />
       <h1>{{ 'home.title' | translate }}</h1>
-      <p class="hero-description">{{ 'home.description' | translate }}</p>
+      <p class="hero__description">{{ 'home.description' | translate }}</p>
     </div>
 
-    <div class="bg-train-wrapper">
-      <img src="/vlak.png" alt="Vlaková souprava" class="bg-train-image" />
-    </div>
+    <img src="vlak.png" [alt]="'home.trainImageAlt' | translate" class="hero__train" />
   </section>
 
-  <section class="grid-cards">
-    <div class="app-card app-card-interactive feature-card-content">
-      <span class="material-icons feature-icon">map</span>
-      <h3 class="card-title">{{ 'home.features.routeOptimization.title' | translate }}</h3>
-      <p class="card-description">{{ 'home.features.routeOptimization.description' | translate }}</p>
-    </div>
-
-    <div class="app-card app-card-interactive feature-card-content">
-      <span class="material-icons feature-icon">train</span>
-      <h3 class="card-title">{{ 'home.features.smartGrouping.title' | translate }}</h3>
-      <p class="card-description">{{ 'home.features.smartGrouping.description' | translate }}</p>
-    </div>
-
-    <div class="app-card app-card-interactive feature-card-content">
-      <span class="material-icons feature-icon">dashboard</span>
-      <h3 class="card-title">{{ 'home.features.clearSystem.title' | translate }}</h3>
-      <p class="card-description">{{ 'home.features.clearSystem.description' | translate }}</p>
-    </div>
+  <section class="card-grid">
+    @for (feature of features; track feature.key) {
+      <article class="app-card app-card--interactive">
+        <mat-icon class="feature-icon" aria-hidden="true">{{ feature.icon }}</mat-icon>
+        <h3 class="app-card__title">{{ 'home.features.' + feature.key + '.title' | translate }}</h3>
+        <p class="app-card__text">{{ 'home.features.' + feature.key + '.description' | translate }}</p>
+      </article>
+    }
   </section>
-
 </div>

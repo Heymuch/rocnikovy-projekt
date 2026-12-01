@@ -1,9 +1,6 @@
-.new-order-page {
-  padding-top: 2.5rem;
-  padding-bottom: 2.5rem;
-}
+@use 'styles/breakpoints' as bp;
 
-/* Departure and arrival stations */
+// Výchozí a cílová stanice s vizuálním propojením
 
 .station-route {
   display: flex;
@@ -15,21 +12,18 @@
   grid-template-columns: 28px minmax(0, 1fr);
   align-items: start;
   gap: 1rem;
+
+  @include bp.down(sm) {
+    gap: 0.5rem;
+  }
 }
 
 .station-route-marker {
   display: flex;
   align-items: center;
   justify-content: center;
-
   width: 28px;
   height: 56px;
-
-  mat-icon {
-    width: 24px;
-    height: 24px;
-    font-size: 24px;
-  }
 }
 
 .departure-marker {
@@ -37,23 +31,12 @@
 }
 
 .arrival-marker {
-  color: var(--md-sys-color-error);
+  color: var(--app-station-end-color);
 }
 
 .station-route-connector {
   width: 2px;
   height: 24px;
   margin: -12px 0 12px 13px;
-
-  border-left: 2px dashed var(--md-sys-color-outline-variant);
-}
-
-@media (max-width: 600px) {
-  .new-order-page {
-    padding-top: 1.5rem;
-  }
-
-  .station-route-row {
-    gap: 0.5rem;
-  }
+  border-left: 2px dashed var(--mat-sys-outline-variant);
 }

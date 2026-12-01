@@ -1,138 +1,79 @@
-<mat-toolbar
-  class="app-toolbar-sticky"
-  (keydown.escape)="closeMenu()">
-
-  <!-- Logo aplikace -->
-  <a
-    routerLink="/"
-    class="logo-link"
-    (click)="closeMenu()">
-
-    <img
-      src="logo.png"
-      alt="FEICargo"
-      class="app-logo">
-
+<header class="navbar" (keydown.escape)="closeMenu()">
+  <a routerLink="/" class="logo" (click)="closeMenu()">
+    <img src="logo.png" [alt]="'app.name' | translate" />
   </a>
 
-  <!-- Hamburger menu -->
   <button
     type="button"
-    mat-button
-    class="navbar-menu-toggle"
+    matIconButton
+    class="menu-toggle"
+    aria-controls="main-nav"
     [attr.aria-expanded]="isMenuOpen()"
-    [attr.aria-label]="'menu.navigation' | translate"
-    aria-controls="navbar-content"
+    [attr.aria-label]="'nav.toggleMenu' | translate"
     (click)="toggleMenu()">
-
-    <mat-icon>
-      {{ isMenuOpen() ? 'close' : 'menu' }}
-    </mat-icon>
-
+    <mat-icon>{{ isMenuOpen() ? 'close' : 'menu' }}</mat-icon>
   </button>
 
-  <!-- Obsah navigace -->
   <nav
-    id="navbar-content"
-    class="navbar-content"
-    [class.menu-open]="isMenuOpen()"
-    [attr.aria-label]="'menu.navigation' | translate">
+    id="main-nav"
+    class="nav"
+    [class.nav--open]="isMenuOpen()"
+    [attr.aria-label]="'nav.label' | translate">
 
-    @if (isAuthenticated) {
-      <a
-        mat-button
-        routerLink="/my-orders"
-        (click)="closeMenu()">
-
-        {{ 'menu.myOrders' | translate }}
-
+    @if (isAuthenticated()) {
+      <a matButton routerLink="/my-orders" routerLinkActive="active" (click)="closeMenu()">
+        {{ 'nav.orders' | translate }}
       </a>
     }
 
-    @if (isCustomer) {
-      <a
-        mat-button
-        routerLink="/new-order"
-        (click)="closeMenu()">
-
-        {{ 'menu.newOrder' | translate }}
-
+    @if (isCustomer()) {
+      <a matButton routerLink="/new-order" routerLinkActive="active" (click)="closeMenu()">
+        {{ 'nav.newOrder' | translate }}
       </a>
     }
 
-    @if (isAdmin) {
-      <a
-        mat-button
-        routerLink="/train-overview"
-        (click)="closeMenu()">
-
-        {{ 'menu.trainOverview' | translate }}
-
+    @if (isAdmin()) {
+      <a matButton routerLink="/train-overview" routerLinkActive="active" (click)="closeMenu()">
+        {{ 'nav.trains' | translate }}
       </a>
     }
 
     <span class="spacer"></span>
 
-    <!-- Přihlášený uživatel -->
-    @if (isAuthenticated && username()) {
-      <div class="navbar-user">
-
-        <mat-icon aria-hidden="true">
-          account_circle
-        </mat-icon>
-
-        <span class="navbar-username">
-          {{ username() }}
-        </span>
-
+    @if (isAuthenticated() && username()) {
+      <div class="user">
+        <mat-icon aria-hidden="true">account_circle</mat-icon>
+        <span class="user__name">{{ username() }}</span>
       </div>
     }
 
-    <!-- Přepínání jazyka -->
     <button
       type="button"
-      mat-button
-      (click)="toggleLanguage()">
-
+      matButton
+      [attr.aria-label]="'language.switchTo' | translate: { language: ('language.' + language.next()) | translate }"
+      (click)="language.toggle()">
       <mat-icon>language</mat-icon>
-
-      {{ currentLanguage === 'cs' ? 'EN' : 'CS' }}
-
+      {{ language.next() | uppercase }}
     </button>
 
-    <!-- Přihlášení a odhlášení -->
-    @if (isAuthenticated) {
+    @if (isAuthenticated()) {
       <button
         type="button"
-        mat-button
-        class="logout-btn"
-        [attr.aria-label]="'menu.logout' | translate"
+        matButton
+        [attr.aria-label]="'nav.logout' | translate"
         (click)="logout()">
-
-        <mat-icon class="logout-icon">logout</mat-icon>
-
-        <span class="logout-text">
-          {{ 'menu.logout' | translate }}
-        </span>
-
+        <mat-icon>logout</mat-icon>
+        <span class="label-collapsible">{{ 'nav.logout' | translate }}</span>
       </button>
     } @else {
       <button
         type="button"
-        mat-button
-        class="login-btn"
-        [attr.aria-label]="'menu.login' | translate"
+        matButton
+        [attr.aria-label]="'nav.login' | translate"
         (click)="login()">
-
         <mat-icon>login</mat-icon>
-
-        <span class="login-text">
-          {{ 'menu.login' | translate }}
-        </span>
-
+        <span class="label-collapsible">{{ 'nav.login' | translate }}</span>
       </button>
     }
-
   </nav>
-
-</mat-toolbar>
+</header>

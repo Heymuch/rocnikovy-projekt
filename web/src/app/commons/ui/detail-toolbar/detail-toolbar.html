@@ -1,0 +1,17 @@
+<div class="toolbar">
+  <button
+    type="button"
+    matIconButton
+    [attr.aria-label]="'common.actions.back' | translate"
+    (click)="back.emit()">
+    <mat-icon>arrow_back</mat-icon>
+  </button>
+
+  <h1 class="title">{{ title() }}</h1>
+
+  <ng-content />
+
+  <div class="actions">
+    <ng-content select="[toolbarActions]" />
+  </div>
+</div>

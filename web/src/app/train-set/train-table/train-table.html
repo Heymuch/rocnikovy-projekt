@@ -1,96 +1,49 @@
 <div class="table-container">
-  <table mat-table [dataSource]="trains()" class="md-table">
+  <table mat-table [dataSource]="trains()" class="app-table">
 
-    <!-- Sloupec: Kód vlaku -->
     <ng-container matColumnDef="code">
-      <th mat-header-cell *matHeaderCellDef>
-        {{ 'trainOverview.code' | translate }}
-      </th>
+      <th mat-header-cell *matHeaderCellDef>{{ 'train.field.code' | translate }}</th>
+      <td mat-cell *matCellDef="let train">{{ train.code }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="status">
+      <th mat-header-cell *matHeaderCellDef>{{ 'train.field.status' | translate }}</th>
       <td mat-cell *matCellDef="let train">
-        {{ train.code }}
+        @let status = trainStatus(train);
+        <app-status-chip [tone]="status">{{ 'train.status.' + status | translate }}</app-status-chip>
       </td>
     </ng-container>
 
-    <!-- Sloupec: Odkud a kam -->
     <ng-container matColumnDef="route">
-      <th mat-header-cell *matHeaderCellDef>
-        {{ 'route' | translate }}
-      </th>
+      <th mat-header-cell *matHeaderCellDef>{{ 'train.field.route' | translate }}</th>
       <td mat-cell *matCellDef="let train">
-        {{ train.stationFrom?.name ?? train.stationFromId }}
-        &rarr;
+        {{ train.stationFrom?.name ?? train.stationFromId }} &rarr;
         {{ train.stationTo?.name ?? train.stationToId }}
       </td>
     </ng-container>
 
-    <!-- Sloupec: Odjezd vlaku -->
     <ng-container matColumnDef="departureDate">
-      <th mat-header-cell *matHeaderCellDef>
-        {{ 'trainOverview.departureDate' | translate }}
-      </th>
-      <td mat-cell *matCellDef="let train">
-        {{ train.departureDate | daytimeDisplay }}
-      </td>
+      <th mat-header-cell *matHeaderCellDef>{{ 'train.field.departure' | translate }}</th>
+      <td mat-cell *matCellDef="let train">{{ train.departureDate | daytimeDisplay }}</td>
     </ng-container>
 
-    <!-- Sloupec: Příjezd vlaku -->
     <ng-container matColumnDef="arrivalDate">
-      <th mat-header-cell *matHeaderCellDef>
-        {{ 'trainOverview.arrivalDate' | translate }}
-      </th>
-      <td mat-cell *matCellDef="let train">
-        {{ train.arrivalDate | daytimeDisplay }}
-      </td>
+      <th mat-header-cell *matHeaderCellDef>{{ 'train.field.arrival' | translate }}</th>
+      <td mat-cell *matCellDef="let train">{{ train.arrivalDate | daytimeDisplay }}</td>
     </ng-container>
 
-    <!-- Sloupec: Expirace soupravy -->
     <ng-container matColumnDef="expirationDate">
-      <th mat-header-cell *matHeaderCellDef>
-        {{ 'trainOverview.expirationDate' | translate }}
-      </th>
-      <td mat-cell *matCellDef="let train">
-        {{ train.expirationDate | daytimeDisplay }}
-      </td>
+      <th mat-header-cell *matHeaderCellDef>{{ 'train.field.expiration' | translate }}</th>
+      <td mat-cell *matCellDef="let train">{{ train.expirationDate | daytimeDisplay }}</td>
     </ng-container>
 
-    <!-- Sloupec: Stav vlaku -->
-    <ng-container matColumnDef="status">
-      <th mat-header-cell *matHeaderCellDef>
-        {{ 'status' | translate }}
-      </th>
-      <td mat-cell *matCellDef="let train">
-        <span
-          class="status-chip"
-          [ngClass]="hasDeparted(train)
-            ? 'status-departed'
-            : 'status-upcoming'">
-
-          {{
-            (hasDeparted(train)
-              ? 'trainOverview.statuses.departed'
-              : 'trainOverview.statuses.upcoming') | translate
-          }}
-
-        </span>
-      </td>
-    </ng-container>
-
-    <!-- Hlavička a řádky tabulky -->
     <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-    <tr mat-row
-        *matRowDef="let row; columns: displayedColumns;"
-        [routerLink]="['/train-overview', row.id]"
-        class="clickable-row">
-    </tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns" [routerLink]="['/train-overview', row.id]"></tr>
 
-    <!-- Fallback při prázdných datech -->
-    <tr class="mat-row" *matNoDataRow>
-      <td
-        class="mat-cell empty-state"
-        [attr.colspan]="displayedColumns.length">
-        {{ 'noData' | translate }}
+    <tr *matNoDataRow>
+      <td class="empty-state" [attr.colspan]="displayedColumns.length">
+        {{ 'common.state.noData' | translate }}
       </td>
     </tr>
-
   </table>
 </div>

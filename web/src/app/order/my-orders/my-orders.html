@@ -1,16 +1,13 @@
-<div class="page-container">
-  <h1>{{ 'menu.myOrders' | translate }}</h1>
+<div class="page">
+  <h1>{{ 'order.overview.title' | translate }}</h1>
 
   <div appPaginatedTable>
-
     @if (store.isLoading()) {
-      <p>{{ 'loading' | translate }}</p>
+      <app-state-message state="loading" />
     } @else if (store.error()) {
-      <p>{{ 'loadError' | translate }}</p>
+      <app-state-message state="error" />
     } @else {
-      <app-orders-table
-        [orders]="orders()">
-      </app-orders-table>
+      <app-orders-table [orders]="orders()" />
     }
 
     <mat-paginator
@@ -18,9 +15,7 @@
       [pageIndex]="store.page()"
       [pageSize]="store.size()"
       [disabled]="store.isLoading()"
-      (page)="onPageChange($event)"
-      [attr.aria-label]="'pagination.ariaLabel' | translate">
-    </mat-paginator>
-
+      [attr.aria-label]="'common.pagination.label' | translate"
+      (page)="onPageChange($event)" />
   </div>
 </div>

@@ -32,6 +32,7 @@ import { StationComboboxStore } from 'src/app/station/station-combobox.store';
   ],
   providers: [StationComboboxStore],
   templateUrl: './station-combobox.html',
+  styleUrl: './station-combobox.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class StationCombobox {
