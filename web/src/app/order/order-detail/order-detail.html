@@ -55,7 +55,7 @@
               <dd>{{ order.name }}</dd>
             </div>
 
-            @if (isAdmin) {
+            @if (auth.isAdmin()) {
               <div class="data-list__row">
                 <dt>{{ 'order.field.client' | translate }}</dt>
                 <dd>
@@ -150,7 +150,7 @@
                 <dd>{{ (order.unloadDate | daytimeDisplay) ?? '—' }}</dd>
               </div>
 
-              @if (isAdmin) {
+              @if (auth.isAdmin()) {
                 <div class="data-list__row">
                   <dt>{{ 'order.field.assignedTrain' | translate }}</dt>
                   <dd>

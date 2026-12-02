@@ -14,6 +14,7 @@ import {
 } from '@angular/material/paginator';
 import { StateMessage } from 'src/app/commons/ui/state-message/state-message';
 import { PaginatedTableDirective } from 'src/app/commons/directives/paginated-table.directive';
+import { AuthService } from 'src/app/commons/auth/auth.service';
 
 @Component({
   selector: 'app-my-orders',
@@ -30,6 +31,7 @@ import { PaginatedTableDirective } from 'src/app/commons/directives/paginated-ta
 export class MyOrders implements OnInit {
 
   readonly store = inject(OrdersOverviewStore);
+  readonly auth = inject(AuthService);
   readonly orders = this.store.orders;
 
   ngOnInit(): void {

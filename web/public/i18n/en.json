@@ -138,6 +138,7 @@
       "trainArrival": "Train arrival",
       "loadStart": "Loading start",
       "unloadStart": "Unloading start",
+      "user": "User",
       "assignedTrain": "Assigned train",
       "wagons": "Assigned wagons",
       "wagonCount": "Number of wagons",

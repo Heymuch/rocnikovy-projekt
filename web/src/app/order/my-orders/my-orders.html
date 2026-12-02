@@ -7,7 +7,7 @@
     } @else if (store.error()) {
       <app-state-message state="error" />
     } @else {
-      <app-orders-table [orders]="orders()" />
+      <app-orders-table [orders]="orders()" [showUser]="auth.isAdmin()" />
     }
 
     <mat-paginator

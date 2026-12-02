@@ -15,8 +15,6 @@ export function transformOrdersResponse(response: OrderOverviewResponseDTO): Ord
     return [];
   }
 
-  // Příprava "slovníků" (map) pro rychlé vyhledávání z pole extend
-  // Pomocí reduce si z pole vytvoříme objekt, kde klíčem je ID a hodnotou samotný objekt
   const stationsMap = response.extend?.stations?.reduce((acc, station) => {
     acc[station.id] = station;
     return acc;
@@ -32,26 +30,25 @@ export function transformOrdersResponse(response: OrderOverviewResponseDTO): Ord
     return acc;
   }, {} as Record<number, any>) || {};
 
-  // Samotné mapování
+  const usersMap = response.extend?.users?.reduce((acc, user) => {
+    acc[user.id] = user;
+    return acc;
+  }, {} as Record<string, any>) || {};
+
   return response.items.map(order => {
-    // Nalezení stanic z mapy podle UUID z order.route
     const stationFrom = order.route?.stationFrom ? stationsMap[order.route.stationFrom] : null;
     const stationTo = order.route?.stationTo ? stationsMap[order.route.stationTo] : null;
-
-    // Nalezení vlaku podle trainSetId
     const trainSet = order.trainSetId ? trainSetsMap[order.trainSetId] : null;
-
-    // Nalezení typů nákladu. Protože jedna objednávka může mít více položek nákladu (cargoes),
-    // namapujeme je všechny.
     const cargoType = order.cargo ? cargoTypesMap[order.cargo.cargoTypeId] : null;
+    const user = order.userId ? (usersMap[order.userId] ?? null) : null;
 
-    // Vytvoření konečného objektu kombinací původního OrderDTO a nalezených entit
     return {
       ...order,
       stationFrom,
       stationTo,
       trainSet,
-      cargoType
+      cargoType,
+      user
     };
   });
 }
