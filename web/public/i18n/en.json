@@ -29,6 +29,10 @@
     "en": "English",
     "switchTo": "Switch language to {{ language }}"
   },
+  "theme": {
+    "switchToDark": "Switch to dark mode",
+    "switchToLight": "Switch to light mode"
+  },
   "nav": {
     "label": "Main navigation",
     "toggleMenu": "Show or hide menu",

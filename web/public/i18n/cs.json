@@ -29,6 +29,10 @@
     "en": "angličtina",
     "switchTo": "Přepnout jazyk na {{ language }}"
   },
+  "theme": {
+    "switchToDark": "Přepnout na tmavý režim",
+    "switchToLight": "Přepnout na světlý režim"
+  },
   "nav": {
     "label": "Hlavní navigace",
     "toggleMenu": "Zobrazit nebo skrýt menu",
