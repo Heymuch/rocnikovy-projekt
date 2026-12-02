@@ -117,6 +117,7 @@
       "trainArrival": "Příjezd vlaku",
       "loadStart": "Začátek nakládání",
       "unloadStart": "Začátek vykládání",
+      "user": "Uživatel",
       "assignedTrain": "Přiřazený vlak",
       "wagons": "Přiřazené vagóny",
       "wagonCount": "Počet vagónů",

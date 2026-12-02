@@ -1,4 +1,4 @@
-import { Component, input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, input, ChangeDetectionStrategy, computed } from '@angular/core';
 
 import {
   MatCell,
@@ -43,13 +43,15 @@ import { RouterLink } from '@angular/router';
 })
 export class OrdersTable {
   readonly orders = input.required<OrderOverview[]>();
-  displayedColumns: string[] = [
+  readonly showUser = input<boolean>(false);
+  readonly displayedColumns = computed<string[]>(() => [
     'code',
     'name',
     'status',
+    ...(this.showUser() ? ['user'] : []),
     'cargoType',
     'route',
     'departure',
     'arrival',
-  ];
+  ]);
 }

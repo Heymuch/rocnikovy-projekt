@@ -38,6 +38,7 @@ export type OrderExtendDTO = {
   trainSets?: TrainSetDTO[]
   cargoTypes?: CargoTypeDTO[]
   stations?: StationDTO[]
+  users?: UserDTO[] | null;
 }
 
 export type OrderOverviewResponseDTO = {
@@ -55,6 +56,7 @@ export type OrderOverview = OrderDTO & {
  stationTo?: StationDTO | null
  trainSet?: TrainSetDTO | null
  cargoType: CargoTypeDTO | null
+ user?: UserDTO | null;
 }
 
 export type OrderDetailDTO = Omit<

@@ -48,11 +48,22 @@
       <td mat-cell *matCellDef="let order">{{ order.preferredArrival | daytimeDisplay }}</td>
     </ng-container>
 
-    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-    <tr mat-row *matRowDef="let row; columns: displayedColumns" [routerLink]="['/my-orders', row.id]"></tr>
+    <ng-container matColumnDef="user">
+      <th mat-header-cell *matHeaderCellDef>{{ 'order.field.user' | translate }}</th>
+      <td mat-cell *matCellDef="let order">
+        @if (order.user; as user) {
+          {{ user.name }} ({{ user.email }})
+        } @else {
+          —
+        }
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns()"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns()" [routerLink]="['/my-orders', row.id]"></tr>
 
     <tr *matNoDataRow>
-      <td class="empty-state" [attr.colspan]="displayedColumns.length">
+      <td class="empty-state" [attr.colspan]="displayedColumns().length">
         {{ 'common.state.noData' | translate }}
       </td>
     </tr>
