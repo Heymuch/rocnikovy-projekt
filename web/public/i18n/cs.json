@@ -35,8 +35,35 @@
     "orders": "Přehled objednávek",
     "newOrder": "Nová objednávka",
     "trains": "Přehled vlaků",
+    "users": "Přehled uživatelů",
     "login": "Přihlásit se",
     "logout": "Odhlásit se"
+  },
+  "users": {
+    "title": "Přehled uživatelů",
+    "retry": "Zkusit znovu",
+    "fields": {
+      "name": "Uživatelské jméno",
+      "email": "E-mail",
+      "ordersCount": "Počet objednávek",
+      "totalSpent": "Celková útrata",
+      "lastActivityAt": "Poslední aktivita",
+      "status": "Stav",
+      "actions": "Akce"
+    },
+    "status": {
+      "active": "Aktivní",
+      "blocked": "Blokován"
+    },
+    "actions": {
+      "block": "Blokovat",
+      "unblock": "Odblokovat"
+    },
+    "messages": {
+      "blocked": "Uživatel byl zablokován.",
+      "unblocked": "Uživatel byl odblokován.",
+      "updateFailed": "Stav uživatele se nepodařilo změnit."
+    }
   },
   "home": {
     "title": "Nákladní železniční doprava",

@@ -33,8 +33,24 @@
     }
 
     @if (isAdmin()) {
-      <a matButton routerLink="/train-overview" routerLinkActive="active" (click)="closeMenu()">
+      <a
+        matButton
+        routerLink="/train-overview"
+        routerLinkActive="active"
+        (click)="closeMenu()">
+
         {{ 'nav.trains' | translate }}
+
+      </a>
+
+      <a
+        matButton
+        routerLink="/users"
+        routerLinkActive="active"
+        (click)="closeMenu()">
+
+        {{ 'nav.users' | translate }}
+
       </a>
     }
 

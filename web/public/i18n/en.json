@@ -35,8 +35,35 @@
     "orders": "My orders",
     "newOrder": "New order",
     "trains": "Train overview",
+    "users": "Users overview",
     "login": "Log in",
     "logout": "Log out"
+  },
+  "users": {
+    "title": "Users overview",
+    "retry": "Try again",
+    "fields": {
+      "name": "Username",
+      "email": "Email",
+      "ordersCount": "Orders",
+      "totalSpent": "Total spent",
+      "lastActivityAt": "Last activity",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "status": {
+      "active": "Active",
+      "blocked": "Blocked"
+    },
+    "actions": {
+      "block": "Block",
+      "unblock": "Unblock"
+    },
+    "messages": {
+      "blocked": "User blocked.",
+      "unblocked": "User unblocked.",
+      "updateFailed": "Could not update user status."
+    }
   },
   "home": {
     "title": "Rail freight transport",

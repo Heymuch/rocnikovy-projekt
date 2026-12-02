@@ -1,0 +1,37 @@
+:host {
+  display: block;
+}
+
+.user-status {
+  display: inline-flex;
+  border-radius: 999px;
+  padding: 0.3rem 0.7rem;
+  font-weight: 600;
+  background: #dcfce7;
+  color: #166534;
+  white-space: nowrap;
+}
+
+.user-status--blocked {
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}
+
+.mat-column-actions {
+  white-space: nowrap;
+}
+
+.mat-column-email {
+  min-width: 190px;
+}
+
+.mat-column-totalSpent {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.retry {
+  text-align: center;
+  padding-bottom: 1.5rem;
+}
