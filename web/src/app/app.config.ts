@@ -15,7 +15,6 @@ import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 
 import { routes } from './app.routes';
 import { authInterceptor, OidcSecurityService, provideAuth } from 'angular-auth-oidc-client';
-import { tap } from 'rxjs';
 
 import { MAT_PAGINATOR_DEFAULT_OPTIONS, MatPaginatorIntl } from '@angular/material/paginator';
 import { PaginatorIntl } from 'src/app/commons/paginator-intl';
@@ -82,13 +81,7 @@ export const appConfig: ApplicationConfig = {
     }),
     provideAppInitializer(() => {
       const oidc = inject(OidcSecurityService);
-      return oidc.checkAuth().pipe(
-        tap(({ isAuthenticated }) => {
-          if (!isAuthenticated) {
-            oidc.authorize();
-          }
-        }),
-      );
+      return oidc.checkAuth();
     }),
     provideTranslateService({
       loader: provideTranslateHttpLoader({ prefix: './i18n/', suffix: '.json' }),
