@@ -5,7 +5,7 @@ export type StatusTone =
   | 'IN_QUEUE'
   | 'CONFIRMED'
   | 'IN_TRANSIT'
-  | 'COMPLETED'
+  | 'DELIVERED'
   | 'UPCOMING'
   | 'DEPARTED';
 

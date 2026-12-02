@@ -62,7 +62,7 @@ export class OrderDetail implements OnInit {
 
     return status === OrderStatus.CONFIRMED ||
       status === OrderStatus.IN_TRANSIT ||
-      status === OrderStatus.COMPLETED;
+      status === OrderStatus.DELIVERED;
   });
 
   ngOnInit(): void {

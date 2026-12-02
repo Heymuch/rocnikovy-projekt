@@ -28,7 +28,7 @@
   color: var(--mat-sys-on-primary-container);
 }
 
-:host([data-tone='COMPLETED']) {
+:host([data-tone='DELIVERED']) {
   background: var(--mat-sys-tertiary-container);
   color: var(--mat-sys-on-tertiary-container);
 }

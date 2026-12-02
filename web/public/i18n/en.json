@@ -69,7 +69,7 @@
       "IN_QUEUE": "In queue",
       "CONFIRMED": "Confirmed",
       "IN_TRANSIT": "In transit",
-      "COMPLETED": "Completed"
+      "DELIVERED": "Delivered"
     },
     "field": {
       "code": "Reference",
