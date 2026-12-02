@@ -1,5 +1,7 @@
 package cz.feicargo.application.di
 
+import cz.feicargo.notification.service.EmailNotificationService
+import cz.feicargo.notification.service.implementation.EmailNotificationServiceImpl
 import cz.feicargo.order.service.OrderCalculationService
 import cz.feicargo.order.service.OrderStatusSyncService
 import cz.feicargo.order.service.implementation.OrderCalculationServiceImpl
@@ -34,6 +36,9 @@ fun DependencyRegistry.services() {
             wagonRepository = resolve(),
             locomotiveRepository = resolve(),
             routeService = resolve(),
+            userRepository = resolve(),
+            stationRepository = resolve(),
+            emailNotificationService = resolve(),
             transactionManager = resolve(),
         )
     }
@@ -42,7 +47,16 @@ fun DependencyRegistry.services() {
         OrderStatusSyncServiceImpl(
             orderRepository = resolve(),
             trainSetRepository = resolve(),
+            userRepository = resolve(),
+            stationRepository = resolve(),
+            emailNotificationService = resolve(),
             transactionManager = resolve(),
+        )
+    }
+
+    provide<EmailNotificationService> {
+        EmailNotificationServiceImpl(
+            config = resolve(),
         )
     }
 }

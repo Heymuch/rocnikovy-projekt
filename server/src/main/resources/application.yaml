@@ -29,3 +29,12 @@ flyway:
     password: password
     locations:
         - classpath:database/migration
+
+mail:
+    host: "localhost"
+    port: 1025
+    from: "noreply@feicargo.cz"
+    fromName: "FEICargo"
+    username: ""
+    password: ""
+    startTls: false

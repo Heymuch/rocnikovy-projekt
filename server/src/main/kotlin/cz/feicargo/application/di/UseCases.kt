@@ -82,6 +82,9 @@ fun DependencyRegistry.useCases() {
         CreateOrderUseCase(
             orderRepository = resolve(),
             orderCalculationService = resolve(),
+            userRepository = resolve(),
+            stationRepository = resolve(),
+            emailNotificationService = resolve(),
             transactionManager = resolve(),
         )
     }
@@ -98,6 +101,9 @@ fun DependencyRegistry.useCases() {
         UpdateOrderUseCase(
             orderRepository = resolve(),
             orderCalculationService = resolve(),
+            userRepository = resolve(),
+            stationRepository = resolve(),
+            emailNotificationService = resolve(),
             transactionManager = resolve(),
         )
     }
@@ -105,6 +111,9 @@ fun DependencyRegistry.useCases() {
     provide<DeleteOrderUseCase> {
         DeleteOrderUseCase(
             orderRepository = resolve(),
+            userRepository = resolve(),
+            stationRepository = resolve(),
+            emailNotificationService = resolve(),
             transactionManager = resolve(),
         )
     }

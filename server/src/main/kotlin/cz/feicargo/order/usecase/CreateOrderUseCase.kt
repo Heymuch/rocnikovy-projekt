@@ -2,6 +2,7 @@ package cz.feicargo.order.usecase
 
 import cz.feicargo.commons.persistence.TransactionManager
 import cz.feicargo.commons.usecase.UseCase
+import cz.feicargo.notification.service.EmailNotificationService
 import cz.feicargo.order.api.rest.dto.request.OrderCreateRequestDTO
 import cz.feicargo.order.api.rest.dto.response.OrderDetailResponseDTO
 import cz.feicargo.order.api.rest.dto.toDTO
@@ -12,12 +13,19 @@ import cz.feicargo.order.entity.OrderStatus
 import cz.feicargo.order.persistence.OrderRepository
 import cz.feicargo.order.service.OrderCalculationService
 import cz.feicargo.order.validation.OrderValidator
+import cz.feicargo.station.entity.Station
+import cz.feicargo.station.persistence.StationRepository
+import cz.feicargo.user.entity.User
+import cz.feicargo.user.persistence.UserRepository
 import java.time.Instant
 import kotlin.uuid.Uuid
 
 class CreateOrderUseCase(
     private val orderRepository: OrderRepository,
     private val orderCalculationService: OrderCalculationService,
+    private val userRepository: UserRepository,
+    private val stationRepository: StationRepository,
+    private val emailNotificationService: EmailNotificationService,
     private val transactionManager: TransactionManager,
 ) : UseCase<CreateOrderUseCase.Context, CreateOrderUseCase.Result> {
 
@@ -29,6 +37,13 @@ class CreateOrderUseCase(
     data class Result(
         val detail: OrderDetailResponseDTO,
     ) : UseCase.Result
+
+    private data class CreationOutcome(
+        val order: Order,
+        val user: User?,
+        val stationFromName: String,
+        val stationToName: String,
+    )
 
     override suspend fun invoke(context: Context): Result {
         val request = context.requestDTO
@@ -53,7 +68,7 @@ class CreateOrderUseCase(
             weight = request.cargo.weight,
         )
 
-        val order = transactionManager.newTransaction {
+        val outcome = transactionManager.newTransaction {
             val orderId = Uuid.random()
 
             val newOrder = Order(
@@ -87,14 +102,33 @@ class CreateOrderUseCase(
                 ),
             )
 
-            orderRepository.create(newOrder)
+            val createdOrder = orderRepository.create(newOrder)
+            val user = userRepository.select(listOf(User.Id(context.userId))).firstOrNull()
+            val stationsById = stationRepository
+                .selectByIds(listOf(Station.Id(stationFrom), Station.Id(stationTo)))
+                .associateBy { it.id.value }
+
+            CreationOutcome(
+                order = createdOrder,
+                user = user,
+                stationFromName = stationsById[stationFrom]?.name?.value ?: stationFrom.toString(),
+                stationToName = stationsById[stationTo]?.name?.value ?: stationTo.toString(),
+            )
         }
 
-        // TODO: Spustit algoritmus pro skládání objednávek do vlaků
+        outcome.user?.let { user ->
+            emailNotificationService.sendOrderCreated(
+                user = user,
+                order = outcome.order,
+                stationFromName = outcome.stationFromName,
+                stationToName = outcome.stationToName,
+                routeLengthKm = calculation.routeLengthKm,
+            )
+        }
 
         return Result(
             OrderDetailResponseDTO(
-                order = order.toDTO(),
+                order = outcome.order.toDTO(),
                 routeLengthKm = calculation.routeLengthKm,
                 extend = null,
             ),

@@ -1,61 +1,169 @@
 package cz.feicargo.order.service.implementation
 
 import cz.feicargo.commons.persistence.TransactionManager
+import cz.feicargo.notification.service.EmailNotificationService
+import cz.feicargo.order.entity.Order
 import cz.feicargo.order.entity.OrderStatus
 import cz.feicargo.order.persistence.OrderRepository
 import cz.feicargo.order.service.OrderStatusSyncResult
 import cz.feicargo.order.service.OrderStatusSyncService
+import cz.feicargo.station.entity.Station
+import cz.feicargo.station.persistence.StationRepository
+import cz.feicargo.trainset.entity.TrainSet
 import cz.feicargo.trainset.persistence.TrainSetRepository
+import cz.feicargo.user.entity.User
+import cz.feicargo.user.persistence.UserRepository
 import java.time.Instant
 
 class OrderStatusSyncServiceImpl(
     private val orderRepository: OrderRepository,
     private val trainSetRepository: TrainSetRepository,
+    private val userRepository: UserRepository,
+    private val stationRepository: StationRepository,
+    private val emailNotificationService: EmailNotificationService,
     private val transactionManager: TransactionManager,
 ) : OrderStatusSyncService {
-    override suspend fun syncOrderStatuses(): OrderStatusSyncResult = transactionManager.newTransaction {
-        val now = Instant.now()
 
-        // CONFIRMED -> IN_TRANSIT
-        val confirmedOrders = orderRepository.findByStatus(OrderStatus.CONFIRMED, forUpdate = true)
-        val confirmedTrainSetIds = confirmedOrders.mapNotNull { it.trainSetId }.distinct()
-        val confirmedTrainSets = trainSetRepository.selectByIds(confirmedTrainSetIds).associateBy { it.id.value }
+    private data class PendingStatusEmail(
+        val user: User,
+        val order: Order,
+        val trainSet: TrainSet,
+        val stationFromName: String,
+        val stationToName: String,
+    )
 
-        var movedToInTransit = 0
-        for (order in confirmedOrders) {
-            val trainSet = order.trainSetId?.let { confirmedTrainSets[it] } ?: continue
-            if (!trainSet.departureDate.isAfter(now)) {
-                orderRepository.updateStatus(
-                    orderId = order.id.value,
-                    status = OrderStatus.IN_TRANSIT,
-                    changedAt = now,
+    private data class SyncTransactionOutcome(
+        val result: OrderStatusSyncResult,
+        val inTransitEmails: List<PendingStatusEmail>,
+        val deliveredEmails: List<PendingStatusEmail>,
+    )
+
+    override suspend fun syncOrderStatuses(): OrderStatusSyncResult {
+        val outcome = transactionManager.newTransaction {
+            val now = Instant.now()
+
+            val confirmedOrders = orderRepository.findByStatus(OrderStatus.CONFIRMED, forUpdate = true)
+            val inTransitOrders = orderRepository.findByStatus(OrderStatus.IN_TRANSIT, forUpdate = true)
+
+            val allCandidateOrders = confirmedOrders + inTransitOrders
+            if (allCandidateOrders.isEmpty()) {
+                return@newTransaction SyncTransactionOutcome(
+                    result = OrderStatusSyncResult(0, 0),
+                    inTransitEmails = emptyList(),
+                    deliveredEmails = emptyList(),
                 )
-                movedToInTransit++
             }
+
+            // Hromadné načtení vlaků, uživatelů a stanic
+            val trainSetIds = allCandidateOrders.mapNotNull { it.trainSetId }.distinct()
+            val trainSetsById = trainSetRepository.selectByIds(trainSetIds).associateBy { it.id.value }
+
+            val userIds = allCandidateOrders.map { User.Id(it.userId) }.distinct()
+            val usersById = userRepository.select(userIds).associateBy { it.id.value }
+
+            val stationIds = (
+                allCandidateOrders.mapNotNull { it.route }.flatMap { listOf(it.stationFrom, it.stationTo) } +
+                    trainSetsById.values.flatMap { listOf(it.stationFrom, it.stationTo) }
+                ).distinct().map { Station.Id(it) }
+            val stationsById = stationRepository.selectByIds(stationIds).associateBy { it.id.value }
+
+            val inTransitEmails = mutableListOf<PendingStatusEmail>()
+            val deliveredEmails = mutableListOf<PendingStatusEmail>()
+
+            // CONFIRMED -> IN_TRANSIT
+            var movedToInTransit = 0
+            for (order in confirmedOrders) {
+                val trainSet = order.trainSetId?.let { trainSetsById[it] } ?: continue
+                if (!trainSet.departureDate.isAfter(now)) {
+                    orderRepository.updateStatus(
+                        orderId = order.id.value,
+                        status = OrderStatus.IN_TRANSIT,
+                        changedAt = now,
+                    )
+                    movedToInTransit++
+
+                    buildPendingEmail(order, trainSet, usersById, stationsById)?.let {
+                        inTransitEmails.add(it)
+                    }
+                }
+            }
+
+            // IN_TRANSIT -> DELIVERED
+            val ordersToCheckForDelivery = inTransitOrders + confirmedOrders.filter { order ->
+                val trainSet = order.trainSetId?.let { trainSetsById[it] }
+                trainSet != null && !trainSet.departureDate.isAfter(now)
+            }
+
+            val deliveredTimestamp = now.plusMillis(1)
+            var movedToDelivered = 0
+            for (order in ordersToCheckForDelivery) {
+                val trainSet = order.trainSetId?.let { trainSetsById[it] } ?: continue
+                if (!trainSet.arrivalDate.isAfter(now)) {
+                    orderRepository.updateStatus(
+                        orderId = order.id.value,
+                        status = OrderStatus.DELIVERED,
+                        changedAt = deliveredTimestamp,
+                    )
+                    movedToDelivered++
+
+                    buildPendingEmail(order, trainSet, usersById, stationsById)?.let {
+                        deliveredEmails.add(it)
+                    }
+                }
+            }
+
+            SyncTransactionOutcome(
+                result = OrderStatusSyncResult(
+                    movedToInTransitCount = movedToInTransit,
+                    movedToDeliveredCount = movedToDelivered,
+                ),
+                inTransitEmails = inTransitEmails,
+                deliveredEmails = deliveredEmails,
+            )
         }
 
-        // IN_TRANSIT -> DELIVERED
-        val inTransitOrders = orderRepository.findByStatus(OrderStatus.IN_TRANSIT, forUpdate = true)
-        val inTransitTrainSetIds = inTransitOrders.mapNotNull { it.trainSetId }.distinct()
-        val inTransitTrainSets = trainSetRepository.selectByIds(inTransitTrainSetIds).associateBy { it.id.value }
-
-        val deliveredTimestamp = now.plusMillis(1)
-        var movedToDelivered = 0
-        for (order in inTransitOrders) {
-            val trainSet = order.trainSetId?.let { inTransitTrainSets[it] } ?: continue
-            if (!trainSet.arrivalDate.isAfter(now)) {
-                orderRepository.updateStatus(
-                    orderId = order.id.value,
-                    status = OrderStatus.DELIVERED,
-                    changedAt = deliveredTimestamp,
-                )
-                movedToDelivered++
-            }
+        // Odeslání e-mailů až po úspěšném uložení do databáze
+        outcome.inTransitEmails.forEach { email ->
+            emailNotificationService.sendOrderInTransit(
+                user = email.user,
+                order = email.order,
+                trainSet = email.trainSet,
+                stationFromName = email.stationFromName,
+                stationToName = email.stationToName,
+            )
         }
 
-        OrderStatusSyncResult(
-            movedToInTransitCount = movedToInTransit,
-            movedToDeliveredCount = movedToDelivered,
+        outcome.deliveredEmails.forEach { email ->
+            emailNotificationService.sendOrderDelivered(
+                user = email.user,
+                order = email.order,
+                trainSet = email.trainSet,
+                stationFromName = email.stationFromName,
+                stationToName = email.stationToName,
+            )
+        }
+
+        return outcome.result
+    }
+
+    private fun buildPendingEmail(
+        order: Order,
+        trainSet: TrainSet,
+        usersById: Map<kotlin.uuid.Uuid, User>,
+        stationsById: Map<kotlin.uuid.Uuid, Station>,
+    ): PendingStatusEmail? {
+        val user = usersById[order.userId] ?: return null
+        val fromId = order.route?.stationFrom ?: trainSet.stationFrom
+        val toId = order.route?.stationTo ?: trainSet.stationTo
+        val fromName = stationsById[fromId]?.name?.value ?: fromId.toString()
+        val toName = stationsById[toId]?.name?.value ?: toId.toString()
+
+        return PendingStatusEmail(
+            user = user,
+            order = order,
+            trainSet = trainSet,
+            stationFromName = fromName,
+            stationToName = toName,
         )
     }
 }
