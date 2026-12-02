@@ -13,8 +13,7 @@ export const roleGuard: CanActivateFn = (route) => {
     take(1),
     map(({ isAuthenticated }) => {
       if (!isAuthenticated) {
-        oidc.authorize();
-        return false;
+        return router.createUrlTree(['/']);
       }
 
       const requiredRoles: string[] = route.data['roles'] || [];
