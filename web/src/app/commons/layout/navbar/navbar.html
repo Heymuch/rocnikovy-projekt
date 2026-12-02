@@ -1,4 +1,5 @@
 <header class="navbar" (keydown.escape)="closeMenu()">
+
   <a routerLink="/" class="logo" (click)="closeMenu()">
     <img src="logo.png" [alt]="'app.name' | translate" />
   </a>
@@ -11,7 +12,9 @@
     [attr.aria-expanded]="isMenuOpen()"
     [attr.aria-label]="'nav.toggleMenu' | translate"
     (click)="toggleMenu()">
+
     <mat-icon>{{ isMenuOpen() ? 'close' : 'menu' }}</mat-icon>
+
   </button>
 
   <nav
@@ -21,18 +24,35 @@
     [attr.aria-label]="'nav.label' | translate">
 
     @if (isAuthenticated()) {
-      <a matButton routerLink="/my-orders" routerLinkActive="active" (click)="closeMenu()">
+
+      <a
+        matButton
+        routerLink="/my-orders"
+        routerLinkActive="active"
+        (click)="closeMenu()">
+
         {{ 'nav.orders' | translate }}
+
       </a>
+
     }
 
     @if (isCustomer()) {
-      <a matButton routerLink="/new-order" routerLinkActive="active" (click)="closeMenu()">
+
+      <a
+        matButton
+        routerLink="/new-order"
+        routerLinkActive="active"
+        (click)="closeMenu()">
+
         {{ 'nav.newOrder' | translate }}
+
       </a>
+
     }
 
     @if (isAdmin()) {
+
       <a
         matButton
         routerLink="/train-overview"
@@ -52,44 +72,100 @@
         {{ 'nav.users' | translate }}
 
       </a>
+
     }
 
     <span class="spacer"></span>
 
     @if (isAuthenticated() && username()) {
+
       <div class="user">
+
         <mat-icon aria-hidden="true">account_circle</mat-icon>
+
         <span class="user__name">{{ username() }}</span>
+
       </div>
+
     }
 
+    <!-- Přepínání světlého a tmavého režimu -->
+    <button
+      type="button"
+      matButton
+      [attr.aria-label]="
+        (theme.theme() === 'light'
+          ? 'theme.switchToDark'
+          : 'theme.switchToLight') | translate
+      "
+      [attr.title]="
+        (theme.theme() === 'light'
+          ? 'theme.switchToDark'
+          : 'theme.switchToLight') | translate
+      "
+      (click)="theme.toggle()">
+
+      <mat-icon>
+        {{ theme.theme() === 'light' ? 'dark_mode' : 'light_mode' }}
+      </mat-icon>
+
+      <span class="label-collapsible">
+        {{
+          (theme.theme() === 'light'
+            ? 'theme.switchToDark'
+            : 'theme.switchToLight') | translate
+        }}
+      </span>
+
+    </button>
+
+    <!-- Přepínání jazyka -->
     <button
       type="button"
       matButton
       [attr.aria-label]="'language.switchTo' | translate: { language: ('language.' + language.next()) | translate }"
       (click)="language.toggle()">
+
       <mat-icon>language</mat-icon>
+
       {{ language.next() | uppercase }}
+
     </button>
 
     @if (isAuthenticated()) {
+
       <button
         type="button"
         matButton
         [attr.aria-label]="'nav.logout' | translate"
         (click)="logout()">
+
         <mat-icon>logout</mat-icon>
-        <span class="label-collapsible">{{ 'nav.logout' | translate }}</span>
+
+        <span class="label-collapsible">
+          {{ 'nav.logout' | translate }}
+        </span>
+
       </button>
+
     } @else {
+
       <button
         type="button"
         matButton
         [attr.aria-label]="'nav.login' | translate"
         (click)="login()">
+
         <mat-icon>login</mat-icon>
-        <span class="label-collapsible">{{ 'nav.login' | translate }}</span>
+
+        <span class="label-collapsible">
+          {{ 'nav.login' | translate }}
+        </span>
+
       </button>
+
     }
+
   </nav>
+
 </header>

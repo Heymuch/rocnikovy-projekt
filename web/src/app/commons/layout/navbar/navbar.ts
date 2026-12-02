@@ -7,19 +7,30 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { OidcSecurityService } from 'angular-auth-oidc-client';
 import { AuthService } from 'src/app/commons/auth/auth.service';
 import { LanguageService } from 'src/app/commons/i18n/language.service';
+import { ThemeService } from 'src/app/commons/theme/theme.service';
 
 @Component({
   selector: 'app-navbar',
-  imports: [MatButton, MatIconButton, MatIcon, RouterLink, RouterLinkActive, TranslatePipe, UpperCasePipe],
+  imports: [
+    MatButton,
+    MatIconButton,
+    MatIcon,
+    RouterLink,
+    RouterLinkActive,
+    TranslatePipe,
+    UpperCasePipe
+  ],
   templateUrl: './navbar.html',
   styleUrl: './navbar.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Navbar {
+
   readonly #authService = inject(AuthService);
   readonly #securityService = inject(OidcSecurityService);
 
   protected readonly language = inject(LanguageService);
+  protected readonly theme = inject(ThemeService);
 
   readonly isAdmin = this.#authService.isAdmin;
   readonly isCustomer = this.#authService.isCustomer;
