@@ -4,6 +4,7 @@ import cz.feicargo.commons.persistence.TransactionManager
 import cz.feicargo.locomotive.entity.Locomotive
 import cz.feicargo.locomotive.persistence.LocomotiveRepository
 import cz.feicargo.order.entity.Order
+import cz.feicargo.order.entity.OrderStatus
 import cz.feicargo.order.persistence.OrderRepository
 import cz.feicargo.route.service.RouteService
 import cz.feicargo.trainset.entity.TrainSet
@@ -49,7 +50,6 @@ class TrainAssemblyServiceImpl(
     private data class CandidateOrder(
         val order: Order,
         val routeNodes: List<Uuid>,
-        val routeLengthKm: Double,
         val grossWeight: Double, // brutto hmotnost = čistý náklad + (počet vagónů * vlastní váha vagónu)
     )
 
@@ -73,7 +73,7 @@ class TrainAssemblyServiceImpl(
         val notBefore = now.plus(LOAD_HOURS_BEFORE_DEPARTURE, ChronoUnit.HOURS)
 
         // 1. Načteme a zamkneme čekající objednávky, seznam lokomotiv (od nejlevnější) a potřebné vagóny
-        val queuedOrders = orderRepository.findByStatus("IN_QUEUE", forUpdate = true)
+        val queuedOrders = orderRepository.findByStatus(OrderStatus.IN_QUEUE, forUpdate = true)
         val locomotives = locomotiveRepository.selectAll().sortedBy { it.fixedRentPrice }
         val wagonIds = queuedOrders.mapNotNull { it.cargo?.wagonId }.distinct()
         val wagonsById = wagonRepository.selectByIds(wagonIds).associateBy { it.id.value }
@@ -91,13 +91,11 @@ class TrainAssemblyServiceImpl(
             val wagon = wagonsById[cargo.wagonId] ?: return@mapNotNull null
             if (routeNodes.size < 2) return@mapNotNull null
 
-            val routeLengthKm = routeService.calculateRouteLengthKm(routeNodes)
             val grossWeight = cargo.weight + (cargo.wagonCount * wagon.tareWeight)
 
             CandidateOrder(
                 order = order,
                 routeNodes = routeNodes,
-                routeLengthKm = routeLengthKm,
                 grossWeight = grossWeight,
             )
         }.groupBy { it.routeNodes }
@@ -111,7 +109,8 @@ class TrainAssemblyServiceImpl(
             val pool = routeOrders
                 .sortedBy { it.order.preferredDeparture }
                 .toMutableList()
-            val travelDuration = estimateTravelDuration(routeOrders.first().routeLengthKm)
+            val routeLengthKm = routeService.calculateRouteLengthKm(routeNodes)
+            val travelDuration = estimateTravelDuration(routeLengthKm)
 
             while (pool.isNotEmpty()) {
                 val seed = pool.removeAt(0)
@@ -203,10 +202,9 @@ class TrainAssemblyServiceImpl(
                 )
 
                 // U všech objednávek na stejné trase je délka stejná -> lokomotivu dělíme rovným dílem
-                val equalShare = 1.0 / draft.items.size
                 val newLocomotivePrice = BigDecimal
-                    .valueOf(locomotive.fixedRentPrice * equalShare)
-                    .setScale(2, RoundingMode.HALF_UP)
+                    .valueOf(locomotive.fixedRentPrice)
+                    .divide(BigDecimal.valueOf(draft.items.size.toLong()), 2, RoundingMode.HALF_UP)
 
                 // 7. Založíme vlak a aktualizujeme všechny přiřazené objednávky (stále v téže transakci)
                 trainSetRepository.create(newTrainSet)
@@ -217,7 +215,7 @@ class TrainAssemblyServiceImpl(
                     orderRepository.assignToTrainSet(
                         orderId = item.order.id.value,
                         trainSetId = trainSetId,
-                        status = "CONFIRMED",
+                        status = OrderStatus.CONFIRMED,
                         totalPrice = newTotalPrice,
                         locomotivePrice = newLocomotivePrice,
                         loadDate = loadDate,

@@ -10,7 +10,7 @@ data class Order(
     val userId: Uuid,
     val trainSetId: Uuid?,
     val name: String,
-    val status: String,
+    val status: OrderStatus,
     val code: String,
     val totalPrice: BigDecimal,
     val locomotivePrice: BigDecimal,

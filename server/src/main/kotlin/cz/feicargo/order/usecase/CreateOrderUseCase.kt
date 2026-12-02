@@ -8,6 +8,7 @@ import cz.feicargo.order.api.rest.dto.toDTO
 import cz.feicargo.order.entity.Order
 import cz.feicargo.order.entity.OrderCargo
 import cz.feicargo.order.entity.OrderRoute
+import cz.feicargo.order.entity.OrderStatus
 import cz.feicargo.order.persistence.OrderRepository
 import cz.feicargo.order.service.OrderCalculationService
 import cz.feicargo.order.validation.OrderValidator
@@ -60,7 +61,7 @@ class CreateOrderUseCase(
                 userId = context.userId,
                 trainSetId = null,
                 name = request.name.trim(),
-                status = "IN_QUEUE",
+                status = OrderStatus.IN_QUEUE,
                 code = "ORD-${orderId.toString().substring(0, 8).uppercase()}",
                 totalPrice = calculation.totalPrice,
                 locomotivePrice = calculation.maxLocomotivePrice,

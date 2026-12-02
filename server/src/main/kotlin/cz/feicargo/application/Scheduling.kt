@@ -4,6 +4,7 @@ import cz.feicargo.trainset.service.TrainAssemblyService
 import io.ktor.server.application.Application
 import io.ktor.server.application.log
 import io.ktor.server.plugins.di.dependencies
+import io.ktor.utils.io.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -33,6 +34,8 @@ fun Application.schedulingModule() {
                         result.unfulfillableOrdersCount,
                     )
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 log.error("Scheduled train assembly failed", e)
             }

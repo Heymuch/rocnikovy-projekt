@@ -1,6 +1,7 @@
 package cz.feicargo.order.api.rest.dto
 
 import cz.feicargo.order.entity.Order
+import cz.feicargo.order.entity.OrderStatus
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -9,7 +10,7 @@ data class OrderDTO(
     val userId: String,
     val trainSetId: String?,
     val name: String,
-    val status: String,
+    val status: OrderStatus,
     val code: String,
     val totalPrice: Double,
     val locomotivePrice: Double,

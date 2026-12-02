@@ -1,6 +1,7 @@
 package cz.feicargo.order.persistence.exposed
 
 import cz.feicargo.order.entity.Order
+import cz.feicargo.order.entity.OrderStatus
 import cz.feicargo.order.persistence.OrderRepository
 import cz.feicargo.order.entity.OrderStatusHistory
 import cz.feicargo.order.persistence.UserOrderStats
@@ -253,7 +254,7 @@ class OrderExposedRepository : OrderRepository {
             }
     }
 
-    override suspend fun findByStatus(status: String, forUpdate: Boolean): List<Order> {
+    override suspend fun findByStatus(status: OrderStatus, forUpdate: Boolean): List<Order> {
         val orderRows = selectQuery()
             .where { OrderTable.status eq status }
             .orderBy(OrderTable.preferredDeparture to SortOrder.ASC)
@@ -290,7 +291,7 @@ class OrderExposedRepository : OrderRepository {
     override suspend fun assignToTrainSet(
         orderId: Uuid,
         trainSetId: Uuid,
-        status: String,
+        status: OrderStatus,
         totalPrice: BigDecimal,
         locomotivePrice: BigDecimal,
         loadDate: Instant,

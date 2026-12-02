@@ -1,10 +1,11 @@
 package cz.feicargo.order.persistence
 
 import cz.feicargo.order.entity.Order
+import cz.feicargo.order.entity.OrderStatus
 import cz.feicargo.order.entity.OrderStatusHistory
-import kotlin.uuid.Uuid
 import java.math.BigDecimal
 import java.time.Instant
+import kotlin.uuid.Uuid
 
 data class UserOrderStats(
     val ordersCount: Int,
@@ -26,11 +27,11 @@ interface OrderRepository {
     suspend fun delete(id: Uuid): Boolean
     suspend fun selectStatusHistoryByOrderId(orderId: Uuid): List<OrderStatusHistory>
     suspend fun selectUserStats(userIds: List<Uuid>): Map<Uuid, UserOrderStats>
-    suspend fun findByStatus(status: String, forUpdate: Boolean = false): List<Order>
+    suspend fun findByStatus(status: OrderStatus, forUpdate: Boolean = false): List<Order>
     suspend fun assignToTrainSet(
         orderId: Uuid,
         trainSetId: Uuid,
-        status: String,
+        status: OrderStatus,
         totalPrice: BigDecimal,
         locomotivePrice: BigDecimal,
         loadDate: Instant,

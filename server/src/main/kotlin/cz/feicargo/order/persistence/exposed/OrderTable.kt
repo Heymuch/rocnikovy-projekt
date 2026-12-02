@@ -3,6 +3,7 @@ package cz.feicargo.order.persistence.exposed
 import cz.feicargo.order.entity.Order
 import cz.feicargo.order.entity.OrderCargo
 import cz.feicargo.order.entity.OrderRoute
+import cz.feicargo.order.entity.OrderStatus
 import cz.feicargo.order.entity.OrderStatusHistory
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.dao.id.UuidTable
@@ -14,7 +15,7 @@ object OrderTable : UuidTable("orders") {
     val userId = uuid("user_id")
     val trainSetId = uuid("train_set_id").nullable()
     val name = text("name")
-    val status = text("status")
+    val status = enumerationByName<OrderStatus>("status", 32)
     val code = text("code")
     val totalPrice = decimal("total_price", 12, 2)
     val locomotivePrice = decimal("locomotive_price", 12, 2)
@@ -42,7 +43,7 @@ object OrderCargoTable : UuidTable("order_cargoes") {
 
 object OrderStatusHistoryTable : UuidTable("order_status_history") {
     val orderId = uuid("order_id")
-    val status = text("status")
+    val status = enumerationByName<OrderStatus>("status", 32)
     val changedAt = timestamp("changed_at")
 }
 

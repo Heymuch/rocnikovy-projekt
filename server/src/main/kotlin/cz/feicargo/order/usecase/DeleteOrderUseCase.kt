@@ -2,6 +2,7 @@ package cz.feicargo.order.usecase
 
 import cz.feicargo.commons.persistence.TransactionManager
 import cz.feicargo.commons.usecase.UseCase
+import cz.feicargo.order.entity.OrderStatus
 import cz.feicargo.order.persistence.OrderRepository
 import kotlin.uuid.Uuid
 
@@ -20,7 +21,7 @@ class DeleteOrderUseCase(
         data object Success : Result
         data object NotFound : Result
         data object Forbidden : Result
-        data class InvalidStatus(val currentStatus: String) : Result
+        data class InvalidStatus(val currentStatus: OrderStatus) : Result
     }
 
     override suspend fun invoke(context: Context): Result =
@@ -32,7 +33,7 @@ class DeleteOrderUseCase(
                 return@newTransaction Result.Forbidden
             }
 
-            if (existingOrder.status != "IN_QUEUE") {
+            if (existingOrder.status != OrderStatus.IN_QUEUE) {
                 return@newTransaction Result.InvalidStatus(existingOrder.status)
             }
 

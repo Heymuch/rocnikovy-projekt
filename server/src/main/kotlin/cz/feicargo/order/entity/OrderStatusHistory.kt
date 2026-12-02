@@ -7,7 +7,7 @@ import kotlin.uuid.Uuid
 data class OrderStatusHistory(
     val id: Id,
     val orderId: Uuid,
-    val status: String,
+    val status: OrderStatus,
     val changedAt: Instant,
 ) : Entity {
     @JvmInline

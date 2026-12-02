@@ -7,6 +7,7 @@ import cz.feicargo.order.api.rest.dto.response.OrderDetailResponseDTO
 import cz.feicargo.order.api.rest.dto.toDTO
 import cz.feicargo.order.entity.OrderCargo
 import cz.feicargo.order.entity.OrderRoute
+import cz.feicargo.order.entity.OrderStatus
 import cz.feicargo.order.persistence.OrderRepository
 import cz.feicargo.order.service.OrderCalculationService
 import cz.feicargo.order.validation.OrderValidator
@@ -30,7 +31,7 @@ class UpdateOrderUseCase(
         data class Success(val detail: OrderDetailResponseDTO) : Result
         data object NotFound : Result
         data object Forbidden : Result
-        data class InvalidStatus(val currentStatus: String) : Result
+        data class InvalidStatus(val currentStatus: OrderStatus) : Result
     }
 
     override suspend fun invoke(context: Context): Result {
@@ -56,7 +57,7 @@ class UpdateOrderUseCase(
             return Result.Forbidden
         }
 
-        if (existingOrder.status != "IN_QUEUE") {
+        if (existingOrder.status != OrderStatus.IN_QUEUE) {
             return Result.InvalidStatus(existingOrder.status)
         }
 
@@ -92,13 +93,11 @@ class UpdateOrderUseCase(
             ),
         )
 
-        // Zápis: řádek objednávky zamkneme a stav zkontrolujeme znovu, protože ji mezitím mohlo
-        // sestavování vlaků potvrdit (nebo ji uživatel smazal)
         return transactionManager.newTransaction {
             val lockedOrder = orderRepository.findById(context.orderId, forUpdate = true)
                 ?: return@newTransaction Result.NotFound
 
-            if (lockedOrder.status != "IN_QUEUE") {
+            if (lockedOrder.status != OrderStatus.IN_QUEUE) {
                 return@newTransaction Result.InvalidStatus(lockedOrder.status)
             }
 
