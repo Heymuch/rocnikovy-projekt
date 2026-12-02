@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.SortOrder
+import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.inList
 import org.jetbrains.exposed.v1.r2dbc.andWhere
@@ -236,7 +237,10 @@ class OrderExposedRepository : OrderRepository {
 
         val lastChangeByOrderId = OrderStatusHistoryTable
             .select(OrderStatusHistoryTable.orderId, OrderStatusHistoryTable.changedAt)
-            .where { OrderStatusHistoryTable.orderId inList orderIds }
+            .where {
+                (OrderStatusHistoryTable.orderId inList orderIds) and
+                    (OrderStatusHistoryTable.status eq OrderStatus.IN_QUEUE)
+            }
             .toList()
             .groupBy { it[OrderStatusHistoryTable.orderId] }
             .mapValues { (_, rows) -> rows.maxOfOrNull { it[OrderStatusHistoryTable.changedAt] } }
@@ -310,6 +314,23 @@ class OrderExposedRepository : OrderRepository {
             it[id] = Uuid.random()
             it[OrderStatusHistoryTable.orderId] = orderId
             it[OrderStatusHistoryTable.status] = status
+        }
+    }
+
+    override suspend fun updateStatus(
+        orderId: Uuid,
+        status: OrderStatus,
+        changedAt: Instant,
+    ) {
+        OrderTable.update({ OrderTable.id eq orderId }) {
+            it[OrderTable.status] = status
+        }
+
+        OrderStatusHistoryTable.insert {
+            it[id] = Uuid.random()
+            it[OrderStatusHistoryTable.orderId] = orderId
+            it[OrderStatusHistoryTable.status] = status
+            it[OrderStatusHistoryTable.changedAt] = changedAt
         }
     }
 }

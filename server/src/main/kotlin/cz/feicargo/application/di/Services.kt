@@ -1,7 +1,9 @@
 package cz.feicargo.application.di
 
 import cz.feicargo.order.service.OrderCalculationService
+import cz.feicargo.order.service.OrderStatusSyncService
 import cz.feicargo.order.service.implementation.OrderCalculationServiceImpl
+import cz.feicargo.order.service.implementation.OrderStatusSyncServiceImpl
 import cz.feicargo.route.service.RouteService
 import cz.feicargo.route.service.implementation.RoutePostgresService
 import cz.feicargo.trainset.service.TrainAssemblyService
@@ -32,6 +34,14 @@ fun DependencyRegistry.services() {
             wagonRepository = resolve(),
             locomotiveRepository = resolve(),
             routeService = resolve(),
+            transactionManager = resolve(),
+        )
+    }
+
+    provide<OrderStatusSyncService> {
+        OrderStatusSyncServiceImpl(
+            orderRepository = resolve(),
+            trainSetRepository = resolve(),
             transactionManager = resolve(),
         )
     }

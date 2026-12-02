@@ -37,4 +37,9 @@ interface OrderRepository {
         loadDate: Instant,
         unloadDate: Instant,
     )
+    suspend fun updateStatus(
+        orderId: Uuid,
+        status: OrderStatus,
+        changedAt: Instant = Instant.now(),
+    )
 }
