@@ -18,6 +18,7 @@ import { DetailToolbar } from 'src/app/commons/ui/detail-toolbar/detail-toolbar'
 import { RouteHeader } from 'src/app/commons/ui/route-header/route-header';
 import { StateMessage } from 'src/app/commons/ui/state-message/state-message';
 import { StatusChip } from 'src/app/commons/ui/status-chip/status-chip';
+import { AuthService } from 'src/app/commons/auth/auth.service';
 
 @Component({
   selector: 'app-order-detail',
@@ -48,13 +49,10 @@ export class OrderDetail implements OnInit {
   private readonly route = inject(ActivatedRoute);
 
   readonly store = inject(OrderDetailStore);
+  readonly auth = inject(AuthService);
   private readonly translate = inject(TranslateService);
   readonly order = this.store.order;
   protected readonly language = inject(LanguageService);
-
-  // TODO: Napojit na skutečnou roli uživatele z Keycloaku.
-  isAdmin = true;
-
   protected readonly OrderStatus = OrderStatus;
 
   readonly showTransportDetails = computed(() => {
@@ -71,7 +69,7 @@ export class OrderDetail implements OnInit {
     if (id) {
       this.store.loadOrder({
         id,
-        isAdmin: this.isAdmin,
+        isAdmin: this.auth.isAdmin(),
       });
     }
   }
