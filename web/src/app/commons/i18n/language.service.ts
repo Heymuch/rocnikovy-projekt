@@ -2,6 +2,8 @@ import { DOCUMENT, Injectable, computed, inject, signal } from '@angular/core';
 import { DateAdapter } from '@angular/material/core';
 import { TranslateService } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
+import { Locale } from 'date-fns';
+import { cs, enGB } from 'date-fns/locale';
 
 export const SUPPORTED_LANGUAGES = ['cs', 'en'] as const;
 export type Language = (typeof SUPPORTED_LANGUAGES)[number];
@@ -12,6 +14,12 @@ export const DEFAULT_LANGUAGE: Language = 'cs';
 const LOCALES: Record<Language, string> = {
   cs: 'cs-CZ',
   en: 'en-GB',
+};
+
+/** Locale objekty pro DateFnsAdapter (Material datepicker a timepicker). */
+const DATE_ADAPTER_LOCALES: Record<Language, Locale> = {
+  cs,
+  en: enGB,
 };
 
 /** Formát data a času pro DaytimeDisplayPipe. */
@@ -30,7 +38,7 @@ const STORAGE_KEY = 'feicargo.language';
 export class LanguageService {
   readonly #translate = inject(TranslateService);
   readonly #document = inject(DOCUMENT);
-  readonly #dateAdapter = inject(DateAdapter);
+  readonly #dateAdapter = inject<DateAdapter<Date, Locale>>(DateAdapter);
 
   readonly #current = signal<Language>(DEFAULT_LANGUAGE);
 
@@ -47,12 +55,11 @@ export class LanguageService {
   use(language: Language): Observable<unknown> {
     this.#current.set(language);
     this.#document.documentElement.lang = language;
-    this.#dateAdapter.setLocale(LOCALES[language]);
+    this.#dateAdapter.setLocale(DATE_ADAPTER_LOCALES[language]);
 
     try {
       localStorage.setItem(STORAGE_KEY, language);
     } catch {
-      // localStorage nemusí být dostupný (privátní režim) – nevadí.
     }
 
     return this.#translate.use(language);
@@ -63,7 +70,7 @@ export class LanguageService {
   }
 
   #resolveInitial(): Language {
-    let stored: string | null = null;
+    let stored: string | null;
 
     try {
       stored = localStorage.getItem(STORAGE_KEY);
