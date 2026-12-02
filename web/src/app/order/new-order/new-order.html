@@ -22,113 +22,235 @@
 
     @if (store.calculation(); as calc) {
 
-      <div class="card-grid card-grid--2">
+      @if (pendingOrder(); as order) {
 
-        <mat-card class="data-card">
+        <div class="card-grid card-grid--2">
 
-          <mat-card-header>
-            <mat-card-title>
-              <mat-icon>receipt_long</mat-icon>
-              {{ 'order.form.summaryTitle' | translate }}
-            </mat-card-title>
-          </mat-card-header>
+          <!-- Karta 1: Údaje o objednávce a nákladu -->
+          <mat-card class="data-card">
 
-          <mat-card-content>
+            <mat-card-header>
+              <mat-card-title>
+                <mat-icon>inventory_2</mat-icon>
+                {{ 'order.form.summaryTitle' | translate }}
+              </mat-card-title>
+            </mat-card-header>
 
-            <dl class="data-list">
+            <mat-card-content>
 
-              <div class="data-list__row">
-                <dt>{{ 'order.field.cargoType' | translate }}</dt>
-                <dd>{{ 'cargoType.' + calc.cargoType.name | translate }}</dd>
-              </div>
+              <dl class="data-list">
 
-              <div class="data-list__row">
-                <dt>{{ 'order.field.wagonType' | translate }}</dt>
-                <dd>{{ calc.wagon.name }}</dd>
-              </div>
+                <div class="data-list__row">
+                  <dt>{{ 'order.field.name' | translate }}</dt>
+                  <dd>{{ order.name }}</dd>
+                </div>
 
-              <div class="data-list__row">
-                <dt>{{ 'order.field.wagonCount' | translate }}</dt>
-                <dd>{{ calc.wagonCount }}</dd>
-              </div>
+                <div class="data-list__row">
+                  <dt>{{ 'order.field.cargoType' | translate }}</dt>
+                  <dd>{{ 'cargoType.' + calc.cargoType.name | translate }}</dd>
+                </div>
 
-              <div class="data-list__row">
-                <dt>{{ 'order.field.distance' | translate }}</dt>
-                <dd>
-                  {{ calc.routeLengthKm | number: '1.0-1' : language.locale() }}
-                  km
-                </dd>
-              </div>
+                <div class="data-list__row">
+                  <dt>{{ 'order.field.volume' | translate }}</dt>
+                  <dd>
+                    {{ order.cargo.volume | number: '1.0-2' : language.locale() }} m³
+                  </dd>
+                </div>
 
-              <div class="data-list__row data-list__row--highlight">
-                <dt>{{ 'order.field.price' | translate }}</dt>
-                <dd>
-                  {{ calc.totalPrice | currency: 'CZK' : 'symbol-narrow' : '1.0-2' : language.locale() }}
-                </dd>
-              </div>
+                <div class="data-list__row">
+                  <dt>{{ 'order.field.weight' | translate }}</dt>
+                  <dd>
+                    {{ order.cargo.weight | number: '1.0-2' : language.locale() }} t
+                  </dd>
+                </div>
 
-            </dl>
+                <div class="data-list__row">
+                  <dt>{{ 'order.field.wagonType' | translate }}</dt>
+                  <dd>{{ calc.wagon.name }}</dd>
+                </div>
 
-          </mat-card-content>
+                <div class="data-list__row">
+                  <dt>{{ 'order.field.wagonCount' | translate }}</dt>
+                  <dd>{{ calc.wagonCount }}</dd>
+                </div>
 
-        </mat-card>
+                <div class="data-list__row">
+                  <dt>{{ 'order.field.remainingCapacity' | translate }}</dt>
+                  <dd>
+                    {{ calc.remainingWagonCapacity.weight | number: '1.0-2' : language.locale() }} t /
+                    {{ calc.remainingWagonCapacity.volume | number: '1.0-2' : language.locale() }} m³
+                  </dd>
+                </div>
 
-        <mat-card class="data-card">
+              </dl>
 
-          <mat-card-header>
-            <mat-card-title>
-              <mat-icon>map</mat-icon>
-              {{ 'routeMap.title' | translate }}
-            </mat-card-title>
-          </mat-card-header>
+            </mat-card-content>
 
-          <mat-card-content>
+          </mat-card>
 
-            <app-route-map
-              [routePoints]="calc.routePoints"
-              [stationFrom]="stationFromName"
-              [stationTo]="stationToName"
-            />
+          <!-- Karta 2: Trasa a termíny -->
+          <mat-card class="data-card">
 
-          </mat-card-content>
+            <mat-card-header>
+              <mat-card-title>
+                <mat-icon>route</mat-icon>
+                {{ 'order.form.routeTitle' | translate }}
+              </mat-card-title>
+            </mat-card-header>
 
-        </mat-card>
+            <mat-card-content>
 
-        @if (store.error(); as errorKey) {
-          <p class="alert-error card-grid__full" role="alert">
-            {{ errorKey | translate }}
-          </p>
-        }
+              <app-route-header
+                [from]="stationFromName()"
+                [to]="stationToName()"
+              />
 
-        <div class="form-actions card-grid__full">
+              <dl class="data-list">
 
-          <button
-            type="button"
-            matButton="outlined"
-            [disabled]="store.isSubmitting()"
-            (click)="store.backToForm()">
+                <div class="data-list__row">
+                  <dt>{{ 'order.field.preferredDeparture' | translate }}</dt>
+                  <dd>{{ (order.preferredDeparture | daytimeDisplay) ?? '—' }}</dd>
+                </div>
 
-            {{ 'order.form.backToForm' | translate }}
+                <div class="data-list__row">
+                  <dt>{{ 'order.field.preferredArrival' | translate }}</dt>
+                  <dd>{{ (order.preferredArrival | daytimeDisplay) ?? '—' }}</dd>
+                </div>
 
-          </button>
+                <div class="data-list__row">
+                  <dt>{{ 'order.field.distance' | translate }}</dt>
+                  <dd>
+                    {{ calc.routeLengthKm | number: '1.0-1' : language.locale() }} km
+                  </dd>
+                </div>
 
-          <button
-            type="button"
-            matButton="filled"
-            [disabled]="store.isSubmitting()"
-            (click)="submitOrder()">
+              </dl>
 
-            {{
-              (store.isSubmitting()
-                ? 'common.state.loading'
-                : 'order.form.submit') | translate
-            }}
+            </mat-card-content>
 
-          </button>
+          </mat-card>
+
+          <!-- Karta 3: Rozpad ceny -->
+          <mat-card class="data-card">
+
+            <mat-card-header>
+              <mat-card-title>
+                <mat-icon>payments</mat-icon>
+                {{ 'order.form.priceBreakdownTitle' | translate }}
+              </mat-card-title>
+            </mat-card-header>
+
+            <mat-card-content>
+
+              <dl class="data-list">
+
+                <div class="data-list__row">
+                  <dt>{{ 'order.price.wagonFixed' | translate }}</dt>
+                  <dd>
+                    {{ calc.priceBreakdown.wagonFixedPrice | currency: 'CZK' : 'symbol-narrow' : '1.0-2' : language.locale() }}
+                  </dd>
+                </div>
+
+                <div class="data-list__row">
+                  <dt>{{ 'order.price.wagonDistance' | translate }}</dt>
+                  <dd>
+                    {{ calc.priceBreakdown.wagonDistancePrice | currency: 'CZK' : 'symbol-narrow' : '1.0-2' : language.locale() }}
+                  </dd>
+                </div>
+
+                <div class="data-list__row">
+                  <dt>{{ 'order.price.wagonsTotal' | translate }}</dt>
+                  <dd>
+                    {{ calc.priceBreakdown.wagonsTotalPrice | currency: 'CZK' : 'symbol-narrow' : '1.0-2' : language.locale() }}
+                  </dd>
+                </div>
+
+                <div class="data-list__row">
+                  <dt>{{ 'order.price.energy' | translate }}</dt>
+                  <dd>
+                    {{ calc.priceBreakdown.energyPrice | currency: 'CZK' : 'symbol-narrow' : '1.0-2' : language.locale() }}
+                  </dd>
+                </div>
+
+                <div class="data-list__row">
+                  <dt>{{ 'order.price.maxLocomotive' | translate }}</dt>
+                  <dd>
+                    {{ calc.priceBreakdown.maxLocomotivePrice | currency: 'CZK' : 'symbol-narrow' : '1.0-2' : language.locale() }}
+                  </dd>
+                </div>
+
+                <div class="data-list__row data-list__row--highlight">
+                  <dt>{{ 'order.price.totalMax' | translate }}</dt>
+                  <dd>
+                    {{ calc.totalPrice | currency: 'CZK' : 'symbol-narrow' : '1.0-2' : language.locale() }}
+                  </dd>
+                </div>
+
+              </dl>
+
+            </mat-card-content>
+
+          </mat-card>
+
+          <!-- Karta 4: Mapa trasy -->
+          <mat-card class="data-card">
+
+            <mat-card-header>
+              <mat-card-title>
+                <mat-icon>map</mat-icon>
+                {{ 'routeMap.title' | translate }}
+              </mat-card-title>
+            </mat-card-header>
+
+            <mat-card-content>
+
+              <app-route-map
+                [routePoints]="calc.routePoints"
+                [stationFrom]="stationFromName()"
+                [stationTo]="stationToName()"
+              />
+
+            </mat-card-content>
+
+          </mat-card>
+
+          @if (store.error(); as errorKey) {
+            <p class="alert-error card-grid__full" role="alert">
+              {{ errorKey | translate }}
+            </p>
+          }
+
+          <div class="form-actions card-grid__full">
+
+            <button
+              type="button"
+              matButton="outlined"
+              [disabled]="store.isSubmitting()"
+              (click)="store.backToForm()">
+
+              {{ 'order.form.backToForm' | translate }}
+
+            </button>
+
+            <button
+              type="button"
+              matButton="filled"
+              [disabled]="store.isSubmitting()"
+              (click)="submitOrder()">
+
+              {{
+                (store.isSubmitting()
+                  ? 'common.state.loading'
+                  : 'order.form.submit') | translate
+              }}
+
+            </button>
+
+          </div>
 
         </div>
 
-      </div>
+      }
 
     }
 

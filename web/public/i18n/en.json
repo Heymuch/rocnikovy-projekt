@@ -111,7 +111,8 @@
       "summaryTitle": "Order summary",
       "backToForm": "Back to editing",
       "submit": "Place order",
-      "createError": "The order could not be created."
+      "createError": "The order could not be created.",
+      "priceBreakdownTitle": "Price Breakdown"
     },
     "status": {
       "IN_QUEUE": "In queue",
@@ -137,7 +138,7 @@
       "trainDeparture": "Train departure",
       "trainArrival": "Train arrival",
       "loadStart": "Loading start",
-      "unloadStart": "Unloading start",
+      "unloadEnd": "Unloading end",
       "user": "User",
       "assignedTrain": "Assigned train",
       "wagons": "Assigned wagons",
@@ -146,7 +147,16 @@
       "distance": "Distance",
       "date": "Date",
       "time": "Time",
-      "price": "Shipping price"
+      "price": "Shipping price",
+      "remainingCapacity": "Remaining capacity in last wagon"
+    },
+    "price": {
+      "wagonFixed": "Fixed wagon rental",
+      "wagonDistance": "Variable wagon rental",
+      "wagonsTotal": "Wagons subtotal",
+      "energy": "Energy & traction",
+      "maxLocomotive": "Fixed locomotive fee (max.)",
+      "totalMax": "Total maximum price"
     },
     "overview": {
       "title": "My orders"

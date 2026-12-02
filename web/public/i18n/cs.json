@@ -111,7 +111,8 @@
       "summaryTitle": "Souhrn objednávky",
       "backToForm": "Zpět k úpravám",
       "submit": "Objednat",
-      "createError": "Objednávku se nepodařilo vytvořit."
+      "createError": "Objednávku se nepodařilo vytvořit.",
+      "priceBreakdownTitle": "Kalkulace ceny"
     },
     "status": {
       "IN_QUEUE": "Čeká ve frontě",
@@ -137,7 +138,7 @@
       "trainDeparture": "Odjezd vlaku",
       "trainArrival": "Příjezd vlaku",
       "loadStart": "Začátek nakládání",
-      "unloadStart": "Začátek vykládání",
+      "unloadEnd": "Konec vykládání",
       "user": "Uživatel",
       "assignedTrain": "Přiřazený vlak",
       "wagons": "Přiřazené vagóny",
@@ -146,7 +147,16 @@
       "distance": "Vzdálenost",
       "date": "Datum",
       "time": "Čas",
-      "price": "Cena přepravy"
+      "price": "Cena přepravy",
+      "remainingCapacity": "Zbývající kapacita v posledním vagónu"
+    },
+    "price": {
+      "wagonFixed": "Fixní pronájem vagónů",
+      "wagonDistance": "Variabilní pronájem vagónů",
+      "wagonsTotal": "Celkem za vagóny",
+      "energy": "Energie a trakce",
+      "maxLocomotive": "Fixní cena lokomotivy (max.)",
+      "totalMax": "Celková maximální cena"
     },
     "overview": {
       "title": "Přehled objednávek"

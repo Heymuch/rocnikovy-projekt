@@ -111,8 +111,10 @@ export function transformOrderCalculationResponse(
 ): OrderCalculation {
   return {
     totalPrice: response.totalPrice,
+    priceBreakdown: response.priceBreakdown,
     routeLengthKm: response.routeLengthKm,
     wagonCount: response.wagonCount,
+    remainingWagonCapacity: response.remainingWagonCapacity,
     wagon: response.wagon,
     cargoType: response.cargoType,
     routePoints: transformRoutePoints(
