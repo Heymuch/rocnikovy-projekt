@@ -112,10 +112,25 @@ export type OrderCalculateRequestDTO = {
   weight: number;
 };
 
+export type OrderPriceBreakdown = {
+  wagonFixedPrice: number;
+  wagonDistancePrice: number;
+  wagonsTotalPrice: number;
+  energyPrice: number;
+  maxLocomotivePrice: number;
+};
+
+export type RemainingWagonCapacity = {
+  weight: number;
+  volume: number;
+};
+
 export type OrderCalculateResponseDTO = {
   totalPrice: number;
+  priceBreakdown: OrderPriceBreakdown;
   routeLengthKm: number;
   wagonCount: number;
+  remainingWagonCapacity: RemainingWagonCapacity;
   wagon: WagonDTO;
   cargoType: CargoTypeDTO;
   route: string[];
@@ -127,8 +142,10 @@ export type OrderCalculateResponseDTO = {
 // UI model pro krok souhrnu (s přemapovanými body pro mapu)
 export type OrderCalculation = {
   totalPrice: number;
+  priceBreakdown: OrderPriceBreakdown;
   routeLengthKm: number;
   wagonCount: number;
+  remainingWagonCapacity: RemainingWagonCapacity;
   wagon: WagonDTO;
   cargoType: CargoTypeDTO;
   routePoints: RoutePoint[];

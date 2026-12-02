@@ -1,7 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  inject
+  inject, signal
 } from '@angular/core';
 
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
@@ -23,6 +23,8 @@ import {
   OrderForm,
   OrderFormCalculation
 } from 'src/app/order/order-form/order-form';
+import { RouteHeader } from 'src/app/commons/ui/route-header/route-header';
+import { DaytimeDisplayPipe } from 'src/app/commons/daytime-display.pipe';
 
 @Component({
   selector: 'app-new-order',
@@ -34,7 +36,9 @@ import {
     MatIconModule,
     MatButton,
     TranslatePipe,
-    RouteMap
+    RouteMap,
+    RouteHeader,
+    DaytimeDisplayPipe
   ],
   providers: [NewOrderStore],
   templateUrl: './new-order.html',
@@ -44,32 +48,23 @@ import {
 export class NewOrder {
 
   readonly store = inject(NewOrderStore);
-
   protected readonly language = inject(LanguageService);
-
   private readonly router = inject(Router);
-
-  protected pendingOrder: OrderCreateRequestDTO | null = null;
-
-  protected stationFromName = '';
-
-  protected stationToName = '';
+  protected readonly pendingOrder = signal<OrderCreateRequestDTO | null>(null);
+  protected readonly stationFromName = signal('');
+  protected readonly stationToName = signal('');
 
   protected calculate(event: OrderFormCalculation): void {
-
-    this.pendingOrder = event.order;
-
-    this.stationFromName = event.stationFromName;
-
-    this.stationToName = event.stationToName;
-
+    this.pendingOrder.set(event.order);
+    this.stationFromName.set(event.stationFromName);
+    this.stationToName.set(event.stationToName);
     this.store.calculateOrder(event.request);
   }
 
   protected submitOrder(): void {
-
-    if (this.pendingOrder && !this.store.isSubmitting()) {
-      this.store.createOrder(this.pendingOrder);
+    const order = this.pendingOrder();
+    if (order && !this.store.isSubmitting()) {
+      this.store.createOrder(order);
     }
   }
 
