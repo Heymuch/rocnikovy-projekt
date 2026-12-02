@@ -1,0 +1,450 @@
+<form
+  [formGroup]="formGroup"
+  (ngSubmit)="calculate()"
+  class="card-grid card-grid--2">
+
+  <!-- Karta 1: Informace o objednávce -->
+  <mat-card class="data-card">
+
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>inventory_2</mat-icon>
+        {{ 'order.form.cargoTitle' | translate }}
+      </mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content>
+
+      <div class="form-fields">
+
+        <!-- Název objednávky -->
+        <mat-form-field
+          appearance="outline"
+          subscriptSizing="dynamic">
+
+          <mat-label>
+            {{ 'order.field.name' | translate }}
+          </mat-label>
+
+          <input
+            matInput
+            [formControl]="name"
+            [maxLength]="validation.name.maxLength"
+          />
+
+          <mat-hint align="end">
+            {{ name.value?.length ?? 0 }}/{{ validation.name.maxLength }}
+          </mat-hint>
+
+          @if (name.errors | validationError; as nameErr) {
+            <mat-error>
+              {{ nameErr.key | translate: nameErr.params }}
+            </mat-error>
+          }
+
+        </mat-form-field>
+
+        <!-- Typ zboží -->
+        <app-cargo-type-select
+          [control]="cargoTypeId"
+        />
+
+        <div class="form-row">
+
+          <!-- Objem nákladu -->
+          <mat-form-field
+            appearance="outline"
+            subscriptSizing="dynamic">
+
+            <mat-label>
+              {{ 'order.field.volume' | translate }}
+            </mat-label>
+
+            <input
+              matInput
+              type="number"
+              [formControl]="volume"
+              [min]="validation.cargo.volume.min"
+              [max]="validation.cargo.volume.max"
+              [step]="validation.cargo.volume.step"
+            />
+
+            <span matTextSuffix>m³</span>
+
+            @if (volume.errors | validationError; as volErr) {
+              <mat-error>
+                {{ volErr.key | translate: volErr.params }}
+              </mat-error>
+            }
+
+          </mat-form-field>
+
+          <!-- Hmotnost nákladu -->
+          <mat-form-field
+            appearance="outline"
+            subscriptSizing="dynamic">
+
+            <mat-label>
+              {{ 'order.field.weight' | translate }}
+            </mat-label>
+
+            <input
+              matInput
+              type="number"
+              [formControl]="weight"
+              [min]="validation.cargo.weight.min"
+              [max]="validation.cargo.weight.max"
+              [step]="validation.cargo.weight.step"
+            />
+
+            <span matTextSuffix>t</span>
+
+            @if (weight.errors | validationError; as weightErr) {
+              <mat-error>
+                {{ weightErr.key | translate: weightErr.params }}
+              </mat-error>
+            }
+
+          </mat-form-field>
+
+        </div>
+
+      </div>
+
+    </mat-card-content>
+
+  </mat-card>
+
+  <!-- Karta 2: Trasa přepravy -->
+  <mat-card class="data-card">
+
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>route</mat-icon>
+        {{ 'order.form.routeTitle' | translate }}
+      </mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content>
+
+      <div class="station-route">
+
+        <!-- Výchozí stanice -->
+        <div class="station-route-row">
+
+          <div class="station-route-marker departure-marker">
+
+            <mat-icon aria-hidden="true">
+              radio_button_checked
+            </mat-icon>
+
+          </div>
+
+          <app-station-combobox
+            [control]="stationFrom"
+            [(selectedStation)]="selectedStationFrom"
+            label="order.field.stationFrom"
+          />
+
+        </div>
+
+        <!-- Propojení stanic -->
+        <div
+          class="station-route-connector"
+          aria-hidden="true">
+        </div>
+
+        <!-- Cílová stanice -->
+        <div class="station-route-row">
+
+          <div class="station-route-marker arrival-marker">
+
+            <mat-icon aria-hidden="true">
+              location_on
+            </mat-icon>
+
+          </div>
+
+          <app-station-combobox
+            [control]="stationTo"
+            [(selectedStation)]="selectedStationTo"
+            label="order.field.stationTo"
+          />
+
+        </div>
+
+      </div>
+
+      <!-- Kontrola rozdílných stanic -->
+      @if (formGroup.hasError('sameStations') && (stationFrom.touched || stationTo.touched)) {
+
+        <p class="form-error" role="alert">
+          {{ 'validation.sameStations' | translate }}
+        </p>
+
+      }
+
+    </mat-card-content>
+
+  </mat-card>
+
+  <!-- Karta 3: Termíny přepravy -->
+  <mat-card class="data-card card-grid__full">
+
+    <mat-card-header>
+
+      <mat-card-title>
+        <mat-icon>calendar_month</mat-icon>
+        {{ 'order.form.datesTitle' | translate }}
+      </mat-card-title>
+
+    </mat-card-header>
+
+    <mat-card-content>
+
+      <div class="form-row">
+
+        <!-- Preferovaný odjezd -->
+        <div>
+
+          <h3 class="form-group-title">
+            {{ 'order.field.preferredDeparture' | translate }}
+          </h3>
+
+          <div class="form-row form-row--date-time">
+
+            <!-- Datum odjezdu -->
+            <mat-form-field
+              appearance="outline"
+              subscriptSizing="dynamic">
+
+              <mat-label>
+                {{ 'order.field.date' | translate }}
+              </mat-label>
+
+              <input
+                matInput
+                [matDatepicker]="departureDatePicker"
+                [formControl]="preferredDepartureDate"
+                [min]="minDate"
+              />
+
+              <mat-datepicker-toggle
+                matIconSuffix
+                [for]="departureDatePicker"
+              />
+
+              <mat-datepicker #departureDatePicker />
+
+              @if (preferredDepartureDate.errors | validationError; as depDateErr) {
+
+                <mat-error>
+                  {{ depDateErr.key | translate: depDateErr.params }}
+                </mat-error>
+
+              }
+
+            </mat-form-field>
+
+            <!-- Čas odjezdu -->
+            <mat-form-field
+              appearance="outline"
+              subscriptSizing="dynamic">
+
+              <mat-label>
+                {{ 'order.field.time' | translate }}
+              </mat-label>
+
+              <input
+                matInput
+                [matTimepicker]="departureTimePicker"
+                [formControl]="preferredDepartureTime"
+              />
+
+              <mat-timepicker-toggle
+                matIconSuffix
+                [for]="departureTimePicker"
+              />
+
+              <mat-timepicker #departureTimePicker />
+
+              @if (preferredDepartureTime.errors | validationError; as depTimeErr) {
+
+                <mat-error>
+                  {{ depTimeErr.key | translate: depTimeErr.params }}
+                </mat-error>
+
+              }
+
+            </mat-form-field>
+
+          </div>
+
+        </div>
+
+        <!-- Preferovaný příjezd -->
+        <div>
+
+          <h3 class="form-group-title">
+            {{ 'order.field.preferredArrival' | translate }}
+          </h3>
+
+          <div class="form-row form-row--date-time">
+
+            <!-- Datum příjezdu -->
+            <mat-form-field
+              appearance="outline"
+              subscriptSizing="dynamic">
+
+              <mat-label>
+                {{ 'order.field.date' | translate }}
+              </mat-label>
+
+              <input
+                matInput
+                [matDatepicker]="arrivalDatePicker"
+                [formControl]="preferredArrivalDate"
+                [min]="minArrivalDate"
+                [errorStateMatcher]="arrivalErrorMatcher"
+              />
+
+              <mat-datepicker-toggle
+                matIconSuffix
+                [for]="arrivalDatePicker"
+              />
+
+              <mat-datepicker #arrivalDatePicker />
+
+              <!-- Validace data příjezdu -->
+              @if (preferredArrivalDate.errors | validationError; as arrDateErr) {
+
+                <mat-error>
+                  {{ arrDateErr.key | translate: arrDateErr.params }}
+                </mat-error>
+
+              } @else if (formGroup.hasError('arrivalBeforeDeparture')) {
+
+                @if ({ arrivalBeforeDeparture: true } | validationError; as arrGroupErr) {
+
+                  <mat-error>
+                    {{ arrGroupErr.key | translate: arrGroupErr.params }}
+                  </mat-error>
+
+                }
+
+              } @else if (formGroup.hasError('minTimeWindow')) {
+
+                @if ({ minTimeWindow: formGroup.getError('minTimeWindow') } | validationError; as arrGroupErr) {
+
+                  <mat-error>
+                    {{ arrGroupErr.key | translate: arrGroupErr.params }}
+                  </mat-error>
+
+                }
+
+              }
+
+            </mat-form-field>
+
+            <!-- Čas příjezdu -->
+            <mat-form-field
+              appearance="outline"
+              subscriptSizing="dynamic">
+
+              <mat-label>
+                {{ 'order.field.time' | translate }}
+              </mat-label>
+
+              <input
+                matInput
+                [matTimepicker]="arrivalTimePicker"
+                [formControl]="preferredArrivalTime"
+                [errorStateMatcher]="arrivalErrorMatcher"
+              />
+
+              <mat-timepicker-toggle
+                matIconSuffix
+                [for]="arrivalTimePicker"
+              />
+
+              <mat-timepicker #arrivalTimePicker />
+
+              @if (preferredArrivalTime.errors | validationError; as arrTimeErr) {
+
+                <mat-error>
+                  {{ arrTimeErr.key | translate: arrTimeErr.params }}
+                </mat-error>
+
+              }
+
+            </mat-form-field>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Informace o nejbližším možném termínu -->
+      <div class="form-info">
+
+        <mat-icon aria-hidden="true">
+          info_outline
+        </mat-icon>
+
+        <span>
+          {{
+            'order.form.departureInfo' | translate: {
+              days: validation.dates.minDaysBeforeDeparture
+            }
+          }}
+        </span>
+
+      </div>
+
+    </mat-card-content>
+
+  </mat-card>
+
+  <!-- Chybová hláška -->
+  @if (error; as errorKey) {
+
+    <p class="alert-error card-grid__full" role="alert">
+      {{ errorKey | translate }}
+    </p>
+
+  }
+
+  <!-- Tlačítka -->
+  <div class="form-actions card-grid__full">
+
+    <button
+      type="button"
+      matButton="outlined"
+      [disabled]="isCalculating"
+      (click)="cancelRequested.emit()">
+
+      {{ 'common.actions.cancel' | translate }}
+
+    </button>
+
+    <button
+      type="submit"
+      matButton="filled"
+      [disabled]="formGroup.invalid || isCalculating">
+
+      {{
+        (isCalculating
+          ? 'common.state.loading'
+          : 'order.form.calculate') | translate
+      }}
+
+      <mat-icon iconPositionEnd aria-hidden="true">
+        arrow_forward
+      </mat-icon>
+
+    </button>
+
+  </div>
+
+</form>
