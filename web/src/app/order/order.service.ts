@@ -107,4 +107,14 @@ export class OrdersService extends ApiService {
   createOrder(payload: OrderCreateRequestDTO): Observable<OrderCreateResponseDTO> {
     return this.http.post<OrderCreateResponseDTO>(this.endpoint, payload);
   }
+
+  updateOrder(
+    id: string,
+    payload: OrderCreateRequestDTO
+  ): Observable<OrderDetailResponseDTO> {
+    return this.http.put<OrderDetailResponseDTO>(
+      `${this.endpoint}/${id}`,
+      payload
+    );
+  }
 }

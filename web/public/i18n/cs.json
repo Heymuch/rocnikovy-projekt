@@ -92,6 +92,23 @@
     "LIQUID_CHEMICALS": "Kapalné chemikálie"
   },
   "order": {
+    "form": {
+      "editTitle": "Editace objednávky",
+      "updateError": "Objednávku se nepodařilo upravit.",
+      "saveChanges": "Uložit změny",
+      "title": "Nová objednávka",
+      "description": "Vyplňte údaje o požadované přepravě zboží.",
+      "cargoTitle": "Náklad",
+      "routeTitle": "Trasa přepravy",
+      "datesTitle": "Termíny přepravy",
+      "departureInfo": "Odjezd je možné naplánovat nejdříve za {{ days }} dní.",
+      "calculate": "Spočítat cenu",
+      "calculateError": "Cenu objednávky se nepodařilo spočítat.",
+      "summaryTitle": "Souhrn objednávky",
+      "backToForm": "Zpět k úpravám",
+      "submit": "Objednat",
+      "createError": "Objednávku se nepodařilo vytvořit."
+    },
     "status": {
       "IN_QUEUE": "Čeká ve frontě",
       "CONFIRMED": "Potvrzená",
@@ -142,20 +159,6 @@
       "inProgress": "Rušení objednávky…",
       "confirm": "Opravdu chcete zrušit tuto objednávku? Tuto akci nelze vrátit zpět.",
       "error": "Objednávku se nepodařilo zrušit."
-    },
-    "form": {
-      "title": "Nová objednávka",
-      "description": "Vyplňte údaje o požadované přepravě zboží.",
-      "cargoTitle": "Náklad",
-      "routeTitle": "Trasa přepravy",
-      "datesTitle": "Termíny přepravy",
-      "departureInfo": "Odjezd je možné naplánovat nejdříve za {{ days }} dní.",
-      "calculate": "Spočítat cenu",
-      "calculateError": "Cenu objednávky se nepodařilo spočítat.",
-      "summaryTitle": "Souhrn objednávky",
-      "backToForm": "Zpět k úpravám",
-      "submit": "Objednat",
-      "createError": "Objednávku se nepodařilo vytvořit."
     }
   },
   "train": {

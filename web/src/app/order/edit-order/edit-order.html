@@ -1,0 +1,175 @@
+<div class="page">
+
+  <header class="page-header">
+    <h1>{{ 'order.form.editTitle' | translate }}</h1>
+    <p>{{ orderStore.order()?.name }}</p>
+  </header>
+
+  <!-- Načítání objednávky -->
+  @if (orderStore.isLoading()) {
+
+    <app-state-message state="loading" />
+
+  } @else if (orderStore.loadError()) {
+
+    <!-- Chyba načtení nebo objednávka není ve frontě -->
+    <app-state-message state="error">
+
+      <button
+        type="button"
+        matButton="outlined"
+        (click)="cancel()">
+
+        {{ 'common.actions.cancel' | translate }}
+
+      </button>
+
+    </app-state-message>
+
+  } @else if (orderStore.order(); as order) {
+
+    <!-- Krok 1: Předvyplněný formulář -->
+    <div [hidden]="store.step() !== 'form'">
+
+      <app-order-form
+        [initialOrder]="order"
+        [isCalculating]="store.isCalculating()"
+        [error]="store.error()"
+        (calculateRequested)="calculate($event)"
+        (cancelRequested)="cancel()"
+      />
+
+    </div>
+
+    <!-- Krok 2: Souhrn upravené objednávky -->
+    @if (store.step() === 'summary') {
+
+      @if (store.calculation(); as calc) {
+
+        <div class="card-grid card-grid--2">
+
+          <mat-card class="data-card">
+
+            <mat-card-header>
+              <mat-card-title>
+                <mat-icon>receipt_long</mat-icon>
+                {{ 'order.form.summaryTitle' | translate }}
+              </mat-card-title>
+            </mat-card-header>
+
+            <mat-card-content>
+
+              <dl class="data-list">
+
+                <div class="data-list__row">
+                  <dt>{{ 'order.field.cargoType' | translate }}</dt>
+                  <dd>{{ 'cargoType.' + calc.cargoType.name | translate }}</dd>
+                </div>
+
+                <div class="data-list__row">
+                  <dt>{{ 'order.field.wagonType' | translate }}</dt>
+                  <dd>{{ calc.wagon.name }}</dd>
+                </div>
+
+                <div class="data-list__row">
+                  <dt>{{ 'order.field.wagonCount' | translate }}</dt>
+                  <dd>{{ calc.wagonCount }}</dd>
+                </div>
+
+                <div class="data-list__row">
+                  <dt>{{ 'order.field.distance' | translate }}</dt>
+                  <dd>
+                    {{ calc.routeLengthKm | number: '1.0-1' : language.locale() }}
+                    km
+                  </dd>
+                </div>
+
+                <div class="data-list__row data-list__row--highlight">
+                  <dt>{{ 'order.field.price' | translate }}</dt>
+                  <dd>
+                    {{ calc.totalPrice | currency: 'CZK' : 'symbol-narrow' : '1.0-2' : language.locale() }}
+                  </dd>
+                </div>
+
+              </dl>
+
+            </mat-card-content>
+
+          </mat-card>
+
+          <mat-card class="data-card">
+
+            <mat-card-header>
+              <mat-card-title>
+                <mat-icon>map</mat-icon>
+                {{ 'routeMap.title' | translate }}
+              </mat-card-title>
+            </mat-card-header>
+
+            <mat-card-content>
+
+              <app-route-map
+                [routePoints]="calc.routePoints"
+                [stationFrom]="stationFromName"
+                [stationTo]="stationToName"
+              />
+
+            </mat-card-content>
+
+          </mat-card>
+
+          <!-- Chyba výpočtu -->
+          @if (store.error(); as errorKey) {
+
+            <p class="alert-error card-grid__full" role="alert">
+              {{ errorKey | translate }}
+            </p>
+
+          }
+
+          <!-- Chyba uložení změn -->
+          @if (orderStore.error()) {
+
+            <p class="alert-error card-grid__full" role="alert">
+              {{ 'order.form.updateError' | translate }}
+            </p>
+
+          }
+
+          <div class="form-actions card-grid__full">
+
+            <button
+              type="button"
+              matButton="outlined"
+              [disabled]="orderStore.isSubmitting()"
+              (click)="store.backToForm()">
+
+              {{ 'order.form.backToForm' | translate }}
+
+            </button>
+
+            <button
+              type="button"
+              matButton="filled"
+              [disabled]="orderStore.isSubmitting()"
+              (click)="submitOrder()">
+
+              {{
+                (orderStore.isSubmitting()
+                  ? 'common.state.loading'
+                  : 'order.form.saveChanges') | translate
+              }}
+
+            </button>
+
+          </div>
+
+        </div>
+
+      }
+
+    }
+
+  }
+
+</div>
