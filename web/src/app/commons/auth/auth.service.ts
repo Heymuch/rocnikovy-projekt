@@ -1,11 +1,12 @@
 import { Injectable, inject, computed } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { map } from 'rxjs';
-import { OidcSecurityService } from 'angular-auth-oidc-client';
+import { filter, map, startWith, switchMap } from 'rxjs';
+import { EventTypes, OidcSecurityService, PublicEventsService } from 'angular-auth-oidc-client';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly oidc = inject(OidcSecurityService);
+  private readonly events = inject(PublicEventsService);
 
   readonly isAuthenticated = toSignal(
     this.oidc.isAuthenticated$.pipe(map((res) => res.isAuthenticated)),
@@ -17,7 +18,20 @@ export class AuthService {
     { initialValue: null }
   );
 
-  private readonly accessToken = toSignal(this.oidc.getAccessToken(), { initialValue: '' });
+
+  private readonly accessToken = toSignal(
+    this.events.registerForEvents().pipe(
+      filter(
+        (event) =>
+          event.type === EventTypes.NewAuthenticationResult ||
+          event.type === EventTypes.UserDataChanged
+      ),
+      startWith(null),
+      switchMap(() => this.oidc.getAccessToken())
+    ),
+    { initialValue: '' }
+  );
+
 
   readonly roles = computed<string[]>(() => {
     const token = this.accessToken();
