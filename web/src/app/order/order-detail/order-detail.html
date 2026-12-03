@@ -102,7 +102,13 @@
             </div>
 
             <div class="data-list__row data-list__row--highlight">
-              <dt>{{ 'order.field.price' | translate }}</dt>
+              <dt>
+                {{
+                  (order.status === OrderStatus.IN_QUEUE
+                    ? 'order.field.maxPrice'
+                    : 'order.field.finalPrice') | translate
+                }}
+              </dt>
               <dd>{{ order.totalPrice | currency: 'CZK' : 'symbol-narrow' : '1.0-2' : language.locale() }}</dd>
             </div>
           </dl>

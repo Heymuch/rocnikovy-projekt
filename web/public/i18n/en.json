@@ -148,6 +148,8 @@
       "date": "Date",
       "time": "Time",
       "price": "Shipping price",
+      "maxPrice": "Maximum possible price",
+      "finalPrice": "Final price",
       "remainingCapacity": "Remaining capacity in last wagon"
     },
     "price": {

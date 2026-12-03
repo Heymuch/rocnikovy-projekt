@@ -148,6 +148,8 @@
       "date": "Datum",
       "time": "Čas",
       "price": "Cena přepravy",
+      "maxPrice": "Maximální možná cena",
+      "finalPrice": "Konečná cena",
       "remainingCapacity": "Zbývající kapacita v posledním vagónu"
     },
     "price": {
