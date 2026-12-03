@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { Home } from './home/home';
-import { MyOrders } from 'src/app/order/my-orders/my-orders';
+import { OrderOverview } from 'src/app/order/order-overview/order-overview';
 import { EditOrder } from 'src/app/order/edit-order/edit-order';
 import { NewOrder } from 'src/app/order/new-order/new-order';
 import { TrainOverview } from 'src/app/train-set/train-overview/train-overview';
@@ -12,19 +12,19 @@ import { UsersOverview } from './users/users-overview';
 export const routes: Routes = [
   { path: '', component: Home },
   {
-    path: 'my-orders',
-    component: MyOrders,
+    path: 'order-overview',
+    component: OrderOverview,
     canActivate: [roleGuard],
     data: { roles: ['customer', 'admin'] }
   },
   {
-    path: 'my-orders/:id',
+    path: 'order-overview/:id',
     component: OrderDetail,
     canActivate: [roleGuard],
     data: { roles: ['customer', 'admin'] }
   },
   {
-    path: 'my-orders/:id/edit',
+    path: 'order-overview/:id/edit',
     component: EditOrder,
     canActivate: [roleGuard],
     data: { roles: ['customer', 'admin'] }

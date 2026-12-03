@@ -7,7 +7,7 @@ import {
 
 import { OrdersTable } from 'src/app/order/orders-table/orders-table';
 import { TranslatePipe } from '@ngx-translate/core';
-import { OrdersOverviewStore } from 'src/app/order/my-orders/orders-overview.store';
+import { OrdersOverviewStore } from 'src/app/order/order-overview/orders-overview.store';
 import {
   MatPaginatorModule,
   PageEvent
@@ -17,7 +17,7 @@ import { PaginatedTableDirective } from 'src/app/commons/directives/paginated-ta
 import { AuthService } from 'src/app/commons/auth/auth.service';
 
 @Component({
-  selector: 'app-my-orders',
+  selector: 'app-order-overview',
   imports: [
     OrdersTable,
     TranslatePipe,
@@ -25,10 +25,10 @@ import { AuthService } from 'src/app/commons/auth/auth.service';
     PaginatedTableDirective,
     StateMessage,
   ],
-  templateUrl: './my-orders.html',
+  templateUrl: './order-overview.html',
   changeDetection: ChangeDetectionStrategy.Eager,
 })
-export class MyOrders implements OnInit {
+export class OrderOverview implements OnInit {
 
   readonly store = inject(OrdersOverviewStore);
   readonly auth = inject(AuthService);

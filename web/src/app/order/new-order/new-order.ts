@@ -47,6 +47,6 @@ export class NewOrder {
   }
 
   protected cancel(): void {
-    void this.router.navigate(['/my-orders']);
+    void this.router.navigate(['/order-overview']);
   }
 }

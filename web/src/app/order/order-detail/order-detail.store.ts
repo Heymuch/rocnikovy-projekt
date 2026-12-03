@@ -125,7 +125,7 @@ export const OrderDetailStore = signalStore(
                   isDeleting: false
                 });
 
-                void router.navigate(['/my-orders']);
+                void router.navigate(['/order-overview']);
               },
 
               error: (err: HttpErrorResponse | Error) => {

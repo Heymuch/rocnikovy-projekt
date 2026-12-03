@@ -62,6 +62,6 @@ export class EditOrder implements OnInit {
   }
 
   protected cancel(): void {
-    void this.router.navigate([ '/my-orders', this.orderId]);
+    void this.router.navigate([ '/order-overview', this.orderId]);
   }
 }

@@ -98,7 +98,7 @@ export const EditOrderStore = signalStore(
                     isSubmitting: false,
                   });
 
-                  void router.navigate(['/my-orders', id]);
+                  void router.navigate(['/order-overview', id]);
                 },
 
                 error: (error: HttpErrorResponse | Error) => {

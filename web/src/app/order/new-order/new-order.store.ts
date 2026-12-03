@@ -42,7 +42,7 @@ export const NewOrderStore = signalStore(
                     isSubmitting: false,
                   });
 
-                  void router.navigate(['/my-orders', response.order.id]);
+                  void router.navigate(['/order-overview', response.order.id]);
                 },
 
                 error: (err: HttpErrorResponse | Error) => {
