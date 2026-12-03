@@ -1,12 +1,10 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  EventEmitter,
-  Input,
-  Output,
-  OnChanges,
-  SimpleChanges,
+  effect,
   inject,
+  input,
+  output,
   signal
 } from '@angular/core';
 
@@ -100,34 +98,18 @@ export interface OrderFormCalculation {
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './order-form.scss',
 })
-export class OrderForm implements OnChanges {
-
+export class OrderForm {
   readonly #fb = inject(FormBuilder);
-
   protected readonly validation = ORDER_VALIDATION;
-
   protected readonly minDate = getMinDepartureDate();
-
-  protected readonly arrivalErrorMatcher =
-    new ArrivalErrorStateMatcher();
-
-  readonly selectedStationFrom =
-    signal<StationDTO | null>(null);
-
-  readonly selectedStationTo =
-    signal<StationDTO | null>(null);
-
-  @Input() initialOrder: OrderDetail | null = null;
-
-  @Input() isCalculating = false;
-
-  @Input() error: string | null = null;
-
-  @Output() calculateRequested =
-    new EventEmitter<OrderFormCalculation>();
-
-  @Output() cancelRequested =
-    new EventEmitter<void>();
+  protected readonly arrivalErrorMatcher = new ArrivalErrorStateMatcher();
+  readonly selectedStationFrom = signal<StationDTO | null>(null);
+  readonly selectedStationTo = signal<StationDTO | null>(null);
+  readonly initialOrder = input<OrderDetail | null>(null);
+  readonly isCalculating = input(false);
+  readonly error = input<string | null>(null);
+  readonly calculateRequested = output<OrderFormCalculation>();
+  readonly cancelRequested = output<void>();
 
   readonly formGroup = this.#fb.group({
     name: this.#fb.control<string | null>(null, [
@@ -187,6 +169,46 @@ export class OrderForm implements OnChanges {
     ]
   });
 
+  constructor() {
+    effect(() => {
+      const order = this.initialOrder();
+      if (!order) {
+        return;
+      }
+
+      const departure = new Date(order.preferredDeparture);
+      const arrival = new Date(order.preferredArrival);
+
+      this.formGroup.patchValue({
+        name: order.name,
+        preferredDeparture: {
+          date: departure,
+          time: departure
+        },
+        preferredArrival: {
+          date: arrival,
+          time: arrival
+        },
+        cargo: {
+          cargoTypeId: order.cargo?.cargoTypeId ?? null,
+          volume: order.cargo?.volume ?? null,
+          weight: order.cargo?.weight ?? null,
+        },
+        stationFrom: order.route?.stationFrom ?? null,
+        stationTo: order.route?.stationTo ?? null,
+      });
+
+      this.selectedStationFrom.set(order.stationFrom);
+      this.selectedStationTo.set(order.stationTo);
+
+      this.formGroup.updateValueAndValidity();
+
+      if (this.formGroup.invalid) {
+        this.formGroup.markAllAsTouched();
+      }
+    });
+  }
+
   get name(): FormControl<string | null> {
     return this.formGroup.controls.name;
   }
@@ -228,7 +250,6 @@ export class OrderForm implements OnChanges {
   }
 
   protected get minArrivalDate(): Date {
-
     const departure = this.preferredDepartureDate.value;
 
     const base =
@@ -237,67 +258,16 @@ export class OrderForm implements OnChanges {
         ? departure
         : this.minDate;
 
-    // Příjezd nejdříve N dní po odjezdu.
-    // Přesnou kontrolu včetně času provádí validátor.
     const minArrival = new Date(base);
-
     minArrival.setDate(
-      minArrival.getDate() +
-      this.validation.dates.minTimeWindowDays
+      minArrival.getDate() + this.validation.dates.minTimeWindowDays
     );
 
     return minArrival;
   }
 
-  ngOnChanges(changes: SimpleChanges): void {
-
-    if (!changes['initialOrder'] || !this.initialOrder) {
-      return;
-    }
-
-    const order = this.initialOrder;
-
-    const departure = new Date(order.preferredDeparture);
-    const arrival = new Date(order.preferredArrival);
-
-    this.formGroup.patchValue({
-      name: order.name,
-
-      preferredDeparture: {
-        date: departure,
-        time: departure
-      },
-
-      preferredArrival: {
-        date: arrival,
-        time: arrival
-      },
-
-      cargo: {
-        cargoTypeId: order.cargo?.cargoTypeId ?? null,
-        volume: order.cargo?.volume ?? null,
-        weight: order.cargo?.weight ?? null,
-      },
-
-      stationFrom: order.route?.stationFrom ?? null,
-      stationTo: order.route?.stationTo ?? null,
-    });
-
-    this.selectedStationFrom.set(order.stationFrom);
-    this.selectedStationTo.set(order.stationTo);
-
-    // Po předvyplnění zkontrolujeme validitu formuláře.
-    this.formGroup.updateValueAndValidity();
-
-    // Zobrazíme případné validační chyby existující objednávky.
-    if (this.formGroup.invalid) {
-      this.formGroup.markAllAsTouched();
-    }
-  }
-
   protected calculate(): void {
-
-    if (this.formGroup.invalid || this.isCalculating) {
+    if (this.formGroup.invalid || this.isCalculating()) {
       this.formGroup.markAllAsTouched();
       return;
     }
@@ -318,15 +288,12 @@ export class OrderForm implements OnChanges {
 
     const order: OrderCreateRequestDTO = {
       name: this.name.value!.trim(),
-
       preferredDeparture: departure.toISOString(),
       preferredArrival: arrival.toISOString(),
-
       route: {
         stationFrom: this.stationFrom.value!,
         stationTo: this.stationTo.value!,
       },
-
       cargo: {
         cargoTypeId: this.cargoTypeId.value!,
         volume: this.volume.value!,
@@ -342,16 +309,13 @@ export class OrderForm implements OnChanges {
         volume: order.cargo.volume,
         weight: order.cargo.weight
       },
-
       order,
-
       stationFromName:
         this.selectedStationFrom()?.name ??
-        this.initialOrder?.stationFrom?.name ?? '',
-
+        this.initialOrder()?.stationFrom?.name ?? '',
       stationToName:
         this.selectedStationTo()?.name ??
-        this.initialOrder?.stationTo?.name ?? '',
+        this.initialOrder()?.stationTo?.name ?? '',
     });
   }
 }

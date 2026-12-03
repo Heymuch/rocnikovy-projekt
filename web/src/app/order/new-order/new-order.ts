@@ -1,44 +1,22 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  inject, signal
-} from '@angular/core';
-
-import { CurrencyPipe, DecimalPipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
-import { MatButton } from '@angular/material/button';
 import { TranslatePipe } from '@ngx-translate/core';
-
-import { RouteMap } from 'src/app/commons/route-map/route-map';
 import { LanguageService } from 'src/app/commons/i18n/language.service';
-
 import { NewOrderStore } from './new-order.store';
-
 import { OrderCreateRequestDTO } from 'src/app/order/order';
-
-import {
-  OrderForm,
-  OrderFormCalculation
-} from 'src/app/order/order-form/order-form';
-import { RouteHeader } from 'src/app/commons/ui/route-header/route-header';
-import { DaytimeDisplayPipe } from 'src/app/commons/daytime-display.pipe';
+import { OrderForm, OrderFormCalculation } from 'src/app/order/order-form/order-form';
+import { OrderSummary } from 'src/app/order/order-summary/order-summary';
 
 @Component({
   selector: 'app-new-order',
   imports: [
     OrderForm,
-    CurrencyPipe,
-    DecimalPipe,
     MatCardModule,
     MatIconModule,
-    MatButton,
     TranslatePipe,
-    RouteMap,
-    RouteHeader,
-    DaytimeDisplayPipe
+    OrderSummary
   ],
   providers: [NewOrderStore],
   templateUrl: './new-order.html',

@@ -1,140 +1,119 @@
 import { inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
-
-import {
-  patchState,
-  signalStore,
-  withMethods,
-  withState
-} from '@ngrx/signals';
-
+import { exhaustMap, pipe, switchMap, tap } from 'rxjs';
+import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { tapResponse } from '@ngrx/operators';
 
-import {
-  exhaustMap,
-  pipe,
-  switchMap,
-  tap
-} from 'rxjs';
-
 import { OrdersService } from 'src/app/order/order.service';
-
 import {
   OrderCreateRequestDTO,
-  OrderDetailResponseDTO
+  OrderDetail,
+  OrderDetailResponseDTO,
 } from 'src/app/order/order';
-
 import { OrderStatus } from 'src/app/order/order-status/order-status';
+import { transformOrderDetailResponse } from 'src/app/order/order.transformer';
+import { withOrderCalculation } from 'src/app/order/order-calculation.feature';
 
-import {
-  transformOrderDetailResponse
-} from 'src/app/order/order.transformer';
+interface EditOrderState {
+  order: OrderDetail | null;
+  isLoading: boolean;
+  loadError: boolean;
+  isSubmitting: boolean;
+}
+
+const initialState: EditOrderState = {
+  order: null,
+  isLoading: false,
+  loadError: false,
+  isSubmitting: false,
+};
 
 export const EditOrderStore = signalStore(
+  withOrderCalculation(),
+  withState(initialState),
 
-  withState({
-    order: null as ReturnType<
-      typeof transformOrderDetailResponse
-    > | null,
+  withMethods(
+    (
+      state,
+      orders = inject(OrdersService),
+      router = inject(Router),
+    ) => ({
+      loadOrder: rxMethod<string>(
+        pipe(
+          tap(() => {
+            state.resetCalculation();
+            patchState(state, {
+              order: null,
+              isLoading: true,
+              loadError: false,
+            });
+          }),
 
-    isLoading: false,
-    loadError: false,
-    isSubmitting: false,
-    error: false
-  }),
+          switchMap((id) =>
+            orders.getOrderDetail(id, ['cargoType', 'station']).pipe(
+              tapResponse({
+                next: (response: OrderDetailResponseDTO) => {
+                  const order = transformOrderDetailResponse(response);
 
-  withMethods((
-    state,
-    orders = inject(OrdersService),
-    router = inject(Router)
-  ) => ({
+                  patchState(state, {
+                    order,
+                    isLoading: false,
+                    loadError: order.status !== OrderStatus.IN_QUEUE,
+                  });
+                },
 
-    loadOrder: rxMethod<string>(pipe(
+                error: (error: HttpErrorResponse | Error) => {
+                  console.error('Chyba při načítání objednávky:', error);
 
-      tap(() => patchState(state, {
-        order: null,
-        isLoading: true,
-        loadError: false
-      })),
-
-      switchMap(id =>
-        orders.getOrderDetail(id, [
-          'cargoType',
-          'station'
-        ]).pipe(
-
-          tapResponse({
-
-            next: (response: OrderDetailResponseDTO) => {
-
-              const order =
-                transformOrderDetailResponse(response);
-
-              patchState(state, {
-                order,
-                isLoading: false,
-                loadError: order.status !== OrderStatus.IN_QUEUE
-              });
-            },
-
-            error: (error: HttpErrorResponse | Error) => {
-
-              console.error(
-                'Chyba při načítání objednávky:',
-                error
-              );
-
-              patchState(state, {
-                isLoading: false,
-                loadError: true
-              });
-            },
-          })
-        )
+                  patchState(state, {
+                    isLoading: false,
+                    loadError: true,
+                  });
+                },
+              }),
+            ),
+          ),
+        ),
       ),
-    )),
 
-    updateOrder: rxMethod<{
-      id: string;
-      payload: OrderCreateRequestDTO;
-    }>(pipe(
+      updateOrder: rxMethod<{
+        id: string;
+        payload: OrderCreateRequestDTO;
+      }>(
+        pipe(
+          tap(() =>
+            patchState(state, {
+              isSubmitting: true,
+              error: null,
+            }),
+          ),
 
-      tap(() => patchState(state, {
-        isSubmitting: true,
-        error: false
-      })),
+          exhaustMap(({ id, payload }) =>
+            orders.updateOrder(id, payload).pipe(
+              tapResponse({
+                next: () => {
+                  patchState(state, {
+                    isSubmitting: false,
+                  });
 
-      exhaustMap(({ id, payload }) =>
-        orders.updateOrder(id, payload).pipe(
+                  void router.navigate(['/my-orders', id]);
+                },
 
-          tapResponse({
+                error: (error: HttpErrorResponse | Error) => {
+                  console.error('Chyba při úpravě objednávky:', error);
 
-            next: () => {
-
-              patchState(state, {
-                isSubmitting: false
-              });
-
-              void router.navigate(['/my-orders', id]);
-            },
-
-            error: (error: HttpErrorResponse | Error) => {
-
-              console.error(
-                'Chyba při úpravě objednávky:',
-                error
-              );
-
-              patchState(state, {
-                isSubmitting: false,
-                error: true
-              });
-            },
-          })
-        )
+                  patchState(state, {
+                    isSubmitting: false,
+                    error: 'order.form.updateError',
+                  });
+                },
+              }),
+            ),
+          ),
+        ),
       ),
-    )),
-  })),
+    }),
+  ),
 );

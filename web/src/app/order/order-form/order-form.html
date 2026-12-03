@@ -407,34 +407,28 @@
   </mat-card>
 
   <!-- Chybová hláška -->
-  @if (error; as errorKey) {
-
+  @if (error(); as errorKey) {
     <p class="alert-error card-grid__full" role="alert">
       {{ errorKey | translate }}
     </p>
-
   }
 
   <!-- Tlačítka -->
   <div class="form-actions card-grid__full">
-
     <button
       type="button"
       matButton="outlined"
-      [disabled]="isCalculating"
+      [disabled]="isCalculating()"
       (click)="cancelRequested.emit()">
-
       {{ 'common.actions.cancel' | translate }}
-
     </button>
 
     <button
       type="submit"
       matButton="filled"
-      [disabled]="formGroup.invalid || isCalculating">
-
+      [disabled]="formGroup.invalid || isCalculating()">
       {{
-        (isCalculating
+        (isCalculating()
           ? 'common.state.loading'
           : 'order.form.calculate') | translate
       }}
@@ -442,9 +436,7 @@
       <mat-icon iconPositionEnd aria-hidden="true">
         arrow_forward
       </mat-icon>
-
     </button>
-
   </div>
 
 </form>
