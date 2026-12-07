@@ -4,10 +4,12 @@ import cz.feicargo.commons.persistence.TransactionManager
 import cz.feicargo.commons.usecase.UseCase
 import cz.feicargo.user.entity.User
 import cz.feicargo.user.persistence.UserRepository
+import cz.feicargo.user.service.KeycloakUserService
 import kotlin.uuid.Uuid
 
 class BlockUserUseCase(
     private val userRepository: UserRepository,
+    private val keycloakUserService: KeycloakUserService,
     private val transactionManager: TransactionManager,
 ) : UseCase<BlockUserUseCase.Context, BlockUserUseCase.Result> {
 
@@ -29,7 +31,11 @@ class BlockUserUseCase(
         }
 
         val updatedUser = transactionManager.newTransaction {
-            userRepository.updateBlocked(User.Id(context.targetUserId), context.isBlocked)
+            val user = userRepository.updateBlocked(User.Id(context.targetUserId), context.isBlocked)
+                ?: return@newTransaction null
+
+            keycloakUserService.setUserBlocked(context.targetUserId, context.isBlocked)
+            user
         } ?: return Result.NotFound
 
         return Result.Success(updatedUser)

@@ -5,6 +5,7 @@ import cz.feicargo.application.di.repositories
 import cz.feicargo.application.di.services
 import cz.feicargo.application.di.useCases
 import cz.feicargo.notification.service.MailConfig
+import cz.feicargo.user.service.KeycloakAdminConfig
 import io.ktor.server.application.Application
 import io.ktor.server.plugins.di.dependencies
 
@@ -16,6 +17,15 @@ fun Application.dependencyInjectionModule() {
         services()
         useCases()
         controllers()
+
+        provide<KeycloakAdminConfig> {
+            KeycloakAdminConfig(
+                tokenUrl = config.property("keycloak.tokenUrl").getString(),
+                adminUsersUrl = config.property("keycloak.adminUsersUrl").getString(),
+                clientId = config.property("keycloak.clientId").getString(),
+                clientSecret = config.property("keycloak.clientSecret").getString(),
+            )
+        }
 
         provide<MailConfig> {
             MailConfig(

@@ -15,6 +15,10 @@ keycloak:
     issuer: "http://localhost:8180/realms/feicargo"
     jwksUrl: "http://localhost:8180/realms/feicargo/protocol/openid-connect/certs"
     audience: "feicargo-server"
+    tokenUrl: "http://localhost:8180/realms/feicargo/protocol/openid-connect/token"
+    adminUsersUrl: "http://localhost:8180/admin/realms/feicargo/users"
+    clientId: "feicargo-server"
+    clientSecret: "feicargo-server-secret"
 
 postgresql:
     server: localhost

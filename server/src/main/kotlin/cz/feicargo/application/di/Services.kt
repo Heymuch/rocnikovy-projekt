@@ -10,6 +10,8 @@ import cz.feicargo.route.service.RouteService
 import cz.feicargo.route.service.implementation.RoutePostgresService
 import cz.feicargo.trainset.service.TrainAssemblyService
 import cz.feicargo.trainset.service.implementation.TrainAssemblyServiceImpl
+import cz.feicargo.user.service.KeycloakUserService
+import cz.feicargo.user.service.implementation.KeycloakUserServiceImpl
 import io.ktor.server.plugins.di.DependencyRegistry
 
 fun DependencyRegistry.services() {
@@ -51,6 +53,12 @@ fun DependencyRegistry.services() {
             stationRepository = resolve(),
             emailNotificationService = resolve(),
             transactionManager = resolve(),
+        )
+    }
+
+    provide<KeycloakUserService> {
+        KeycloakUserServiceImpl(
+            config = resolve(),
         )
     }
 

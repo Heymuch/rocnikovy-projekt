@@ -129,6 +129,7 @@ fun DependencyRegistry.useCases() {
     provide<BlockUserUseCase> {
         BlockUserUseCase(
             userRepository = resolve(),
+            keycloakUserService = resolve(),
             transactionManager = resolve(),
         )
     }

@@ -5,6 +5,8 @@ import cz.feicargo.order.entity.OrderStatus
 import cz.feicargo.order.persistence.OrderRepository
 import cz.feicargo.order.entity.OrderStatusHistory
 import cz.feicargo.order.persistence.UserOrderStats
+import cz.feicargo.trainset.persistence.exposed.OrderBySql
+import cz.feicargo.trainset.persistence.exposed.TrainSetTable
 import kotlinx.coroutines.flow.associateBy
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
@@ -13,6 +15,7 @@ import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.inList
+import org.jetbrains.exposed.v1.core.leftJoin
 import org.jetbrains.exposed.v1.r2dbc.andWhere
 import org.jetbrains.exposed.v1.r2dbc.deleteWhere
 import org.jetbrains.exposed.v1.r2dbc.insert
@@ -32,7 +35,9 @@ class OrderExposedRepository : OrderRepository {
         size: Int,
         userId: Uuid?,
     ): Pair<List<Order>, Long> {
-        val query = selectQuery()
+        val query = OrderTable
+            .leftJoin(TrainSetTable, { OrderTable.trainSetId }, { TrainSetTable.id })
+            .select(OrderTable.columns)
 
         if (userId != null) {
             query.andWhere { OrderTable.userId eq userId }
@@ -40,9 +45,27 @@ class OrderExposedRepository : OrderRepository {
 
         val totalCount = query.count()
 
+        val effectiveDepartureSql = """
+            CASE
+                WHEN orders.status = 'IN_QUEUE' OR train_sets.departure_date IS NULL THEN orders.preferred_departure
+                ELSE train_sets.departure_date
+            END
+        """.trimIndent()
+
+        val effectiveArrivalSql = """
+            CASE
+                WHEN orders.status = 'IN_QUEUE' OR train_sets.arrival_date IS NULL THEN orders.preferred_arrival
+                ELSE train_sets.arrival_date
+            END
+        """.trimIndent()
+
         val orderRows =
             query
-                .orderBy(OrderTable.preferredDeparture to SortOrder.DESC)
+                .orderBy(
+                    OrderBySql("CASE WHEN ($effectiveArrivalSql) >= CURRENT_TIMESTAMP THEN 0 ELSE 1 END") to SortOrder.ASC,
+                    OrderBySql("CASE WHEN ($effectiveArrivalSql) >= CURRENT_TIMESTAMP THEN ($effectiveDepartureSql) END") to SortOrder.ASC,
+                    OrderBySql("CASE WHEN ($effectiveArrivalSql) < CURRENT_TIMESTAMP THEN ($effectiveDepartureSql) END") to SortOrder.DESC,
+                )
                 .limit(size)
                 .offset((page * size).toLong())
                 .toList()

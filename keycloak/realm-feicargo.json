@@ -91,7 +91,7 @@
             "standardFlowEnabled": false,
             "implicitFlowEnabled": false,
             "directAccessGrantsEnabled": false,
-            "serviceAccountsEnabled": false,
+            "serviceAccountsEnabled": true,
             "clientAuthenticatorType": "client-secret",
             "secret": "feicargo-server-secret"
         }
@@ -129,6 +129,14 @@
             "enabled": true,
             "credentials": [{ "type": "password", "value": "password", "temporary": false }],
             "realmRoles": ["default-roles-feicargo", "customer"]
+        },
+        {
+            "username": "service-account-feicargo-server",
+            "enabled": true,
+            "serviceAccountClientId": "feicargo-server",
+            "clientRoles": {
+                "realm-management": ["manage-users"]
+            }
         }
     ]
 }

@@ -1,6 +1,7 @@
 package cz.feicargo.order.validation
 
 import java.time.Instant
+import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 import kotlin.math.abs
 import kotlin.math.round
@@ -17,6 +18,8 @@ object OrderValidator {
 
     const val MIN_DEPARTURE_DAYS_AHEAD = 7L
     const val MIN_TIME_WINDOW_DAYS = 3L
+
+    private val pragueZone = ZoneId.of("Europe/Prague")
 
     fun validateCalculationInput(
         stationFrom: Uuid,
@@ -55,7 +58,13 @@ object OrderValidator {
             "Order name must be at most $MAX_NAME_LENGTH characters long."
         }
 
-        val minDeparture = now.truncatedTo(ChronoUnit.DAYS).plus(MIN_DEPARTURE_DAYS_AHEAD, ChronoUnit.DAYS)
+        val minDeparture = now
+            .atZone(pragueZone)
+            .toLocalDate()
+            .plusDays(MIN_DEPARTURE_DAYS_AHEAD)
+            .atStartOfDay(pragueZone)
+            .toInstant()
+
         require(!preferredDeparture.isBefore(minDeparture)) {
             "Preferred departure must be at least $MIN_DEPARTURE_DAYS_AHEAD days in the future."
         }
