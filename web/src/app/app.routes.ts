@@ -1,57 +1,68 @@
 import { Routes } from '@angular/router';
 import { Home } from './home/home';
-import { OrderOverview } from 'src/app/order/order-overview/order-overview';
-import { EditOrder } from 'src/app/order/edit-order/edit-order';
-import { NewOrder } from 'src/app/order/new-order/new-order';
-import { TrainOverview } from 'src/app/train-set/train-overview/train-overview';
-import { OrderDetail } from 'src/app/order/order-detail/order-detail';
-import { TrainDetail } from 'src/app/train-set/train-detail/train-detail';
 import { roleGuard } from 'src/app/commons/auth/auth.guard';
-import { UsersOverview } from './users/users-overview';
 
+/**
+ * Home zůstává v hlavním balíčku (je to první stránka, kterou uvidí každý).
+ * Ostatní stránky se načítají líně přes `loadComponent` – každá dostane
+ * vlastní chunk, sdílený kód (např. Leaflet v RouteMap) si builder vyčlení
+ * do společného chunku, který se stáhne až při otevření stránky s mapou.
+ */
 export const routes: Routes = [
   { path: '', component: Home },
+
+  // --- Objednávky (zákazník + admin) ---
   {
     path: 'order-overview',
-    component: OrderOverview,
+    loadComponent: () =>
+      import('src/app/order/order-overview/order-overview').then((m) => m.OrderOverview),
     canActivate: [roleGuard],
     data: { roles: ['customer', 'admin'] }
   },
   {
     path: 'order-overview/:id',
-    component: OrderDetail,
+    loadComponent: () =>
+      import('src/app/order/order-detail/order-detail').then((m) => m.OrderDetail),
     canActivate: [roleGuard],
     data: { roles: ['customer', 'admin'] }
   },
   {
     path: 'order-overview/:id/edit',
-    component: EditOrder,
+    loadComponent: () =>
+      import('src/app/order/edit-order/edit-order').then((m) => m.EditOrder),
     canActivate: [roleGuard],
     data: { roles: ['customer', 'admin'] }
   },
   {
     path: 'new-order',
-    component: NewOrder,
+    loadComponent: () =>
+      import('src/app/order/new-order/new-order').then((m) => m.NewOrder),
     canActivate: [roleGuard],
     data: { roles: ['customer'] }
   },
+
+  // --- Administrace ---
   {
     path: 'train-overview',
-    component: TrainOverview,
+    loadComponent: () =>
+      import('src/app/train-set/train-overview/train-overview').then((m) => m.TrainOverview),
     canActivate: [roleGuard],
     data: { roles: ['admin'] }
   },
   {
     path: 'train-overview/:id',
-    component: TrainDetail,
+    loadComponent: () =>
+      import('src/app/train-set/train-detail/train-detail').then((m) => m.TrainDetail),
     canActivate: [roleGuard],
     data: { roles: ['admin'] }
   },
   {
     path: 'users',
-    component: UsersOverview,
+    loadComponent: () =>
+      import('src/app/users/users-overview').then((m) => m.UsersOverview),
     canActivate: [roleGuard],
     data: { roles: ['admin'] }
   },
+
   { path: '**', redirectTo: '' },
 ];
