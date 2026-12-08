@@ -41,6 +41,8 @@
     "trains": "Train overview",
     "users": "Users overview",
     "login": "Log in",
+    "register": "Sign up",
+    "account": "Account settings",
     "logout": "Log out"
   },
   "users": {

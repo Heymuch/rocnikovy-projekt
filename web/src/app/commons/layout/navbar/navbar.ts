@@ -4,7 +4,6 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
-import { OidcSecurityService } from 'angular-auth-oidc-client';
 import { AuthService } from 'src/app/commons/auth/auth.service';
 import { LanguageService } from 'src/app/commons/i18n/language.service';
 import { ThemeService } from 'src/app/commons/theme/theme.service';
@@ -27,7 +26,6 @@ import { ThemeService } from 'src/app/commons/theme/theme.service';
 export class Navbar {
 
   readonly #authService = inject(AuthService);
-  readonly #securityService = inject(OidcSecurityService);
 
   protected readonly language = inject(LanguageService);
   protected readonly theme = inject(ThemeService);
@@ -36,6 +34,7 @@ export class Navbar {
   readonly isCustomer = this.#authService.isCustomer;
   readonly isAuthenticated = this.#authService.isAuthenticated;
   readonly username = this.#authService.username;
+  readonly accountUrl = this.#authService.accountUrl;
 
   readonly isMenuOpen = signal(false);
 
@@ -49,7 +48,7 @@ export class Navbar {
 
   login(): void {
     this.closeMenu();
-    this.#securityService.authorize();
+    this.#authService.login();
   }
 
   logout(): void {
