@@ -170,29 +170,31 @@
                   </dd>
                 </div>
               }
-
-              <div class="data-list__row">
-                <dt>{{ 'order.field.wagons' | translate }}</dt>
-                <dd>
-                  @if (order.cargo; as cargo) {
-                    {{ cargo.wagonCount }}× {{ order.wagon?.name ?? '—' }}
-                  } @else {
-                    —
-                  }
-                </dd>
-              </div>
-
-              <div class="data-list__row">
-                <dt>{{ 'order.field.distance' | translate }}</dt>
-                <dd>
-                  @if (order.routeLengthKm !== null) {
-                    {{ order.routeLengthKm | number: '1.0-1' : language.locale() }} km
-                  } @else {
-                    —
-                  }
-                </dd>
-              </div>
             }
+
+            <!-- Vagóny a délka trasy jsou známé hned po zadání objednávky
+                 (systém je určí při výpočtu), proto je ukazujeme ve všech stavech. -->
+            <div class="data-list__row">
+              <dt>{{ 'order.field.wagons' | translate }}</dt>
+              <dd>
+                @if (order.cargo; as cargo) {
+                  {{ cargo.wagonCount }}× {{ order.wagon?.name ?? '—' }}
+                } @else {
+                  —
+                }
+              </dd>
+            </div>
+
+            <div class="data-list__row">
+              <dt>{{ 'order.field.distance' | translate }}</dt>
+              <dd>
+                @if (order.routeLengthKm !== null) {
+                  {{ order.routeLengthKm | number: '1.0-1' : language.locale() }} km
+                } @else {
+                  —
+                }
+              </dd>
+            </div>
           </dl>
         </mat-card-content>
       </mat-card>
