@@ -1,6 +1,7 @@
 package cz.feicargo.user.api.rest.route
 
-import cz.feicargo.application.authenticatedUser
+import cz.feicargo.application.requireAdmin
+import cz.feicargo.commons.page.PageRequest
 import cz.feicargo.user.api.rest.Users
 import cz.feicargo.user.api.rest.controller.BlockUserRestController
 import cz.feicargo.user.api.rest.controller.SearchUsersRestController
@@ -10,7 +11,6 @@ import io.ktor.openapi.jsonSchema
 import io.ktor.server.plugins.di.dependencies
 import io.ktor.server.resources.get
 import io.ktor.server.resources.patch
-import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.application
 import io.ktor.server.routing.openapi.describe
@@ -21,20 +21,17 @@ object UserRoutes {
     object Search {
         fun Route.get() =
             get<Users.Search> { request ->
-                val user = call.authenticatedUser()
-                if (!user.isAdmin) {
-                    call.respond(HttpStatusCode.Forbidden, "Admin access required.")
-                    return@get
-                }
+                val user = call.requireAdmin() ?: return@get
 
                 with(application.dependencies.resolve<SearchUsersRestController>()) {
-                    SearchUsersRestController.Context(call, request.page, request.size, user.id).use()
+                    SearchUsersRestController.Context(call, PageRequest(request.page, request.size), user.id).use()
                 }
             }.describe {
                 summary = "Overview of users with order statistics (for Admin)"
                 tag("Users")
                 responses {
                     HttpStatusCode.OK { description = "Paginated list of users" }
+                    HttpStatusCode.BadRequest { description = "Invalid pagination parameters" }
                     HttpStatusCode.Forbidden { description = "Admin access required" }
                 }
             }
@@ -43,11 +40,7 @@ object UserRoutes {
     object Block {
         fun Route.patch() =
             patch<Users.Block> { request ->
-                val user = call.authenticatedUser()
-                if (!user.isAdmin) {
-                    call.respond(HttpStatusCode.Forbidden, "Admin access required.")
-                    return@patch
-                }
+                val user = call.requireAdmin() ?: return@patch
 
                 with(application.dependencies.resolve<BlockUserRestController>()) {
                     BlockUserRestController.Context(call, request.id, user.id).use()

@@ -1,7 +1,10 @@
 package cz.feicargo.order.api.rest.controller
 
 import cz.feicargo.commons.controller.rest.RestController
-import cz.feicargo.order.api.rest.dto.request.OrderUpdateRequestDTO
+import cz.feicargo.order.api.rest.dto.request.OrderRequestDTO
+import cz.feicargo.order.api.rest.dto.request.toInput
+import cz.feicargo.order.api.rest.dto.response.OrderDetailResponseDTO
+import cz.feicargo.order.api.rest.dto.toDTO
 import cz.feicargo.order.usecase.UpdateOrderUseCase
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ApplicationCall
@@ -15,18 +18,20 @@ class UpdateOrderRestController(
 
     data class Context(
         override val call: ApplicationCall,
-        val orderIdRaw: String,
+        val orderId: Uuid,
         val userId: Uuid,
         val isAdmin: Boolean,
     ) : RestController.Context
 
     override suspend fun invoke(ctx: Context) {
-        val orderId = Uuid.parse(ctx.orderIdRaw)
-        val requestDTO = ctx.call.receive<OrderUpdateRequestDTO>()
+        val input = ctx.call.receive<OrderRequestDTO>().toInput()
 
-        when (val result = useCase.invoke(UpdateOrderUseCase.Context(orderId, ctx.userId, ctx.isAdmin, requestDTO))) {
+        when (val result = useCase(UpdateOrderUseCase.Context(ctx.orderId, ctx.userId, ctx.isAdmin, input))) {
             is UpdateOrderUseCase.Result.Success ->
-                ctx.call.respond(HttpStatusCode.OK, result.detail)
+                ctx.call.respond(
+                    HttpStatusCode.OK,
+                    OrderDetailResponseDTO(order = result.order.toDTO(), routeLengthKm = result.routeLengthKm),
+                )
 
             is UpdateOrderUseCase.Result.NotFound ->
                 ctx.call.respond(HttpStatusCode.NotFound, "Order not found.")

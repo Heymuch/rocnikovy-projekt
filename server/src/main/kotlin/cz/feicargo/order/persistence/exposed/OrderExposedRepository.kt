@@ -1,11 +1,11 @@
 package cz.feicargo.order.persistence.exposed
 
+import cz.feicargo.commons.persistence.exposed.RawSqlExpression
 import cz.feicargo.order.entity.Order
 import cz.feicargo.order.entity.OrderStatus
 import cz.feicargo.order.persistence.OrderRepository
 import cz.feicargo.order.entity.OrderStatusHistory
 import cz.feicargo.order.persistence.UserOrderStats
-import cz.feicargo.trainset.persistence.exposed.OrderBySql
 import cz.feicargo.trainset.persistence.exposed.TrainSetTable
 import kotlinx.coroutines.flow.associateBy
 import kotlinx.coroutines.flow.map
@@ -17,7 +17,6 @@ import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.inList
 import org.jetbrains.exposed.v1.core.leftJoin
 import org.jetbrains.exposed.v1.r2dbc.andWhere
-import org.jetbrains.exposed.v1.r2dbc.deleteWhere
 import org.jetbrains.exposed.v1.r2dbc.insert
 import org.jetbrains.exposed.v1.r2dbc.insertAndGetId
 import org.jetbrains.exposed.v1.r2dbc.select
@@ -28,6 +27,11 @@ import kotlin.uuid.Uuid
 import kotlin.uuid.toJavaUuid
 
 class OrderExposedRepository : OrderRepository {
+    private companion object {
+        // Za propadlé a zrušené objednávky zákazník neplatí
+        val UNPAID_STATUSES = setOf(OrderStatus.EXPIRED, OrderStatus.CANCELLED)
+    }
+
     private fun selectQuery() = OrderTable.select(OrderTable.columns)
 
     override suspend fun search(
@@ -59,12 +63,16 @@ class OrderExposedRepository : OrderRepository {
             END
         """.trimIndent()
 
+        val isUpcomingFirst = "CASE WHEN ($effectiveArrivalSql) >= CURRENT_TIMESTAMP THEN 0 ELSE 1 END"
+        val upcomingByDeparture = "CASE WHEN ($effectiveArrivalSql) >= CURRENT_TIMESTAMP THEN ($effectiveDepartureSql) END"
+        val pastByDeparture = "CASE WHEN ($effectiveArrivalSql) < CURRENT_TIMESTAMP THEN ($effectiveDepartureSql) END"
+
         val orderRows =
             query
                 .orderBy(
-                    OrderBySql("CASE WHEN ($effectiveArrivalSql) >= CURRENT_TIMESTAMP THEN 0 ELSE 1 END") to SortOrder.ASC,
-                    OrderBySql("CASE WHEN ($effectiveArrivalSql) >= CURRENT_TIMESTAMP THEN ($effectiveDepartureSql) END") to SortOrder.ASC,
-                    OrderBySql("CASE WHEN ($effectiveArrivalSql) < CURRENT_TIMESTAMP THEN ($effectiveDepartureSql) END") to SortOrder.DESC,
+                    RawSqlExpression(isUpcomingFirst) to SortOrder.ASC,
+                    RawSqlExpression(upcomingByDeparture) to SortOrder.ASC,
+                    RawSqlExpression(pastByDeparture) to SortOrder.DESC,
                 )
                 .limit(size)
                 .offset((page * size).toLong())
@@ -233,11 +241,6 @@ class OrderExposedRepository : OrderRepository {
         return order
     }
 
-    override suspend fun delete(id: Uuid): Boolean {
-        val deletedCount = OrderTable.deleteWhere { OrderTable.id eq id }
-        return deletedCount > 0
-    }
-
     override suspend fun selectStatusHistoryByOrderId(orderId: Uuid): List<OrderStatusHistory> =
         OrderStatusHistoryTable
             .select(OrderStatusHistoryTable.columns)
@@ -274,7 +277,7 @@ class OrderExposedRepository : OrderRepository {
                 UserOrderStats(
                     ordersCount = rows.size,
                     totalSpent = rows
-                        .filter { it[OrderTable.status] != OrderStatus.EXPIRED }
+                        .filter { it[OrderTable.status] !in UNPAID_STATUSES }
                         .fold(BigDecimal.ZERO) { acc, row -> acc + row[OrderTable.totalPrice] },
                     lastActivityAt = rows
                         .mapNotNull { lastChangeByOrderId[it[OrderTable.id].value] }

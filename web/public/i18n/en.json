@@ -135,7 +135,8 @@
       "CONFIRMED": "Confirmed",
       "IN_TRANSIT": "In transit",
       "DELIVERED": "Delivered",
-      "EXPIRED": "Cannot be fulfilled"
+      "EXPIRED": "Cannot be fulfilled",
+      "CANCELLED": "Cancelled"
     },
     "field": {
       "code": "Reference",

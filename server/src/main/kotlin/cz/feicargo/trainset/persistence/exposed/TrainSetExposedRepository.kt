@@ -1,11 +1,10 @@
 package cz.feicargo.trainset.persistence.exposed
 
+import cz.feicargo.commons.persistence.exposed.RawSqlExpression
 import cz.feicargo.trainset.entity.TrainSet
 import cz.feicargo.trainset.persistence.TrainSetRepository
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
-import org.jetbrains.exposed.v1.core.Expression
-import org.jetbrains.exposed.v1.core.QueryBuilder
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.eq
@@ -13,14 +12,6 @@ import org.jetbrains.exposed.v1.core.inList
 import org.jetbrains.exposed.v1.r2dbc.insert
 import org.jetbrains.exposed.v1.r2dbc.select
 import kotlin.uuid.Uuid
-
-class OrderBySql(
-    private val sql: String,
-) : Expression<String>() {
-    override fun toQueryBuilder(queryBuilder: QueryBuilder) {
-        queryBuilder.append(sql)
-    }
-}
 
 class TrainSetExposedRepository : TrainSetRepository {
     private fun selectQuery() = TrainSetTable.select(TrainSetTable.columns)
@@ -35,9 +26,9 @@ class TrainSetExposedRepository : TrainSetRepository {
         val items =
             query
                 .orderBy(
-                    OrderBySql("CASE WHEN departure_date >= CURRENT_TIMESTAMP THEN 0 ELSE 1 END") to SortOrder.ASC,
-                    OrderBySql("CASE WHEN departure_date >= CURRENT_TIMESTAMP THEN departure_date END") to SortOrder.ASC,
-                    OrderBySql("CASE WHEN departure_date < CURRENT_TIMESTAMP THEN departure_date END") to SortOrder.DESC,
+                    RawSqlExpression("CASE WHEN departure_date >= CURRENT_TIMESTAMP THEN 0 ELSE 1 END") to SortOrder.ASC,
+                    RawSqlExpression("CASE WHEN departure_date >= CURRENT_TIMESTAMP THEN departure_date END") to SortOrder.ASC,
+                    RawSqlExpression("CASE WHEN departure_date < CURRENT_TIMESTAMP THEN departure_date END") to SortOrder.DESC,
                 ).limit(size)
                 .offset((page * size).toLong())
                 .map(ResultRow::toTrainSet)

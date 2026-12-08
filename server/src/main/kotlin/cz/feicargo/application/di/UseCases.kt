@@ -3,8 +3,9 @@ package cz.feicargo.application.di
 import cz.feicargo.cargotype.usecase.GetCargoTypesUseCase
 import cz.feicargo.order.usecase.CalculateOrderUseCase
 import cz.feicargo.order.usecase.CreateOrderUseCase
-import cz.feicargo.order.usecase.DeleteOrderUseCase
+import cz.feicargo.order.usecase.CancelOrderUseCase
 import cz.feicargo.order.usecase.GetOrderDetailUseCase
+import cz.feicargo.order.usecase.OrderRelationsLoader
 import cz.feicargo.order.usecase.SearchOrdersUseCase
 import cz.feicargo.order.usecase.UpdateOrderUseCase
 import cz.feicargo.station.usecase.SearchForStationsUseCase
@@ -17,6 +18,17 @@ import cz.feicargo.user.usecase.SyncAuthenticatedUserUseCase
 import io.ktor.server.plugins.di.DependencyRegistry
 
 fun DependencyRegistry.useCases() {
+    provide<OrderRelationsLoader> {
+        OrderRelationsLoader(
+            trainSetRepository = resolve(),
+            cargoTypeRepository = resolve(),
+            stationRepository = resolve(),
+            wagonRepository = resolve(),
+            userRepository = resolve(),
+            railwayNodeRepository = resolve(),
+        )
+    }
+
     provide<SyncAuthenticatedUserUseCase> {
         SyncAuthenticatedUserUseCase(
             userRepository = resolve(),
@@ -50,10 +62,7 @@ fun DependencyRegistry.useCases() {
     provide<SearchOrdersUseCase> {
         SearchOrdersUseCase(
             orderRepository = resolve(),
-            trainSetRepository = resolve(),
-            cargoTypeRepository = resolve(),
-            stationRepository = resolve(),
-            userRepository = resolve(),
+            relationsLoader = resolve(),
             transactionManager = resolve(),
         )
     }
@@ -76,12 +85,7 @@ fun DependencyRegistry.useCases() {
     provide<GetOrderDetailUseCase> {
         GetOrderDetailUseCase(
             orderRepository = resolve(),
-            trainSetRepository = resolve(),
-            cargoTypeRepository = resolve(),
-            stationRepository = resolve(),
-            wagonRepository = resolve(),
-            userRepository = resolve(),
-            railwayNodeRepository = resolve(),
+            relationsLoader = resolve(),
             routeService = resolve(),
             transactionManager = resolve(),
         )
@@ -117,8 +121,8 @@ fun DependencyRegistry.useCases() {
         )
     }
 
-    provide<DeleteOrderUseCase> {
-        DeleteOrderUseCase(
+    provide<CancelOrderUseCase> {
+        CancelOrderUseCase(
             orderRepository = resolve(),
             userRepository = resolve(),
             stationRepository = resolve(),

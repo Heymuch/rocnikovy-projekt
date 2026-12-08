@@ -9,4 +9,5 @@ enum class OrderStatus {
     IN_TRANSIT,
     DELIVERED,
     EXPIRED,
+    CANCELLED,
 }

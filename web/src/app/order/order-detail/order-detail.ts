@@ -84,7 +84,7 @@ export class OrderDetail implements OnInit {
     if (
       !order ||
       order.status !== OrderStatus.IN_QUEUE ||
-      this.store.isDeleting()
+      this.store.isCancelling()
     ) {
       return;
     }
@@ -94,7 +94,7 @@ export class OrderDetail implements OnInit {
     );
 
     if (confirmed) {
-      this.store.deleteOrder(order.id);
+      this.store.cancelOrder(order.id);
     }
   }
 }

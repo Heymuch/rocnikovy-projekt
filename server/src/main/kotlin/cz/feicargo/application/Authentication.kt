@@ -48,6 +48,20 @@ fun ApplicationCall.authenticatedUser(): AuthenticatedUser {
     )
 }
 
+suspend fun ApplicationCall.requireRole(role: String, forbiddenMessage: String): AuthenticatedUser? {
+    val user = authenticatedUser()
+    if (role in user.roles) return user
+
+    respond(HttpStatusCode.Forbidden, forbiddenMessage)
+    return null
+}
+
+suspend fun ApplicationCall.requireAdmin(): AuthenticatedUser? =
+    requireRole(ROLE_ADMIN, "Admin access required.")
+
+suspend fun ApplicationCall.requireCustomer(): AuthenticatedUser? =
+    requireRole(ROLE_CUSTOMER, "Only customers are allowed to create orders.")
+
 fun Application.authenticationModule() {
     val issuer = environment.config.property("keycloak.issuer").getString()
     val jwksUrl = environment.config.property("keycloak.jwksUrl").getString()

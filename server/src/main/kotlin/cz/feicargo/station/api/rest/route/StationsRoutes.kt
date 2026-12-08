@@ -1,5 +1,6 @@
 package cz.feicargo.station.api.rest.route
 
+import cz.feicargo.commons.page.PageRequest
 import cz.feicargo.station.api.rest.Stations
 import cz.feicargo.station.api.rest.controller.SearchForStationsRestController
 import io.ktor.http.HttpStatusCode
@@ -19,8 +20,7 @@ object StationsRoutes {
                     SearchForStationsRestController.Context(
                         call = call,
                         query = request.query,
-                        page = request.page,
-                        size = request.size,
+                        pageRequest = PageRequest(request.page, request.size),
                     ).use()
                 }
             }.describe {

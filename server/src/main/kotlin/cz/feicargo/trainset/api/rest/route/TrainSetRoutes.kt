@@ -1,6 +1,9 @@
 package cz.feicargo.trainset.api.rest.route
 
-import cz.feicargo.application.authenticatedUser
+import cz.feicargo.application.requireAdmin
+import cz.feicargo.commons.controller.rest.INCLUDE_HEADER
+import cz.feicargo.commons.controller.rest.requestedIncludes
+import cz.feicargo.commons.page.PageRequest
 import cz.feicargo.trainset.api.rest.TrainSets
 import cz.feicargo.trainset.api.rest.controller.GetTrainSetDetailRestController
 import cz.feicargo.trainset.api.rest.controller.SearchTrainSetsRestController
@@ -8,7 +11,6 @@ import cz.feicargo.trainset.api.rest.controller.AssembleTrainSetsRestController
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.plugins.di.dependencies
 import io.ktor.server.resources.get
-import io.ktor.server.response.respond
 import io.ktor.server.resources.post
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.application
@@ -21,25 +23,27 @@ object TrainSetRoutes {
     object Search {
         fun Route.get() =
             get<TrainSets.Search> { request ->
-                if (!call.authenticatedUser().isAdmin) {
-                    call.respond(HttpStatusCode.Forbidden, "Admin access required.")
-                    return@get
-                }
+                call.requireAdmin() ?: return@get
+
                 with(application.dependencies.resolve<SearchTrainSetsRestController>()) {
-                    val xInclude = call.request.headers["X-Include"]
-                    val includes = xInclude?.split(",")?.map { it.trim() } ?: emptyList()
-                    SearchTrainSetsRestController.Context(call, request.page, request.size, includes).use()
+                    SearchTrainSetsRestController.Context(
+                        call = call,
+                        pageRequest = PageRequest(request.page, request.size),
+                        includes = call.requestedIncludes(),
+                    ).use()
                 }
             }.describe {
                 summary = "Overview train sets with pagination"
                 tag("TrainSets")
                 parameters {
-                    header("X-Include") {
+                    header(INCLUDE_HEADER) {
                         description = "For example: station"
                     }
                 }
                 responses {
                     HttpStatusCode.OK { description = "Paginated list of train sets" }
+                    HttpStatusCode.BadRequest { description = "Invalid pagination parameters" }
+                    HttpStatusCode.Forbidden { description = "Admin access required" }
                 }
             }
     }
@@ -47,22 +51,17 @@ object TrainSetRoutes {
     object GetDetail {
         fun Route.get() =
             get<TrainSets.Detail> { request ->
-                if (!call.authenticatedUser().isAdmin) {
-                    call.respond(HttpStatusCode.Forbidden, "Admin access required.")
-                    return@get
-                }
+                call.requireAdmin() ?: return@get
+
                 with(application.dependencies.resolve<GetTrainSetDetailRestController>()) {
-                    val uuid = Uuid.parse(request.id)
-                    val xInclude = call.request.headers["X-Include"]
-                    val includes = xInclude?.split(",")?.map { it.trim() } ?: emptyList()
-                    GetTrainSetDetailRestController.Context(call, uuid, includes).use()
+                    GetTrainSetDetailRestController.Context(call, Uuid.parse(request.id), call.requestedIncludes()).use()
                 }
             }.describe {
                 summary = "Detail of a train set with orders (for Admin)"
                 tag("TrainSets")
 
                 parameters {
-                    header("X-Include") {
+                    header(INCLUDE_HEADER) {
                         description = "For example: locomotive,wagon,station,cargoType,railwayNode"
                     }
                 }
@@ -77,10 +76,8 @@ object TrainSetRoutes {
     object Assemble {
         fun Route.post() =
             post<TrainSets.Assemble> {
-                if (!call.authenticatedUser().isAdmin) {
-                    call.respond(HttpStatusCode.Forbidden, "Admin access required.")
-                    return@post
-                }
+                call.requireAdmin() ?: return@post
+
                 with(application.dependencies.resolve<AssembleTrainSetsRestController>()) {
                     AssembleTrainSetsRestController.Context(call).use()
                 }

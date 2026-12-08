@@ -1,12 +1,12 @@
 package cz.feicargo.trainset.usecase
 
+import cz.feicargo.commons.page.Page
+import cz.feicargo.commons.page.PageRequest
 import cz.feicargo.commons.persistence.TransactionManager
+import cz.feicargo.commons.usecase.Include
 import cz.feicargo.commons.usecase.UseCase
-import cz.feicargo.station.api.rest.dto.StationDTO
-import cz.feicargo.station.api.rest.dto.toDTO
 import cz.feicargo.station.entity.Station
 import cz.feicargo.station.persistence.StationRepository
-import cz.feicargo.trainset.api.rest.dto.response.TrainSetExtendDTO
 import cz.feicargo.trainset.entity.TrainSet
 import cz.feicargo.trainset.persistence.TrainSetRepository
 
@@ -16,38 +16,27 @@ class SearchTrainSetsUseCase(
     private val transactionManager: TransactionManager,
 ) : UseCase<SearchTrainSetsUseCase.Context, SearchTrainSetsUseCase.Result> {
     data class Context(
-        val page: Int,
-        val size: Int,
-        val includes: List<String>,
+        val pageRequest: PageRequest,
+        val includes: Set<Include>,
     ) : UseCase.Context
 
     data class Result(
-        val trainSets: List<TrainSet>,
-        val totalCount: Long,
-        val extend: TrainSetExtendDTO?,
+        val page: Page<TrainSet>,
+        // null = stanice nebyly požadovány
+        val stations: List<Station>?,
     ) : UseCase.Result
 
-    override suspend fun invoke(context: Context): Result {
-        val (trainSets, total) =
-            transactionManager.newTransaction {
-                repository.search(context.page, context.size)
+    override suspend fun invoke(context: Context): Result =
+        transactionManager.newTransaction {
+            val (trainSets, totalCount) = repository.search(context.pageRequest.page, context.pageRequest.size)
+
+            val stations = if (Include.STATION in context.includes && trainSets.isNotEmpty()) {
+                val stationIds = trainSets.flatMap { listOf(it.stationFrom, it.stationTo) }.distinct()
+                stationRepository.selectByIds(stationIds.map { Station.Id(it) })
+            } else {
+                null
             }
 
-        var extendDTO: TrainSetExtendDTO? = null
-        if (trainSets.isNotEmpty() && context.includes.isNotEmpty()) {
-            transactionManager.newTransaction {
-                var fetchedStations: List<StationDTO>? = null
-
-                if (context.includes.contains("station")) {
-                    val stationIdsRaw = trainSets.flatMap { listOf(it.stationFrom, it.stationTo) }.distinct()
-                    val stationIds = stationIdsRaw.map { Station.Id(it) }
-                    fetchedStations = stationRepository.selectByIds(stationIds).map { it.toDTO() }
-                }
-
-                extendDTO = TrainSetExtendDTO(stations = fetchedStations)
-            }
+            Result(Page(trainSets, context.pageRequest, totalCount), stations)
         }
-
-        return Result(trainSets, total, extendDTO)
-    }
 }

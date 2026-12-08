@@ -62,7 +62,7 @@ object OrderEmailTemplates {
         }
     }
 
-    fun orderDeleted(
+    fun orderCancelled(
         user: User,
         order: Order,
         stationFromName: String?,

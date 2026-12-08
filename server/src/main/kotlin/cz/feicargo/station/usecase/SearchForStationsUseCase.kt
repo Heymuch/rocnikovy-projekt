@@ -1,5 +1,7 @@
 package cz.feicargo.station.usecase
 
+import cz.feicargo.commons.page.Page
+import cz.feicargo.commons.page.PageRequest
 import cz.feicargo.commons.persistence.TransactionManager
 import cz.feicargo.commons.usecase.UseCase
 import cz.feicargo.station.entity.Station
@@ -11,19 +13,17 @@ class SearchForStationsUseCase(
 ) : UseCase<SearchForStationsUseCase.Context, SearchForStationsUseCase.Result> {
     data class Context(
         val fulltextSearchValue: String?,
-        val page: Int,
-        val size: Int,
+        val pageRequest: PageRequest,
     ) : UseCase.Context
 
     data class Result(
-        val stations: List<Station>,
-        val totalCount: Long,
+        val page: Page<Station>,
     ) : UseCase.Result
 
     override suspend fun invoke(context: Context): Result {
         val (stations, totalCount) = transactionManager.newTransaction {
-            stationRepository.search(context.fulltextSearchValue, context.page, context.size)
+            stationRepository.search(context.fulltextSearchValue, context.pageRequest.page, context.pageRequest.size)
         }
-        return Result(stations, totalCount)
+        return Result(Page(stations, context.pageRequest, totalCount))
     }
 }

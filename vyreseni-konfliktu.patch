@@ -1,0 +1,146 @@
+diff --git a/server/src/main/kotlin/cz/feicargo/order/usecase/UpdateOrderUseCase.kt b/server/src/main/kotlin/cz/feicargo/order/usecase/UpdateOrderUseCase.kt
+index 8a15b0d..28e7077 100644
+--- a/server/src/main/kotlin/cz/feicargo/order/usecase/UpdateOrderUseCase.kt
++++ b/server/src/main/kotlin/cz/feicargo/order/usecase/UpdateOrderUseCase.kt
+@@ -45,7 +45,6 @@ class UpdateOrderUseCase(
+ 
+     override suspend fun invoke(context: Context): Result {
+         val input = context.input
+-        input.validate()
+ 
+         // Rychlá kontrola před (pomalým) výpočtem trasy a ceny
+         val existingOrder = transactionManager.newTransaction {
+@@ -54,6 +53,10 @@ class UpdateOrderUseCase(
+ 
+         checkAccess(existingOrder, context)?.let { return it }
+ 
++        // Validace až po načtení objednávky: původní odjezd smí zůstat zachovaný,
++        // i když je blíž než 7 dní – nesmí se jen posunout dřív.
++        input.validate(originalDeparture = existingOrder.preferredDeparture)
++
+         val calculation = orderCalculationService.calculate(input)
+ 
+         val outcome = transactionManager.newTransaction {
+diff --git a/server/src/main/kotlin/cz/feicargo/order/usecase/OrderInput.kt b/server/src/main/kotlin/cz/feicargo/order/usecase/OrderInput.kt
+index fac6a13..ff2a8a0 100644
+--- a/server/src/main/kotlin/cz/feicargo/order/usecase/OrderInput.kt
++++ b/server/src/main/kotlin/cz/feicargo/order/usecase/OrderInput.kt
+@@ -20,12 +20,16 @@ data class OrderInput(
+     val volume: Double,
+     val weight: Double,
+ ) {
+-    /** @throws IllegalArgumentException při neplatném názvu nebo termínech */
+-    fun validate() {
++    /**
++     * @param originalDeparture při úpravě dosavadní preferovaný odjezd objednávky (viz [OrderValidator])
++     * @throws IllegalArgumentException při neplatném názvu nebo termínech
++     */
++    fun validate(originalDeparture: Instant? = null) {
+         OrderValidator.validateOrderDetails(
+             name = name,
+             preferredDeparture = preferredDeparture,
+             preferredArrival = preferredArrival,
++            originalDeparture = originalDeparture,
+         )
+     }
+ }
+diff --git a/web/src/app/order/order-detail/order-detail.html b/web/src/app/order/order-detail/order-detail.html
+index 720d120..d980dd6 100644
+--- a/web/src/app/order/order-detail/order-detail.html
++++ b/web/src/app/order/order-detail/order-detail.html
+@@ -27,17 +27,17 @@
+         <button
+           type="button"
+           matButton="outlined"
+-          [disabled]="store.isDeleting()"
++          [disabled]="store.isCancelling()"
+           (click)="cancelOrder()">
+-          {{ (store.isDeleting() ? 'order.cancel.inProgress' : 'order.cancel.action') | translate }}
++          {{ (store.isCancelling() ? 'order.cancel.inProgress' : 'order.cancel.action') | translate }}
+         </button>
+       </ng-container>
+     }
+   </app-detail-toolbar>
+ 
+   <div class="page page--wide">
+-    @if (store.deleteError(); as deleteErrorKey) {
+-      <p class="alert-error" role="alert">{{ deleteErrorKey | translate }}</p>
++    @if (store.cancelError(); as cancelErrorKey) {
++      <p class="alert-error" role="alert">{{ cancelErrorKey | translate }}</p>
+     }
+ 
+     <div class="card-grid detail-grid">
+diff --git a/web/src/app/order/order-detail/order-detail.store.ts b/web/src/app/order/order-detail/order-detail.store.ts
+index 72247a1..c466406 100644
+--- a/web/src/app/order/order-detail/order-detail.store.ts
++++ b/web/src/app/order/order-detail/order-detail.store.ts
+@@ -31,9 +31,9 @@ interface OrderDetailState {
+   isLoading: boolean;
+   /** Překladový klíč chyby načtení, `null` = bez chyby. */
+   error: string | null;
+-  isDeleting: boolean;
++  isCancelling: boolean;
+   /** Překladový klíč chyby zrušení, `null` = bez chyby. */
+-  deleteError: string | null;
++  cancelError: string | null;
+ }
+ 
+ interface OrderDetailRequest {
+@@ -45,8 +45,8 @@ const initialState: OrderDetailState = {
+   order: null,
+   isLoading: false,
+   error: null,
+-  isDeleting: false,
+-  deleteError: null
++  isCancelling: false,
++  cancelError: null
+ };
+ 
+ export const OrderDetailStore = signalStore(
+@@ -64,7 +64,7 @@ export const OrderDetailStore = signalStore(
+           order: null,
+           isLoading: true,
+           error: null,
+-          deleteError: null
++          cancelError: null
+         })),
+ 
+         switchMap(({id, isAdmin}) => {
+@@ -115,20 +115,20 @@ export const OrderDetailStore = signalStore(
+       )
+     ),
+ 
+-    deleteOrder: rxMethod<string>(
++    cancelOrder: rxMethod<string>(
+       pipe(
+         exhaustMap((id) => {
+ 
+           patchState(state, {
+-            isDeleting: true,
+-            deleteError: null
++            isCancelling: true,
++            cancelError: null
+           });
+ 
+-          return ordersService.deleteOrder(id).pipe(
++          return ordersService.cancelOrder(id).pipe(
+             tapResponse({
+               next: () => {
+                 patchState(state, {
+-                  isDeleting: false
++                  isCancelling: false
+                 });
+ 
+                 void router.navigate(['/order-overview']);
+@@ -141,9 +141,9 @@ export const OrderDetailStore = signalStore(
+                 );
+ 
+                 patchState(state, {
+-                  isDeleting: false,
++                  isCancelling: false,
+                   // 409 = objednávka mezitím přestala být ve frontě (byla potvrzena)
+-                  deleteError: apiErrorKey(err, 'order.cancel.error', {
++                  cancelError: apiErrorKey(err, 'order.cancel.error', {
+                     403: 'order.errors.forbidden',
+                     404: 'order.errors.notFound',
+                     409: 'order.cancel.conflict',

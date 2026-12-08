@@ -31,9 +31,9 @@ interface OrderDetailState {
   isLoading: boolean;
   /** Překladový klíč chyby načtení, `null` = bez chyby. */
   error: string | null;
-  isDeleting: boolean;
+  isCancelling: boolean;
   /** Překladový klíč chyby zrušení, `null` = bez chyby. */
-  deleteError: string | null;
+  cancelError: string | null;
 }
 
 interface OrderDetailRequest {
@@ -45,8 +45,8 @@ const initialState: OrderDetailState = {
   order: null,
   isLoading: false,
   error: null,
-  isDeleting: false,
-  deleteError: null
+  isCancelling: false,
+  cancelError: null
 };
 
 export const OrderDetailStore = signalStore(
@@ -64,7 +64,7 @@ export const OrderDetailStore = signalStore(
           order: null,
           isLoading: true,
           error: null,
-          deleteError: null
+          cancelError: null
         })),
 
         switchMap(({id, isAdmin}) => {
@@ -115,20 +115,20 @@ export const OrderDetailStore = signalStore(
       )
     ),
 
-    deleteOrder: rxMethod<string>(
+    cancelOrder: rxMethod<string>(
       pipe(
         exhaustMap((id) => {
 
           patchState(state, {
-            isDeleting: true,
-            deleteError: null
+            isCancelling: true,
+            cancelError: null
           });
 
-          return ordersService.deleteOrder(id).pipe(
+          return ordersService.cancelOrder(id).pipe(
             tapResponse({
               next: () => {
                 patchState(state, {
-                  isDeleting: false
+                  isCancelling: false
                 });
 
                 void router.navigate(['/order-overview']);
@@ -141,9 +141,9 @@ export const OrderDetailStore = signalStore(
                 );
 
                 patchState(state, {
-                  isDeleting: false,
+                  isCancelling: false,
                   // 409 = objednávka mezitím přestala být ve frontě (byla potvrzena)
-                  deleteError: apiErrorKey(err, 'order.cancel.error', {
+                  cancelError: apiErrorKey(err, 'order.cancel.error', {
                     403: 'order.errors.forbidden',
                     404: 'order.errors.notFound',
                     409: 'order.cancel.conflict',

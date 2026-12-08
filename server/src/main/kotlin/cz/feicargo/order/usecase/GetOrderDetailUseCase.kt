@@ -1,42 +1,17 @@
 package cz.feicargo.order.usecase
 
 import cz.feicargo.commons.persistence.TransactionManager
+import cz.feicargo.commons.usecase.Include
 import cz.feicargo.commons.usecase.UseCase
-import cz.feicargo.order.api.rest.dto.response.OrderDetailExtendDTO
-import cz.feicargo.order.api.rest.dto.response.OrderDetailResponseDTO
-import cz.feicargo.order.api.rest.dto.toDTO
+import cz.feicargo.order.entity.Order
+import cz.feicargo.order.entity.OrderStatusHistory
 import cz.feicargo.order.persistence.OrderRepository
-import cz.feicargo.trainset.api.rest.dto.TrainSetDTO
-import cz.feicargo.trainset.api.rest.dto.toDTO
-import cz.feicargo.trainset.persistence.TrainSetRepository
-import cz.feicargo.cargotype.api.rest.dto.CargoTypeDTO
-import cz.feicargo.cargotype.api.rest.dto.toDTO
-import cz.feicargo.cargotype.persistence.CargoTypeRepository
-import cz.feicargo.route.api.rest.dto.RailwayNodeDTO
-import cz.feicargo.route.api.rest.dto.toDTO
-import cz.feicargo.route.persistence.RailwayNodeRepository
 import cz.feicargo.route.service.RouteService
-import cz.feicargo.station.api.rest.dto.StationDTO
-import cz.feicargo.station.api.rest.dto.toDTO
-import cz.feicargo.station.entity.Station
-import cz.feicargo.station.persistence.StationRepository
-import cz.feicargo.wagon.api.rest.dto.WagonDTO
-import cz.feicargo.wagon.api.rest.dto.toDTO
-import cz.feicargo.wagon.persistence.WagonRepository
-import cz.feicargo.user.api.rest.dto.UserDTO
-import cz.feicargo.user.api.rest.dto.toDTO
-import cz.feicargo.user.entity.User
-import cz.feicargo.user.persistence.UserRepository
 import kotlin.uuid.Uuid
 
 class GetOrderDetailUseCase(
     private val orderRepository: OrderRepository,
-    private val trainSetRepository: TrainSetRepository,
-    private val cargoTypeRepository: CargoTypeRepository,
-    private val stationRepository: StationRepository,
-    private val wagonRepository: WagonRepository,
-    private val userRepository: UserRepository,
-    private val railwayNodeRepository: RailwayNodeRepository,
+    private val relationsLoader: OrderRelationsLoader,
     private val routeService: RouteService,
     private val transactionManager: TransactionManager,
 ) : UseCase<GetOrderDetailUseCase.Context, GetOrderDetailUseCase.Result> {
@@ -45,11 +20,17 @@ class GetOrderDetailUseCase(
         val orderId: Uuid,
         val userId: Uuid,
         val isAdmin: Boolean,
-        val includes: List<String>,
+        val includes: Set<Include>,
     ) : UseCase.Context
 
     sealed interface Result : UseCase.Result {
-        data class Success(val detail: OrderDetailResponseDTO) : Result
+        data class Success(
+            val order: Order,
+            val statusHistory: List<OrderStatusHistory>,
+            val routeLengthKm: Double,
+            val relations: OrderRelations?,
+        ) : Result
+
         data object NotFound : Result
         data object Forbidden : Result
     }
@@ -63,62 +44,11 @@ class GetOrderDetailUseCase(
                 return@newTransaction Result.Forbidden
             }
 
-            val statusHistory = orderRepository.selectStatusHistoryByOrderId(context.orderId)
-            val routeLengthKm = routeService.calculateRouteLengthKm(order.route?.route.orEmpty())
-
-            var extendDTO: OrderDetailExtendDTO? = null
-
-            if (context.includes.isNotEmpty()) {
-                var fetchedTrainSets: List<TrainSetDTO>? = null
-                var fetchedCargoTypes: List<CargoTypeDTO>? = null
-                var fetchedStations: List<StationDTO>? = null
-                var fetchedWagons: List<WagonDTO>? = null
-                var fetchedUsers: List<UserDTO>? = null
-                var fetchedRailwayNodes: List<RailwayNodeDTO>? = null
-
-                if (context.includes.contains("trainSet") && order.trainSetId != null) {
-                    fetchedTrainSets = trainSetRepository.selectByIds(listOf(order.trainSetId)).map { it.toDTO() }
-                }
-
-                if (context.includes.contains("cargoType") && order.cargo != null) {
-                    fetchedCargoTypes = cargoTypeRepository.selectByIds(listOf(order.cargo.cargoTypeId)).map { it.toDTO() }
-                }
-
-                if (context.includes.contains("wagon") && order.cargo != null) {
-                    fetchedWagons = wagonRepository.selectByIds(listOf(order.cargo.wagonId)).map { it.toDTO() }
-                }
-
-                if (context.includes.contains("station") && order.route != null) {
-                    val stationIds = listOf(Station.Id(order.route.stationFrom), Station.Id(order.route.stationTo))
-                    fetchedStations = stationRepository.selectByIds(stationIds).map { it.toDTO() }
-                }
-
-                if (context.includes.contains("user")) {
-                    fetchedUsers = userRepository.select(listOf(User.Id(order.userId))).map { it.toDTO() }
-                }
-
-                if (context.includes.contains("railwayNode") && order.route != null) {
-                    val nodeIds = order.route.route.distinct()
-                    fetchedRailwayNodes = railwayNodeRepository.selectByIds(nodeIds).map { it.toDTO() }
-                }
-
-                extendDTO = OrderDetailExtendDTO(
-                    trainSets = fetchedTrainSets,
-                    cargoTypes = fetchedCargoTypes,
-                    stations = fetchedStations,
-                    wagons = fetchedWagons,
-                    users = fetchedUsers,
-                    railwayNodes = fetchedRailwayNodes,
-                )
-            }
-
             Result.Success(
-                OrderDetailResponseDTO(
-                    order = order.toDTO(),
-                    routeLengthKm = routeLengthKm,
-                    statusHistory = statusHistory.map { it.toDTO() },
-                    extend = extendDTO,
-                ),
+                order = order,
+                statusHistory = orderRepository.selectStatusHistoryByOrderId(context.orderId),
+                routeLengthKm = routeService.calculateRouteLengthKm(order.route?.route.orEmpty()),
+                relations = relationsLoader.load(listOf(order), context.includes),
             )
         }
 }
