@@ -2,7 +2,8 @@ import {Injectable} from '@angular/core'
 import {ApiService} from 'src/app/commons/api.service'
 import {Observable, retry} from 'rxjs'
 import {TrainSetOverviewResponseDTO,
-  TrainSetDetailResponseDTO} from 'src/app/train-set/train-set'
+  TrainSetDetailResponseDTO,
+  AssembleTrainSetsResponseDTO} from 'src/app/train-set/train-set'
 import {HttpHeaders, HttpParams} from '@angular/common/http'
 
 export type TrainSetApiIncludes =
@@ -67,6 +68,17 @@ export class TrainSetsService extends ApiService {
       {headers}
     ).pipe(
       retry(1)
+    )
+  }
+
+  /**
+   * Ručně spustí sestavení vlaků z objednávek ve frontě (jen admin).
+   * Bez `retry` – POST není idempotentní, opakování by mohlo sestavit vlaky znovu.
+   */
+  assembleTrainSets(): Observable<AssembleTrainSetsResponseDTO> {
+    return this.http.post<AssembleTrainSetsResponseDTO>(
+      `${this.endpoint}/assemble`,
+      {}
     )
   }
 }

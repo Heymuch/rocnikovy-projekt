@@ -32,6 +32,13 @@ export type TrainSetOverviewResponseDTO = {
   totalPages: number
 }
 
+// Odpověď na POST /train-sets/assemble (ruční sestavení vlaků)
+export type AssembleTrainSetsResponseDTO = {
+  createdTrainSetsCount: number
+  assignedOrdersCount: number
+  createdTrainSetCodes: string[]
+}
+
 // UI model - hlavní pro frontend
 export type TrainSetOverview = TrainSetOverviewDTO & {
   stationFrom?: StationDTO | null

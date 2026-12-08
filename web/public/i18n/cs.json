@@ -197,7 +197,16 @@
       "totalPrice": "Celková cena"
     },
     "overview": {
-      "title": "Přehled vlaků"
+      "title": "Přehled vlaků",
+      "assemble": {
+        "button": "Aktualizovat spojení vlaků",
+        "running": "Sestavuji vlaky…",
+        "success": "Sestaveno vlaků: {{trains}}, přiřazeno objednávek: {{orders}}. Nové soupravy: {{codes}}",
+        "nothing": "Žádné nové vlaky nebylo možné sestavit.",
+        "failed": "Spojení vlaků se nepodařilo aktualizovat.",
+        "forbidden": "K aktualizaci spojení vlaků nemáte oprávnění.",
+        "close": "Zavřít"
+      }
     },
     "detail": {
       "infoTitle": "Trasa a parametry vlaku",

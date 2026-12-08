@@ -1,5 +1,26 @@
 <div class="page">
-  <h1>{{ 'train.overview.title' | translate }}</h1>
+  <header class="page-header train-overview__header">
+    <h1>{{ 'train.overview.title' | translate }}</h1>
+
+    <button
+      type="button"
+      matButton="filled"
+      [disabled]="isAssembling() || store.isLoading()"
+      (click)="assembleTrains()">
+      @if (isAssembling()) {
+        <mat-progress-spinner
+          matButtonIcon
+          mode="indeterminate"
+          diameter="18"
+          aria-hidden="true" />
+      } @else {
+        <mat-icon aria-hidden="true">sync</mat-icon>
+      }
+      {{ (isAssembling()
+        ? 'train.overview.assemble.running'
+        : 'train.overview.assemble.button') | translate }}
+    </button>
+  </header>
 
   <div appPaginatedTable>
     @if (store.isLoading()) {

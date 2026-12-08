@@ -1,0 +1,18 @@
+:host {
+  display: block;
+}
+
+// Nadpis vlevo, tlačítko „Aktualizovat spojení vlaků“ vpravo.
+// Na úzkém displeji se tlačítko zalomí pod nadpis.
+.train-overview__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1rem;
+
+  h1 {
+    margin: 0;
+  }
+}

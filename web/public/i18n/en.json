@@ -197,7 +197,16 @@
       "totalPrice": "Total price"
     },
     "overview": {
-      "title": "Train overview"
+      "title": "Train overview",
+      "assemble": {
+        "button": "Update train connections",
+        "running": "Assembling trains…",
+        "success": "Trains assembled: {{trains}}, orders assigned: {{orders}}. New train sets: {{codes}}",
+        "nothing": "No new trains could be assembled.",
+        "failed": "Failed to update train connections.",
+        "forbidden": "You are not allowed to update train connections.",
+        "close": "Close"
+      }
     },
     "detail": {
       "infoTitle": "Route and train parameters",
