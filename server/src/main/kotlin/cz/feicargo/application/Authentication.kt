@@ -1,9 +1,7 @@
 package cz.feicargo.application
 
 import com.auth0.jwk.JwkProviderBuilder
-import cz.feicargo.commons.persistence.TransactionManager
-import cz.feicargo.user.entity.User
-import cz.feicargo.user.persistence.UserRepository
+import cz.feicargo.user.usecase.SyncAuthenticatedUserUseCase
 import io.ktor.server.application.createRouteScopedPlugin
 import io.ktor.server.auth.AuthenticationChecked
 import io.ktor.server.plugins.di.dependencies
@@ -22,13 +20,18 @@ import kotlin.uuid.Uuid
 
 const val AUTH_JWT = "auth-jwt"
 
+// Realm role z Keycloaku (claim roles)
+const val ROLE_ADMIN = "admin"
+const val ROLE_CUSTOMER = "customer"
+
 data class AuthenticatedUser(
     val id: Uuid,
     val email: String,
     val name: String,
     val roles: Set<String>,
 ) {
-    val isAdmin: Boolean get() = "admin" in roles
+    val isAdmin: Boolean get() = ROLE_ADMIN in roles
+    val isCustomer: Boolean get() = ROLE_CUSTOMER in roles
 }
 
 fun ApplicationCall.authenticatedUser(): AuthenticatedUser {
@@ -39,7 +42,8 @@ fun ApplicationCall.authenticatedUser(): AuthenticatedUser {
     return AuthenticatedUser(
         id = Uuid.parse(payload.subject),
         email = payload.getClaim("email").asString().orEmpty(),
-        name = payload.getClaim("name").asString().orEmpty(),
+        name = payload.getClaim("name").asString()
+            ?: payload.getClaim("preferred_username").asString().orEmpty(),
         roles = payload.getClaim("roles").asList(String::class.java)?.toSet().orEmpty(),
     )
 }
@@ -74,21 +78,20 @@ fun Application.authenticationModule() {
     }
 }
 
-val BlockedUserPlugin = createRouteScopedPlugin(name = "BlockedUserPlugin") {
+/**
+ * Po ověření tokenu zajistí, že uživatel existuje v databázi (uživatelé registrovaní
+ * v Keycloaku se tak založí při prvním požadavku), a zablokovanému uživateli vrátí 403.
+ */
+val UserAccessPlugin = createRouteScopedPlugin(name = "UserAccessPlugin") {
     on(AuthenticationChecked) { call ->
-        val principal = call.principal<JWTPrincipal>() ?: return@on
-        val userId = runCatching { Uuid.parse(principal.payload.subject) }.getOrNull() ?: return@on
+        if (call.principal<JWTPrincipal>() == null) return@on
 
-        val userRepository = call.application.dependencies.resolve<UserRepository>()
-        val transactionManager = call.application.dependencies.resolve<TransactionManager>()
+        val user = call.authenticatedUser()
+        val useCase = call.application.dependencies.resolve<SyncAuthenticatedUserUseCase>()
+        val result = useCase(SyncAuthenticatedUserUseCase.Context(user.id, user.email, user.name))
 
-        val user = transactionManager.newTransaction {
-            userRepository.select(listOf(User.Id(userId))).firstOrNull()
-        }
-
-        if (user?.isBlocked == true) {
+        if (result is SyncAuthenticatedUserUseCase.Result.Blocked) {
             call.respond(HttpStatusCode.Forbidden, "Your account has been blocked.")
         }
     }
 }
-

@@ -64,6 +64,7 @@ object UserRoutes {
                     HttpStatusCode.BadRequest { description = "Invalid user ID or self-blocking attempted" }
                     HttpStatusCode.Forbidden { description = "Admin access required" }
                     HttpStatusCode.NotFound { description = "User not found" }
+                    HttpStatusCode.BadGateway { description = "Keycloak is unavailable, the change was reverted" }
                 }
             }
     }

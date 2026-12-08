@@ -42,6 +42,12 @@ class BlockUserRestController(
                 ctx.call.respond(HttpStatusCode.NotFound, "User not found.")
             is BlockUserUseCase.Result.SelfBlockNotAllowed ->
                 ctx.call.respond(HttpStatusCode.BadRequest, "You cannot block or unblock your own account.")
+
+            is BlockUserUseCase.Result.IdentityProviderUnavailable ->
+                ctx.call.respond(
+                    HttpStatusCode.BadGateway,
+                    "The change could not be applied in Keycloak. Please try again later.",
+                )
         }
     }
 }

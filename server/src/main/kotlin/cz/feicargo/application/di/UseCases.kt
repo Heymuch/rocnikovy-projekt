@@ -13,9 +13,18 @@ import cz.feicargo.trainset.usecase.GetTrainSetDetailUseCase
 import cz.feicargo.trainset.usecase.SearchTrainSetsUseCase
 import cz.feicargo.user.usecase.BlockUserUseCase
 import cz.feicargo.user.usecase.SearchUsersUseCase
+import cz.feicargo.user.usecase.SyncAuthenticatedUserUseCase
 import io.ktor.server.plugins.di.DependencyRegistry
 
 fun DependencyRegistry.useCases() {
+    provide<SyncAuthenticatedUserUseCase> {
+        SyncAuthenticatedUserUseCase(
+            userRepository = resolve(),
+            transactionManager = resolve(),
+        )
+    }
+
+
     provide<SearchForStationsUseCase> {
         SearchForStationsUseCase(
             stationRepository = resolve(),
