@@ -1,8 +1,7 @@
 import { ApiService } from 'src/app/commons/api.service';
 import { Injectable } from '@angular/core';
-import { map, Observable, retry } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { CargoTypeDTO, CargoTypesResponseDTO } from 'src/app/cargo/cargo';
-
 
 
 @Injectable({
@@ -13,7 +12,6 @@ export class CargoTypeService extends ApiService {
 
   getAll(): Observable<CargoTypeDTO[]> {
     return this.http.get<CargoTypesResponseDTO>(`${this.endpoint}/all`).pipe(
-      retry(1),
       map((response) => response.items),
     );
   }

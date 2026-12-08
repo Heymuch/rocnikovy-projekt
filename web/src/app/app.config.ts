@@ -28,6 +28,7 @@ import { consumeReturnUrl } from 'src/app/commons/auth/return-url';
 import { map } from 'rxjs';
 import { provideDateFnsAdapter } from '@angular/material-date-fns-adapter';
 import { cs } from 'date-fns/locale';
+import { retryInterceptor } from 'src/app/commons/error/retry.interceptor';
 
 registerLocaleData(localeCs, 'cs-CZ');
 registerLocaleData(localeEnGb, 'en-GB');
@@ -69,7 +70,7 @@ export const appConfig: ApplicationConfig = {
     },
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
-    provideHttpClient(withXhr(), withInterceptors([authInterceptor(), apiErrorInterceptor])),
+    provideHttpClient(withXhr(), withInterceptors([authInterceptor(), apiErrorInterceptor, retryInterceptor])),
     provideAuth({
       loader: {
         provide: StsConfigLoader,

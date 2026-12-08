@@ -9,7 +9,7 @@ import { AuthService } from 'src/app/commons/auth/auth.service';
 import { saveReturnUrl } from 'src/app/commons/auth/return-url';
 import { globalApiErrorKey, isAccountBlocked } from 'src/app/commons/error/api-error';
 
-/** Stejnou hlášku neukazujeme znovu dřív než za tuto dobu (např. `retry(1)` nebo víc souběžných requestů). */
+/** Stejnou hlášku neukazujeme znovu dřív než za tuto dobu (např. `víc souběžných requestů` nebo víc souběžných requestů). */
 const DEDUPE_MS = 4000;
 
 let lastShown = { key: '', at: 0 };
