@@ -1,6 +1,6 @@
 import { Injectable, inject, computed } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { filter, map, startWith, switchMap } from 'rxjs';
+import { filter, map, of, startWith, switchMap } from 'rxjs';
 import { EventTypes, OidcSecurityService, PublicEventsService } from 'angular-auth-oidc-client';
 
 @Injectable({ providedIn: 'root' })
@@ -19,7 +19,8 @@ export class AuthService {
   );
 
 
-  private readonly accessToken = toSignal(
+  // Payload access tokenu dekóduje knihovna (správně řeší base64url i UTF-8 znaky ve jménech).
+  private readonly tokenPayload = toSignal(
     this.events.registerForEvents().pipe(
       filter(
         (event) =>
@@ -27,21 +28,16 @@ export class AuthService {
           event.type === EventTypes.UserDataChanged
       ),
       startWith(null),
-      switchMap(() => this.oidc.getAccessToken())
+      switchMap(() => this.oidc.getAccessToken()),
+      // Bez tokenu payload nečteme, knihovna by jinak do konzole logovala chybu.
+      switchMap((token) => (token ? this.oidc.getPayloadFromAccessToken() : of(null)))
     ),
-    { initialValue: '' }
+    { initialValue: null }
   );
 
-
   readonly roles = computed<string[]>(() => {
-    const token = this.accessToken();
-    if (!token) return [];
-    try {
-      const payload = JSON.parse(atob(token.split('.')[1]));
-      return payload?.roles ?? payload?.realm_access?.roles ?? [];
-    } catch {
-      return [];
-    }
+    const payload = this.tokenPayload();
+    return payload?.roles ?? payload?.realm_access?.roles ?? [];
   });
 
   readonly isAdmin = computed(() => this.roles().includes('admin'));
