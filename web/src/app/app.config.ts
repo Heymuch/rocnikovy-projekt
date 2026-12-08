@@ -6,7 +6,7 @@ import {
   provideBrowserGlobalErrorListeners
 } from '@angular/core';
 import { provideRouter } from '@angular/router';
-import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
+import { HttpClient, provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { registerLocaleData } from '@angular/common';
 import localeCs from '@angular/common/locales/cs';
 import localeEnGb from '@angular/common/locales/en-GB';
@@ -14,7 +14,8 @@ import { provideTranslateService } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 
 import { routes } from './app.routes';
-import { authInterceptor, OidcSecurityService, provideAuth } from 'angular-auth-oidc-client';
+import { authInterceptor, OidcSecurityService, provideAuth, StsConfigLoader } from 'angular-auth-oidc-client';
+import { authConfigLoaderFactory } from 'src/app/commons/config/auth-config.loader';
 
 import { MAT_PAGINATOR_DEFAULT_OPTIONS, MatPaginatorIntl } from '@angular/material/paginator';
 import { PaginatorIntl } from 'src/app/commons/paginator-intl';
@@ -69,16 +70,10 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideHttpClient(withXhr(), withInterceptors([authInterceptor()])),
     provideAuth({
-      config: {
-        authority: 'http://localhost:8180/realms/feicargo',
-        redirectUrl: window.location.origin,
-        postLogoutRedirectUri: window.location.origin,
-        clientId: 'feicargo-web',
-        scope: 'openid profile email',
-        responseType: 'code',
-        silentRenew: true,
-        useRefreshToken: true,
-        secureRoutes: ['/api'],
+      loader: {
+        provide: StsConfigLoader,
+        useFactory: authConfigLoaderFactory,
+        deps: [HttpClient],
       },
     }),
     provideAppInitializer(() => {

@@ -1,0 +1,4 @@
+{
+  "keycloakUrl": "http://localhost:8180/realms/feicargo",
+  "keycloakClientId": "feicargo-web"
+}
