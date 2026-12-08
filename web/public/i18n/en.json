@@ -118,7 +118,8 @@
       "IN_QUEUE": "In queue",
       "CONFIRMED": "Confirmed",
       "IN_TRANSIT": "In transit",
-      "DELIVERED": "Delivered"
+      "DELIVERED": "Delivered",
+      "EXPIRED": "Cannot be fulfilled"
     },
     "field": {
       "code": "Reference",

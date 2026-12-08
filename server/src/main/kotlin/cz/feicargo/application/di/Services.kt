@@ -1,5 +1,8 @@
 package cz.feicargo.application.di
 
+import cz.feicargo.notification.sender.AsyncEmailDispatcher
+import cz.feicargo.notification.sender.EmailSender
+import cz.feicargo.notification.sender.SmtpEmailSender
 import cz.feicargo.notification.service.EmailNotificationService
 import cz.feicargo.notification.service.implementation.EmailNotificationServiceImpl
 import cz.feicargo.order.service.OrderCalculationService
@@ -72,9 +75,21 @@ fun DependencyRegistry.services() {
         )
     }
 
+    provide<EmailSender> {
+        SmtpEmailSender(
+            config = resolve(),
+        )
+    }
+
+    provide<AsyncEmailDispatcher> {
+        AsyncEmailDispatcher(
+            sender = resolve(),
+        )
+    }
+
     provide<EmailNotificationService> {
         EmailNotificationServiceImpl(
-            config = resolve(),
+            dispatcher = resolve(),
         )
     }
 }

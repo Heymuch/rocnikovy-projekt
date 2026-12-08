@@ -122,16 +122,20 @@ class OrderStatusSyncServiceImpl(
             )
         }
 
-        // Odeslání e-mailů až po úspěšném uložení do databáze
-        outcome.inTransitEmails.forEach { email ->
-            emailNotificationService.sendOrderInTransit(
-                user = email.user,
-                order = email.order,
-                trainSet = email.trainSet,
-                stationFromName = email.stationFromName,
-                stationToName = email.stationToName,
-            )
-        }
+        // Odeslání e-mailů až po úspěšném uložení do databáze. Pokud vlak mezitím už i dorazil
+        // (např. server neběžel), pošleme jen e-mail o doručení, ne oba najednou.
+        val deliveredOrderIds = outcome.deliveredEmails.map { it.order.id }.toSet()
+        outcome.inTransitEmails
+            .filterNot { it.order.id in deliveredOrderIds }
+            .forEach { email ->
+                emailNotificationService.sendOrderInTransit(
+                    user = email.user,
+                    order = email.order,
+                    trainSet = email.trainSet,
+                    stationFromName = email.stationFromName,
+                    stationToName = email.stationToName,
+                )
+            }
 
         outcome.deliveredEmails.forEach { email ->
             emailNotificationService.sendOrderDelivered(

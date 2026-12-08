@@ -250,7 +250,7 @@ class OrderExposedRepository : OrderRepository {
         if (userIds.isEmpty()) return emptyMap()
 
         val orderRows = OrderTable
-            .select(OrderTable.id, OrderTable.userId, OrderTable.totalPrice)
+            .select(OrderTable.id, OrderTable.userId, OrderTable.totalPrice, OrderTable.status)
             .where { OrderTable.userId inList userIds }
             .toList()
 
@@ -273,7 +273,9 @@ class OrderExposedRepository : OrderRepository {
             .mapValues { (_, rows) ->
                 UserOrderStats(
                     ordersCount = rows.size,
-                    totalSpent = rows.fold(BigDecimal.ZERO) { acc, row -> acc + row[OrderTable.totalPrice] },
+                    totalSpent = rows
+                        .filter { it[OrderTable.status] != OrderStatus.EXPIRED }
+                        .fold(BigDecimal.ZERO) { acc, row -> acc + row[OrderTable.totalPrice] },
                     lastActivityAt = rows
                         .mapNotNull { lastChangeByOrderId[it[OrderTable.id].value] }
                         .maxOrNull(),

@@ -5,6 +5,7 @@ import cz.feicargo.locomotive.entity.Locomotive
 import cz.feicargo.locomotive.persistence.LocomotiveRepository
 import cz.feicargo.notification.service.EmailNotificationService
 import cz.feicargo.order.entity.Order
+import cz.feicargo.order.entity.OrderExpirationReason
 import cz.feicargo.order.entity.OrderStatus
 import cz.feicargo.order.persistence.OrderRepository
 import cz.feicargo.route.service.RouteService
@@ -61,16 +62,31 @@ class TrainAssemblyServiceImpl(
         val travelDuration: Duration,
     )
 
-    private data class PendingConfirmationEmail(
-        val user: User,
-        val order: Order,
-        val trainSet: TrainSet,
-        val stationFromName: String,
-        val stationToName: String,
-        val finalTotalPrice: BigDecimal,
-        val loadDate: Instant,
-        val unloadDate: Instant,
-    )
+    private sealed interface PendingEmail {
+        val user: User
+        val order: Order
+        val stationFromName: String
+        val stationToName: String
+
+        data class Confirmed(
+            override val user: User,
+            override val order: Order,
+            override val stationFromName: String,
+            override val stationToName: String,
+            val trainSet: TrainSet,
+            val finalTotalPrice: BigDecimal,
+            val loadDate: Instant,
+            val unloadDate: Instant,
+        ) : PendingEmail
+
+        data class Expired(
+            override val user: User,
+            override val order: Order,
+            override val stationFromName: String,
+            override val stationToName: String,
+            val reason: OrderExpirationReason,
+        ) : PendingEmail
+    }
 
     override suspend fun assembleTrains(): TrainAssemblyResult {
         val (result, pendingEmails) = transactionManager.newTransaction {
@@ -84,7 +100,7 @@ class TrainAssemblyServiceImpl(
             val wagonsById = wagonRepository.selectByIds(wagonIds).associateBy { it.id.value }
 
             if (queuedOrders.isEmpty() || locomotives.isEmpty()) {
-                return@newTransaction TrainAssemblyResult(0, 0, emptyList()) to emptyList<PendingConfirmationEmail>()
+                return@newTransaction TrainAssemblyResult(0, 0, emptyList()) to emptyList<PendingEmail>()
             }
 
             // Hromadné načítání
@@ -99,6 +115,8 @@ class TrainAssemblyServiceImpl(
 
             val maxLocomotiveCapacity = locomotives.maxOf { it.maxTowingWeight }
 
+            fun stationName(id: Uuid): String = stationsById[id]?.name?.value ?: id.toString()
+
             val ordersByRoute = queuedOrders.mapNotNull { order ->
                 val routeNodes = order.route?.route ?: return@mapNotNull null
                 val cargo = order.cargo ?: return@mapNotNull null
@@ -110,7 +128,7 @@ class TrainAssemblyServiceImpl(
             }.groupBy { it.routeNodes }
 
             val createdCodes = mutableListOf<String>()
-            val emailsToSend = mutableListOf<PendingConfirmationEmail>()
+            val emailsToSend = mutableListOf<PendingEmail>()
             var assignedOrdersCount = 0
             var unfulfillableOrdersCount = 0
 
@@ -124,8 +142,27 @@ class TrainAssemblyServiceImpl(
                     val seedEarliestDeparture = maxOf(seed.order.preferredDeparture, notBefore)
                     val seedLatestDeparture = seed.order.preferredArrival.minus(travelDuration)
 
-                    if (seedEarliestDeparture.isAfter(seedLatestDeparture) || seed.grossWeight > maxLocomotiveCapacity) {
+                    val expirationReason = expirationReasonOf(
+                        seed = seed,
+                        earliestDeparture = seedEarliestDeparture,
+                        latestDeparture = seedLatestDeparture,
+                        maxLocomotiveCapacity = maxLocomotiveCapacity,
+                    )
+                    if (expirationReason != null) {
+                        orderRepository.updateStatus(seed.order.id.value, OrderStatus.EXPIRED, now)
                         unfulfillableOrdersCount++
+
+                        usersById[seed.order.userId]?.let { user ->
+                            emailsToSend.add(
+                                PendingEmail.Expired(
+                                    user = user,
+                                    order = seed.order,
+                                    stationFromName = stationName(seed.order.route?.stationFrom ?: routeNodes.first()),
+                                    stationToName = stationName(seed.order.route?.stationTo ?: routeNodes.last()),
+                                    reason = expirationReason,
+                                ),
+                            )
+                        }
                         continue
                     }
 
@@ -210,20 +247,14 @@ class TrainAssemblyServiceImpl(
                             unloadDate = unloadDate,
                         )
 
-                        val user = usersById[item.order.userId]
-                        if (user != null) {
-                            val fromId = item.order.route?.stationFrom ?: routeNodes.first()
-                            val toId = item.order.route?.stationTo ?: routeNodes.last()
-                            val fromName = stationsById[fromId]?.name?.value ?: fromId.toString()
-                            val toName = stationsById[toId]?.name?.value ?: toId.toString()
-
+                        usersById[item.order.userId]?.let { user ->
                             emailsToSend.add(
-                                PendingConfirmationEmail(
+                                PendingEmail.Confirmed(
                                     user = user,
                                     order = item.order,
+                                    stationFromName = stationName(item.order.route?.stationFrom ?: routeNodes.first()),
+                                    stationToName = stationName(item.order.route?.stationTo ?: routeNodes.last()),
                                     trainSet = newTrainSet,
-                                    stationFromName = fromName,
-                                    stationToName = toName,
                                     finalTotalPrice = newTotalPrice,
                                     loadDate = loadDate,
                                     unloadDate = unloadDate,
@@ -245,8 +276,27 @@ class TrainAssemblyServiceImpl(
             ) to emailsToSend
         }
 
-        pendingEmails.forEach { email ->
-            emailNotificationService.sendOrderConfirmed(
+        pendingEmails.forEach(::send)
+
+        return result
+    }
+
+    // Objednávku nelze splnit, pokud ji neutáhne žádná lokomotiva, nebo už nejde stihnout preferovaný příjezd
+    private fun expirationReasonOf(
+        seed: CandidateOrder,
+        earliestDeparture: Instant,
+        latestDeparture: Instant,
+        maxLocomotiveCapacity: Double,
+    ): OrderExpirationReason? =
+        when {
+            seed.grossWeight > maxLocomotiveCapacity -> OrderExpirationReason.EXCEEDS_LOCOMOTIVE_CAPACITY
+            earliestDeparture.isAfter(latestDeparture) -> OrderExpirationReason.ARRIVAL_NO_LONGER_ACHIEVABLE
+            else -> null
+        }
+
+    private fun send(email: PendingEmail) {
+        when (email) {
+            is PendingEmail.Confirmed -> emailNotificationService.sendOrderConfirmed(
                 user = email.user,
                 order = email.order,
                 trainSet = email.trainSet,
@@ -256,9 +306,15 @@ class TrainAssemblyServiceImpl(
                 loadDate = email.loadDate,
                 unloadDate = email.unloadDate,
             )
-        }
 
-        return result
+            is PendingEmail.Expired -> emailNotificationService.sendOrderExpired(
+                user = email.user,
+                order = email.order,
+                stationFromName = email.stationFromName,
+                stationToName = email.stationToName,
+                reason = email.reason,
+            )
+        }
     }
 
     private fun selectCheapestLocomotive(locomotives: List<Locomotive>, grossWeight: Double): Locomotive? =

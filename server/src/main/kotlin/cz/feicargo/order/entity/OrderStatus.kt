@@ -8,4 +8,5 @@ enum class OrderStatus {
     CONFIRMED,
     IN_TRANSIT,
     DELIVERED,
+    EXPIRED,
 }

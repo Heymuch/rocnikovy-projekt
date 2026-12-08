@@ -32,7 +32,7 @@ fun Application.schedulingModule() {
         }
         if (result.unfulfillableOrdersCount > 0) {
             log.warn(
-                "Train assembly: {} queued order(s) can no longer meet their preferred arrival",
+                "Train assembly: {} queued order(s) cannot be fulfilled and were marked as EXPIRED",
                 result.unfulfillableOrdersCount,
             )
         }
