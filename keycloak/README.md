@@ -35,3 +35,26 @@ Heslo všech uživatelů je `password`. Přihlásit se lze uživatelským jméne
 | Albus Dumbledore | `albus.dumbledore@example.com` | `admin`    | `a1b05d0e-0000-4000-8000-000000000001` |
 | Harry Potter     | `harry.potter@example.com`     | `customer` | `a1b05d0e-0000-4000-8000-000000000002` |
 | Ron Weasley      | `ron.weasley@example.com`      | `customer` | `a1b05d0e-0000-4000-8000-000000000003` |
+
+## Registrace a uživatelé v databázi
+
+Registrace je povolená (odkaz na přihlašovací stránce Keycloaku). Výchozí role realmu
+`default-roles-feicargo` obsahuje roli `customer`, takže každý nově registrovaný uživatel
+je zákazník. Do tabulky `users` server uživatele založí automaticky při jeho prvním
+požadavku na API (podle claimů `sub`, `email`, `name`); při změně e-mailu nebo jména
+v Keycloaku je při dalším požadavku aktualizuje.
+
+## Blokace uživatelů
+
+Zdrojem pravdy je sloupec `users.is_blocked` v databázi. Při blokaci server uživatele
+v Keycloaku zakáže (`enabled = false`) a ukončí jeho relace; pokud Keycloak není dostupný,
+změna se v databázi vrátí a API odpoví `502`. Do vypršení access tokenu (5 min) blokaci
+vynucuje server sám (odpověď `403`).
+
+Protože se realm při každém startu kontejneru importuje znovu, server stav blokace do
+Keycloaku propisuje hned po startu a pak každých 10 minut. Servisní účet klienta
+`feicargo-server` k tomu má roli `realm-management/manage-users`.
+
+Pozor: nový import realmu smaže uživatele, kteří se v Keycloaku zaregistrovali
+(v databázi zůstanou). Kontejner proto po úpravě realmu znovu vytvářejte jen v případě
+potřeby: `podman compose up -d --force-recreate keycloak`.

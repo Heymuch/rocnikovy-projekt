@@ -3,7 +3,7 @@
     "displayName": "FEI Cargo",
     "enabled": true,
     "sslRequired": "external",
-    "registrationAllowed": false,
+    "registrationAllowed": true,
     "loginWithEmailAllowed": true,
     "duplicateEmailsAllowed": false,
     "resetPasswordAllowed": false,
@@ -15,6 +15,10 @@
     "internationalizationEnabled": true,
     "supportedLocales": ["cs", "en"],
     "defaultLocale": "cs",
+    "defaultRole": {
+        "name": "default-roles-feicargo",
+        "composite": true
+    },
     "roles": {
         "realm": [
             {
@@ -24,6 +28,14 @@
             {
                 "name": "customer",
                 "description": "Zákazník aplikace"
+            },
+            {
+                "name": "default-roles-feicargo",
+                "description": "Výchozí role – každý nově registrovaný uživatel je zákazník",
+                "composite": true,
+                "composites": {
+                    "realm": ["customer"]
+                }
             }
         ]
     },
@@ -106,7 +118,7 @@
             "lastName": "Dumbledore",
             "enabled": true,
             "credentials": [{ "type": "password", "value": "password", "temporary": false }],
-            "realmRoles": ["default-roles-feicargo", "admin"]
+            "realmRoles": ["admin"]
         },
         {
             "id": "a1b05d0e-0000-4000-8000-000000000002",

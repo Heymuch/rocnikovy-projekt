@@ -11,14 +11,15 @@ ktor:
             - cz.feicargo.application.RoutingKt.routingModule
             - cz.feicargo.application.SchedulingKt.schedulingModule
 
+# Hodnoty lze přepsat proměnnými prostředí (při nasazení povinně KEYCLOAK_CLIENT_SECRET)
 keycloak:
-    issuer: "http://localhost:8180/realms/feicargo"
-    jwksUrl: "http://localhost:8180/realms/feicargo/protocol/openid-connect/certs"
-    audience: "feicargo-server"
-    tokenUrl: "http://localhost:8180/realms/feicargo/protocol/openid-connect/token"
-    adminUsersUrl: "http://localhost:8180/admin/realms/feicargo/users"
-    clientId: "feicargo-server"
-    clientSecret: "feicargo-server-secret"
+    issuer: "$KEYCLOAK_ISSUER:http://localhost:8180/realms/feicargo"
+    jwksUrl: "$KEYCLOAK_JWKS_URL:http://localhost:8180/realms/feicargo/protocol/openid-connect/certs"
+    audience: "$KEYCLOAK_AUDIENCE:feicargo-server"
+    tokenUrl: "$KEYCLOAK_TOKEN_URL:http://localhost:8180/realms/feicargo/protocol/openid-connect/token"
+    adminUsersUrl: "$KEYCLOAK_ADMIN_USERS_URL:http://localhost:8180/admin/realms/feicargo/users"
+    clientId: "$KEYCLOAK_CLIENT_ID:feicargo-server"
+    clientSecret: "$KEYCLOAK_CLIENT_SECRET:feicargo-server-secret"
 
 postgresql:
     server: localhost
