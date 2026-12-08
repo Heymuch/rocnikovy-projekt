@@ -22,6 +22,8 @@ import { MAT_DATE_LOCALE, MatDateFormats } from '@angular/material/core';
 import { MAT_TIMEPICKER_CONFIG } from '@angular/material/timepicker';
 
 import { DEFAULT_LANGUAGE, LanguageService, SUPPORTED_LANGUAGES } from 'src/app/commons/i18n/language.service';
+import { consumeReturnUrl } from 'src/app/commons/auth/return-url';
+import { map } from 'rxjs';
 import { provideDateFnsAdapter } from '@angular/material-date-fns-adapter';
 import { cs } from 'date-fns/locale';
 
@@ -81,7 +83,17 @@ export const appConfig: ApplicationConfig = {
     }),
     provideAppInitializer(() => {
       const oidc = inject(OidcSecurityService);
-      return oidc.checkAuth();
+      return oidc.checkAuth().pipe(
+        map(({ isAuthenticated }) => {
+          // Návrat z Keycloaku: knihovna už z URL odstranila `?code=…`.
+          // Cílovou adresu zapíšeme do adresního řádku ještě před první
+          // navigací routeru, takže router rovnou otevře původní stránku.
+          const returnUrl = consumeReturnUrl();
+          if (isAuthenticated && returnUrl) {
+            window.history.replaceState(window.history.state, '', returnUrl);
+          }
+        })
+      );
     }),
     provideTranslateService({
       loader: provideTranslateHttpLoader({ prefix: './i18n/', suffix: '.json' }),
