@@ -56,12 +56,6 @@ class UpdateOrderUseCase(
         val preferredDeparture = Instant.parse(request.preferredDeparture)
         val preferredArrival = Instant.parse(request.preferredArrival)
 
-        OrderValidator.validateOrderDetails(
-            name = request.name,
-            preferredDeparture = preferredDeparture,
-            preferredArrival = preferredArrival,
-        )
-
         val stationFrom = Uuid.parse(request.route.stationFrom)
         val stationTo = Uuid.parse(request.route.stationTo)
 
@@ -76,6 +70,15 @@ class UpdateOrderUseCase(
         if (existingOrder.status != OrderStatus.IN_QUEUE) {
             return Result.InvalidStatus(existingOrder.status)
         }
+
+        // Validace až po načtení objednávky: původní odjezd smí zůstat zachovaný,
+        // i když je blíž než 7 dní – nesmí se jen posunout dřív.
+        OrderValidator.validateOrderDetails(
+            name = request.name,
+            preferredDeparture = preferredDeparture,
+            preferredArrival = preferredArrival,
+            originalDeparture = existingOrder.preferredDeparture,
+        )
 
         val calculation = orderCalculationService.calculate(
             stationFrom = stationFrom,

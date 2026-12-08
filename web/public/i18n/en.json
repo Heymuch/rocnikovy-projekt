@@ -127,7 +127,8 @@
       "priceBreakdownTitle": "Price Breakdown",
       "conflict": "The order can no longer be edited – it has been confirmed in the meantime. Go back to its detail.",
       "invalidRequest": "The entered data cannot be processed. Check the stations – there may be no route between them.",
-      "createForbidden": "Only customers can create orders."
+      "createForbidden": "Only customers can create orders.",
+      "departureInfoKeepOriginal": "The original departure ({{ date }}) is less than 7 days away. You can keep it or move it later, but not earlier."
     },
     "status": {
       "IN_QUEUE": "In queue",
@@ -198,7 +199,7 @@
     "errors": {
       "notFound": "The order does not exist or has been cancelled.",
       "forbidden": "You do not have access to this order.",
-      "notEditable": "The order can no longer be edited because it is not in the queue (it has been confirmed)."
+      "notEditable": "The order can no longer be edited because it is no longer in the queue (it has been confirmed)."
     }
   },
   "train": {
@@ -260,6 +261,7 @@
     "minDepartureDate": "The date must be at least {{ days }} days in advance.",
     "arrivalBeforeDeparture": "Arrival must be after departure.",
     "minTimeWindow": "There must be at least {{ days }} days between departure and arrival.",
-    "sameStations": "The departure and destination stations must be different."
+    "sameStations": "The departure and destination stations must be different.",
+    "departureBeforeOriginal": "The date cannot be earlier than the order's original departure."
   }
 }

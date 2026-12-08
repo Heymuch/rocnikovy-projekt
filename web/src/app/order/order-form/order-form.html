@@ -226,7 +226,7 @@
                 matInput
                 [matDatepicker]="departureDatePicker"
                 [formControl]="preferredDepartureDate"
-                [min]="minDate"
+                [min]="minDate()"
               />
 
               <mat-datepicker-toggle
@@ -259,6 +259,7 @@
                 matInput
                 [matTimepicker]="departureTimePicker"
                 [formControl]="preferredDepartureTime"
+                [errorStateMatcher]="departureTimeErrorMatcher"
               />
 
               <mat-timepicker-toggle
@@ -272,6 +273,13 @@
 
                 <mat-error>
                   {{ depTimeErr.key | translate: depTimeErr.params }}
+                </mat-error>
+
+              } @else if (formGroup.hasError('departureBeforeOriginal')) {
+
+                <!-- Úprava objednávky: ve stejný den nesmí být čas dřív než původní -->
+                <mat-error>
+                  {{ 'validation.departureBeforeOriginal' | translate }}
                 </mat-error>
 
               }
@@ -393,11 +401,20 @@
         </mat-icon>
 
         <span>
-          {{
-            'order.form.departureInfo' | translate: {
-              days: validation.dates.minDaysBeforeDeparture
-            }
-          }}
+          @if (keepsOriginalDeparture()) {
+            <!-- Úprava objednávky s odjezdem blíž než 7 dní -->
+            {{
+              'order.form.departureInfoKeepOriginal' | translate: {
+                date: (originalDeparture() | daytimeDisplay)
+              }
+            }}
+          } @else {
+            {{
+              'order.form.departureInfo' | translate: {
+                days: validation.dates.minDaysBeforeDeparture
+              }
+            }}
+          }
         </span>
 
       </div>

@@ -125,9 +125,10 @@
       "submit": "Objednat",
       "createError": "Objednávku se nepodařilo vytvořit.",
       "priceBreakdownTitle": "Kalkulace ceny",
-      "conflict": "Objednávku už nelze upravit – mezitím byla potvrzena. Vraťte se na její detail.",
+      "conflict": "Objednávku již nelze upravit – mezitím byla potvrzena. Vraťte se na její detail.",
       "invalidRequest": "Zadané údaje nelze zpracovat. Zkontrolujte stanice – mezi nimi nemusí vést trasa.",
-      "createForbidden": "Objednávky mohou vytvářet jen zákazníci."
+      "createForbidden": "Objednávky mohou vytvářet jen zákazníci.",
+      "departureInfoKeepOriginal": "Do původního odjezdu ({{ date }}) zbývá méně než 7 dní. Můžete ho ponechat nebo posunout na pozdější termín, dříve ale ne."
     },
     "status": {
       "IN_QUEUE": "Čeká ve frontě",
@@ -198,7 +199,7 @@
     "errors": {
       "notFound": "Objednávka neexistuje nebo už byla zrušena.",
       "forbidden": "K této objednávce nemáte přístup.",
-      "notEditable": "Objednávku už nelze upravit, protože není ve frontě (mezitím byla potvrzena)."
+      "notEditable": "Objednávku již nelze upravit, protože už není ve frontě (byla potvrzena)."
     }
   },
   "train": {
@@ -260,6 +261,7 @@
     "minDepartureDate": "Termín musí být alespoň {{ days }} dní dopředu.",
     "arrivalBeforeDeparture": "Příjezd musí být až po odjezdu.",
     "minTimeWindow": "Mezi odjezdem a příjezdem musí být alespoň {{ days }} dny.",
-    "sameStations": "Výchozí a cílová stanice nesmí být stejné."
+    "sameStations": "Výchozí a cílová stanice nesmí být stejné.",
+    "departureBeforeOriginal": "Termín nelze posunout dříve, než je původní odjezd objednávky."
   }
 }

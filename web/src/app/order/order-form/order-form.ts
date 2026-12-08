@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   effect,
   inject,
   input,
@@ -26,6 +27,7 @@ import {
 
 import { ORDER_VALIDATION } from 'src/app/order/order.validation';
 import { ValidationErrorPipe } from 'src/app/commons/error/validation-error.pipe';
+import { DaytimeDisplayPipe } from 'src/app/commons/daytime-display.pipe';
 import { TranslatePipe } from '@ngx-translate/core';
 import { CargoTypeSelect } from 'src/app/cargo/cargo-type-select/cargo-type-select';
 import { StationCombobox } from 'src/app/station/station-combobox/station-combobox';
@@ -46,8 +48,11 @@ import {
   arrivalAfterDepartureValidator,
   ArrivalErrorStateMatcher,
   combineDateAndTime,
+  DepartureTimeErrorStateMatcher,
+  departureNotBeforeOriginalValidator,
   differentStationsValidator,
-  getMinDepartureDate,
+  getMinDepartureDay,
+  isOriginalDepartureBound,
   minDepartureDateValidator
 } from 'src/app/order/order.validators';
 
@@ -81,6 +86,7 @@ export interface OrderFormCalculation {
     MatError,
     MatSuffix,
     ValidationErrorPipe,
+    DaytimeDisplayPipe,
     TranslatePipe,
     CargoTypeSelect,
     StationCombobox,
@@ -101,8 +107,8 @@ export interface OrderFormCalculation {
 export class OrderForm {
   readonly #fb = inject(FormBuilder);
   protected readonly validation = ORDER_VALIDATION;
-  protected readonly minDate = getMinDepartureDate();
   protected readonly arrivalErrorMatcher = new ArrivalErrorStateMatcher();
+  protected readonly departureTimeErrorMatcher = new DepartureTimeErrorStateMatcher();
   readonly selectedStationFrom = signal<StationDTO | null>(null);
   readonly selectedStationTo = signal<StationDTO | null>(null);
   readonly initialOrder = input<OrderDetail | null>(null);
@@ -110,6 +116,23 @@ export class OrderForm {
   readonly error = input<string | null>(null);
   readonly calculateRequested = output<OrderFormCalculation>();
   readonly cancelRequested = output<void>();
+
+  /** Při úpravě objednávky její původní odjezd, při vytváření `null`. */
+  protected readonly originalDeparture = computed(() => {
+    const order = this.initialOrder();
+    return order ? new Date(order.preferredDeparture) : null;
+  });
+
+  /**
+   * Původní odjezd je blíž než 7 dní: smí zůstat, nebo se posunout později,
+   * ale ne dřív (stejné pravidlo hlídá backend v UpdateOrderUseCase).
+   */
+  protected readonly keepsOriginalDeparture = computed(() =>
+    isOriginalDepartureBound(this.originalDeparture())
+  );
+
+  /** Nejbližší povolený den odjezdu pro datepicker i validaci. */
+  protected readonly minDate = computed(() => getMinDepartureDay(this.originalDeparture()));
 
   readonly formGroup = this.#fb.group({
     name: this.#fb.control<string | null>(null, [
@@ -120,7 +143,7 @@ export class OrderForm {
     preferredDeparture: this.#fb.group({
       date: this.#fb.control<Date | null>(null, [
         Validators.required,
-        minDepartureDateValidator(),
+        minDepartureDateValidator(() => this.originalDeparture()),
       ]),
       time: this.#fb.control<Date | null>(null, [
         Validators.required
@@ -130,7 +153,7 @@ export class OrderForm {
     preferredArrival: this.#fb.group({
       date: this.#fb.control<Date | null>(null, [
         Validators.required,
-        minDepartureDateValidator(),
+        minDepartureDateValidator(() => this.originalDeparture()),
       ]),
       time: this.#fb.control<Date | null>(null, [
         Validators.required
@@ -165,6 +188,7 @@ export class OrderForm {
   }, {
     validators: [
       arrivalAfterDepartureValidator,
+      departureNotBeforeOriginalValidator(() => this.originalDeparture()),
       differentStationsValidator
     ]
   });
@@ -254,9 +278,9 @@ export class OrderForm {
 
     const base =
       departure instanceof Date &&
-      departure.getTime() > this.minDate.getTime()
+      departure.getTime() > this.minDate().getTime()
         ? departure
-        : this.minDate;
+        : this.minDate();
 
     const minArrival = new Date(base);
     minArrival.setDate(

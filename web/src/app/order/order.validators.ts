@@ -20,11 +20,48 @@ export function getMinDepartureDate(
   return date;
 }
 
+/** Původní odjezd zaokrouhlený dolů na minuty (formulář pracuje s minutami). */
+function toMinutes(date: Date): Date {
+  const result = new Date(date);
+  result.setSeconds(0, 0);
+  return result;
+}
+
 /**
- * Kontroluje, že zadaný termín je alespoň N dní v budoucnosti.
+ * Při úpravě objednávky: je původní odjezd blíž než N dní?
+ * Pak smí zůstat zachovaný (nebo se posunout později), ale ne dřív.
+ */
+export function isOriginalDepartureBound(originalDeparture: Date | null): originalDeparture is Date {
+  return (
+    originalDeparture instanceof Date &&
+    !Number.isNaN(originalDeparture.getTime()) &&
+    originalDeparture.getTime() < getMinDepartureDate().getTime()
+  );
+}
+
+/**
+ * Nejbližší povolený den odjezdu (půlnoc):
+ *  - nová objednávka: za N dní,
+ *  - úprava s původním odjezdem blíž než N dní: den původního odjezdu.
+ */
+export function getMinDepartureDay(originalDeparture: Date | null = null): Date {
+  if (!isOriginalDepartureBound(originalDeparture)) {
+    return getMinDepartureDate();
+  }
+
+  const day = new Date(originalDeparture);
+  day.setHours(0, 0, 0, 0);
+  return day;
+}
+
+/**
+ * Kontroluje den termínu: alespoň N dní dopředu, při úpravě objednávky
+ * s blízkým odjezdem nejdřív v den původního odjezdu.
+ *
+ * @param getOriginalDeparture při úpravě vrací původní odjezd objednávky, jinak `null`.
  */
 export function minDepartureDateValidator(
-  daysOffset: number = ORDER_VALIDATION.dates.minDaysBeforeDeparture,
+  getOriginalDeparture: () => Date | null = () => null,
 ): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => {
     const value = control.value;
@@ -32,11 +69,58 @@ export function minDepartureDateValidator(
       return null;
     }
 
-    const minDate = getMinDepartureDate(daysOffset);
-    return value.getTime() < minDate.getTime()
-      ? { minDepartureDate: { days: daysOffset } }
+    const originalDeparture = getOriginalDeparture();
+    const minDay = getMinDepartureDay(originalDeparture);
+
+    if (value.getTime() >= minDay.getTime()) {
+      return null;
+    }
+
+    return isOriginalDepartureBound(originalDeparture)
+      ? { departureBeforeOriginal: true }
+      : { minDepartureDate: { days: ORDER_VALIDATION.dates.minDaysBeforeDeparture } };
+  };
+}
+
+/**
+ * Křížový validátor pro úpravu objednávky s blízkým odjezdem: ve stejný den
+ * jako původní odjezd nesmí být čas dřív než původní (ostatní dny hlídá
+ * `minDepartureDateValidator` na poli data).
+ */
+export function departureNotBeforeOriginalValidator(
+  getOriginalDeparture: () => Date | null,
+): ValidatorFn {
+  return (group: AbstractControl): ValidationErrors | null => {
+    const originalDeparture = getOriginalDeparture();
+    if (!isOriginalDepartureBound(originalDeparture)) {
+      return null;
+    }
+
+    const departure = combineDateAndTime(
+      group.get('preferredDeparture.date')?.value,
+      group.get('preferredDeparture.time')?.value,
+    );
+    if (!departure || group.get('preferredDeparture.time')?.value == null) {
+      return null;
+    }
+
+    const sameDay = departure.toDateString() === originalDeparture.toDateString();
+    return sameDay && departure.getTime() < toMinutes(originalDeparture).getTime()
+      ? { departureBeforeOriginal: true }
       : null;
   };
+}
+
+/**
+ * Zobrazí chybový stav na poli času odjezdu i při křížové chybě
+ * `departureBeforeOriginal` na hlavní FormGroup.
+ */
+export class DepartureTimeErrorStateMatcher implements ErrorStateMatcher {
+  isErrorState(control: AbstractControl | null, form: FormGroupDirective | NgForm | null): boolean {
+    const isInteracted = !!(control?.dirty || control?.touched || form?.submitted);
+    const root = control?.parent?.parent;
+    return isInteracted && !!(control?.invalid || root?.hasError('departureBeforeOriginal'));
+  }
 }
 
 /**

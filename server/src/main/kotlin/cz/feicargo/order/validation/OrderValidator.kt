@@ -44,11 +44,17 @@ object OrderValidator {
         }
     }
 
+    /**
+     * @param originalDeparture při úpravě objednávky její dosavadní preferovaný odjezd.
+     *   Pokud je blíž než [MIN_DEPARTURE_DAYS_AHEAD] dní, smí zůstat zachovaný
+     *   (nebo se posunout později), ale ne dřív. Při vytváření `null`.
+     */
     fun validateOrderDetails(
         name: String,
         preferredDeparture: Instant,
         preferredArrival: Instant,
         now: Instant = Instant.now(),
+        originalDeparture: Instant? = null,
     ) {
         val trimmedName = name.trim()
         require(trimmedName.isNotBlank()) {
@@ -65,8 +71,16 @@ object OrderValidator {
             .atStartOfDay(pragueZone)
             .toInstant()
 
-        require(!preferredDeparture.isBefore(minDeparture)) {
-            "Preferred departure must be at least $MIN_DEPARTURE_DAYS_AHEAD days in the future."
+        if (originalDeparture != null && originalDeparture.isBefore(minDeparture)) {
+            // Frontend posílá čas s přesností na minuty – porovnáváme stejně.
+            val originalBound = originalDeparture.truncatedTo(ChronoUnit.MINUTES)
+            require(!preferredDeparture.isBefore(originalBound)) {
+                "Preferred departure cannot be moved earlier than the original departure."
+            }
+        } else {
+            require(!preferredDeparture.isBefore(minDeparture)) {
+                "Preferred departure must be at least $MIN_DEPARTURE_DAYS_AHEAD days in the future."
+            }
         }
         require(preferredArrival.isAfter(preferredDeparture)) {
             "Preferred arrival must be after preferred departure."
