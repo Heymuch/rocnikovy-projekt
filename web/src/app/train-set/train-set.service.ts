@@ -1,10 +1,12 @@
-import {Injectable} from '@angular/core'
-import {ApiService} from 'src/app/commons/api.service'
-import {Observable, retry} from 'rxjs'
-import {TrainSetOverviewResponseDTO,
+import { Injectable } from '@angular/core';
+import { ApiService } from 'src/app/commons/api.service';
+import { Observable } from 'rxjs';
+import {
+  AssembleTrainSetsResponseDTO,
   TrainSetDetailResponseDTO,
-  AssembleTrainSetsResponseDTO} from 'src/app/train-set/train-set'
-import {HttpHeaders, HttpParams} from '@angular/common/http'
+  TrainSetOverviewResponseDTO
+} from 'src/app/train-set/train-set';
+import { HttpHeaders, HttpParams } from '@angular/common/http';
 
 export type TrainSetApiIncludes =
   'station' |
@@ -46,9 +48,7 @@ export class TrainSetsService extends ApiService {
     return this.http.get<TrainSetOverviewResponseDTO>(`${this.endpoint}/search`, {
       params,
       headers
-    }).pipe(
-      retry(1)
-    )
+    })
   }
 
   getTrainSetDetail(
@@ -66,8 +66,6 @@ export class TrainSetsService extends ApiService {
     return this.http.get<TrainSetDetailResponseDTO>(
       `${this.endpoint}/${id}`,
       {headers}
-    ).pipe(
-      retry(1)
     )
   }
 

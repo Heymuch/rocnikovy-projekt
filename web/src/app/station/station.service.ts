@@ -1,11 +1,9 @@
 import { Injectable } from '@angular/core';
 import { HttpParams } from '@angular/common/http';
-import { Observable, retry } from 'rxjs';
+import { Observable } from 'rxjs';
 
 import { ApiService } from 'src/app/commons/api.service';
-import {
-  PaginatedStationResponseDTO
-} from 'src/app/station/station';
+import { PaginatedStationResponseDTO } from 'src/app/station/station';
 
 export interface StationPageRequest {
   pageNumber: number;
@@ -35,8 +33,6 @@ export class StationService extends ApiService {
     return this.http.get<PaginatedStationResponseDTO>(
       `${this.endpoint}/search`,
       { params }
-    ).pipe(
-      retry(1)
-    );
+    )
   }
 }

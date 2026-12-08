@@ -1,12 +1,15 @@
-import {Injectable} from '@angular/core'
-import {ApiService} from 'src/app/commons/api.service'
-import {Observable, retry} from 'rxjs'
+import { Injectable } from '@angular/core';
+import { ApiService } from 'src/app/commons/api.service';
+import { Observable } from 'rxjs';
 import {
-  OrderOverviewResponseDTO,
-  OrderDetailResponseDTO, OrderCalculateRequestDTO, OrderCalculateResponseDTO, OrderCreateRequestDTO,
-  OrderCreateResponseDTO
+  OrderCalculateRequestDTO,
+  OrderCalculateResponseDTO,
+  OrderCreateRequestDTO,
+  OrderCreateResponseDTO,
+  OrderDetailResponseDTO,
+  OrderOverviewResponseDTO
 } from 'src/app/order/order';
-import {HttpHeaders, HttpParams} from '@angular/common/http'
+import { HttpHeaders, HttpParams } from '@angular/common/http';
 
 export type ApiIncludes =
   'trainSet' |
@@ -56,9 +59,7 @@ export class OrdersService extends ApiService {
     return this.http.get<OrderOverviewResponseDTO>(`${this.endpoint}/search`, {
       params,
       headers
-    }).pipe(
-      retry(1)
-    )
+    })
   }
 
   getOrderDetail(
@@ -76,8 +77,6 @@ export class OrdersService extends ApiService {
     return this.http.get<OrderDetailResponseDTO>(
       `${this.endpoint}/${id}`,
       {headers}
-    ).pipe(
-      retry(1)
     )
   }
 
