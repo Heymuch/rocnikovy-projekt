@@ -92,12 +92,11 @@ object OrderRoutes {
         fun Route.post() =
             post<Orders> {
                 val user = call.authenticatedUser()
-                if (user.isAdmin) {
-                    call.respond(HttpStatusCode.Forbidden, "Admins are not allowed to create orders.")
+                if (!user.isCustomer) {
+                    call.respond(HttpStatusCode.Forbidden, "Only customers are allowed to create orders.")
                     return@post
                 }
                 with(application.dependencies.resolve<CreateOrderRestController>()) {
-                    val user = call.authenticatedUser()
                     CreateOrderRestController.Context(call, user.id).use()
                 }
             }.describe {
@@ -110,6 +109,7 @@ object OrderRoutes {
                 responses {
                     HttpStatusCode.Created { description = "Order was created and is in the queue" }
                     HttpStatusCode.BadRequest { description = "Bad data" }
+                    HttpStatusCode.Forbidden { description = "Only users with the customer role can create orders" }
                 }
             }
     }

@@ -13,10 +13,16 @@ import kotlinx.coroutines.flow.firstOrNull
 import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.neq
 import org.jetbrains.exposed.v1.r2dbc.update
+import org.jetbrains.exposed.v1.r2dbc.upsert
 import kotlin.uuid.Uuid
 
 class UserExposedRepository : UserRepository {
     private fun selectQuery() = UserTable.select(UserTable.columns)
+
+    override suspend fun selectAll(): List<User> =
+        selectQuery()
+            .map(ResultRow::toUser)
+            .toList()
 
     override suspend fun select(ids: List<User.Id>): List<User> {
         if (ids.isEmpty()) return emptyList()
@@ -56,5 +62,14 @@ class UserExposedRepository : UserRepository {
             .where { UserTable.id eq id.value }
             .map(ResultRow::toUser)
             .firstOrNull()
+    }
+
+    override suspend fun upsert(user: User) {
+        UserTable.upsert(onUpdateExclude = listOf(UserTable.isBlocked)) {
+            it[UserTable.id] = user.id.value
+            it[UserTable.email] = user.email.value
+            it[UserTable.name] = user.name.value
+            it[UserTable.isBlocked] = user.isBlocked
+        }
     }
 }

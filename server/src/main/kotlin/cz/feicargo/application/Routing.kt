@@ -28,7 +28,7 @@ fun Application.routingModule() {
                 )
         }
         authenticate(AUTH_JWT) {
-            install(BlockedUserPlugin)
+            install(UserAccessPlugin)
             route("/api") {
                 with(StationsRoutes.Search) { get() }
                 with(StationsRoutes.Get) { get() }
