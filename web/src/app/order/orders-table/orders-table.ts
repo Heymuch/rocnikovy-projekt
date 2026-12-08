@@ -39,6 +39,7 @@ import { RouterLink } from '@angular/router';
     RouterLink,
   ],
   templateUrl: './orders-table.html',
+  styleUrl: './orders-table.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class OrdersTable {

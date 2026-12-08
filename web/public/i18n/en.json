@@ -161,7 +161,8 @@
       "totalMax": "Total maximum price"
     },
     "overview": {
-      "title": "My orders"
+      "title": "My orders",
+      "preferredTime": "preferred"
     },
     "detail": {
       "infoTitle": "Order information",

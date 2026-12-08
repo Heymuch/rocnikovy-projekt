@@ -50,11 +50,15 @@ export type OrderOverviewResponseDTO = {
   totalPages: number
 }
 
+// Údaje o vlaku, které potřebuje tabulka objednávek (skutečné časy).
+// Plný TrainSetDTO z /orders/search sem pasuje; detail vlaku ho skládá ze svých polí.
+export type OrderTrainSet = Pick<TrainSetDTO, 'id' | 'code' | 'departureDate' | 'arrivalDate'>
+
 // UI modely - hlavní pro Frontend
 export type OrderOverview = OrderDTO & {
  stationFrom?: StationDTO | null
  stationTo?: StationDTO | null
- trainSet?: TrainSetDTO | null
+ trainSet?: OrderTrainSet | null
  cargoType: CargoTypeDTO | null
  user?: UserDTO | null;
 }

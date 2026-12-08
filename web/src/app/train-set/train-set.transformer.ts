@@ -7,6 +7,7 @@ import {
 } from 'src/app/train-set/train-set';
 
 import {StationDTO} from 'src/app/station/station';
+import {OrderTrainSet} from 'src/app/order/order';
 import {
   transformRoutePoints
 } from 'src/app/commons/route-map/route-map.transformer';
@@ -61,11 +62,21 @@ export function transformTrainSetDetailResponse(
     ]) ?? []
   );
 
+  // Všechny objednávky v detailu patří k tomuto vlaku – tabulka objednávek
+  // pak u nich ukáže skutečné časy vlaku místo preferovaných.
+  const trainSet: OrderTrainSet = {
+    id: response.id,
+    code: response.code,
+    departureDate: response.departureDate,
+    arrivalDate: response.arrivalDate,
+  };
+
   // Transformace přiřazených objednávek
   const orders: TrainSetOrderDetail[] =
     response.orders.map(({order, user}) => ({
       ...order,
       user,
+      trainSet,
 
       stationFrom: order.route?.stationFrom
         ? stationsMap[order.route.stationFrom] ?? null

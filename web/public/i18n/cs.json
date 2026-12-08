@@ -161,7 +161,8 @@
       "totalMax": "Celková maximální cena"
     },
     "overview": {
-      "title": "Přehled objednávek"
+      "title": "Přehled objednávek",
+      "preferredTime": "preferovaný"
     },
     "detail": {
       "infoTitle": "Informace o objednávce",

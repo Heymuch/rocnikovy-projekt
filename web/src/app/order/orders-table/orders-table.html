@@ -40,12 +40,30 @@
 
     <ng-container matColumnDef="departure">
       <th mat-header-cell *matHeaderCellDef>{{ 'order.field.departure' | translate }}</th>
-      <td mat-cell *matCellDef="let order">{{ order.preferredDeparture | daytimeDisplay }}</td>
+      <!-- Objednávka s přiřazeným vlakem (potvrzená a dál): skutečný čas vlaku.
+           Bez vlaku (ve frontě): preferovaný čas zákazníka + popisek. -->
+      <td mat-cell *matCellDef="let order">
+        @if (order.trainSet; as trainSet) {
+          {{ trainSet.departureDate | daytimeDisplay }}
+        } @else {
+          {{ order.preferredDeparture | daytimeDisplay }}
+          <span class="time-hint">{{ 'order.overview.preferredTime' | translate }}</span>
+        }
+      </td>
     </ng-container>
 
     <ng-container matColumnDef="arrival">
       <th mat-header-cell *matHeaderCellDef>{{ 'order.field.arrival' | translate }}</th>
-      <td mat-cell *matCellDef="let order">{{ order.preferredArrival | daytimeDisplay }}</td>
+      <!-- Objednávka s přiřazeným vlakem (potvrzená a dál): skutečný čas vlaku.
+           Bez vlaku (ve frontě): preferovaný čas zákazníka + popisek. -->
+      <td mat-cell *matCellDef="let order">
+        @if (order.trainSet; as trainSet) {
+          {{ trainSet.arrivalDate | daytimeDisplay }}
+        } @else {
+          {{ order.preferredArrival | daytimeDisplay }}
+          <span class="time-hint">{{ 'order.overview.preferredTime' | translate }}</span>
+        }
+      </td>
     </ng-container>
 
     <ng-container matColumnDef="user">
