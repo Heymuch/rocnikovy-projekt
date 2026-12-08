@@ -17,7 +17,7 @@ export const roleGuard: CanActivateFn = (route, state) => {
         // Zapamatujeme si cíl a pošleme uživatele rovnou na Keycloak.
         // Po přihlášení ho app initializer vrátí na `state.url`.
         saveReturnUrl(state.url);
-        oidc.authorize();
+        auth.login();
         return false;
       }
 

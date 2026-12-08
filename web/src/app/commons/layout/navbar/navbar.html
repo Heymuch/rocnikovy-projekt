@@ -79,13 +79,19 @@
 
     @if (isAuthenticated() && username()) {
 
-      <div class="user">
+      <!-- Odkaz na správu účtu v Keycloaku -->
+      <a
+        class="user"
+        [href]="accountUrl()"
+        [attr.title]="'nav.account' | translate"
+        [attr.aria-label]="('nav.account' | translate) + ': ' + username()"
+        (click)="closeMenu()">
 
         <mat-icon aria-hidden="true">account_circle</mat-icon>
 
         <span class="user__name">{{ username() }}</span>
 
-      </div>
+      </a>
 
     }
 
@@ -163,7 +169,6 @@
         </span>
 
       </button>
-
     }
 
   </nav>

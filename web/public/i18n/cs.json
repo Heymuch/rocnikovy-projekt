@@ -41,6 +41,8 @@
     "trains": "Přehled vlaků",
     "users": "Přehled uživatelů",
     "login": "Přihlásit se",
+    "register": "Zaregistrovat se",
+    "account": "Správa účtu",
     "logout": "Odhlásit se"
   },
   "users": {

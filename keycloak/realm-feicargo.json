@@ -118,7 +118,10 @@
             "lastName": "Dumbledore",
             "enabled": true,
             "credentials": [{ "type": "password", "value": "password", "temporary": false }],
-            "realmRoles": ["admin"]
+            "realmRoles": ["admin"],
+            "clientRoles": {
+                "account": ["view-profile", "manage-account"]
+            }
         },
         {
             "id": "a1b05d0e-0000-4000-8000-000000000002",
