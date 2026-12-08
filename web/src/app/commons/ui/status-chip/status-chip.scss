@@ -33,6 +33,11 @@
   color: var(--mat-sys-on-tertiary-container);
 }
 
+:host([data-tone='EXPIRED']) {
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}
+
 :host([data-tone='UPCOMING']) {
   background: var(--app-status-upcoming-bg);
   color: var(--app-status-upcoming-text);

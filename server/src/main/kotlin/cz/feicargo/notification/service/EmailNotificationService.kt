@@ -1,13 +1,14 @@
 package cz.feicargo.notification.service
 
 import cz.feicargo.order.entity.Order
+import cz.feicargo.order.entity.OrderExpirationReason
 import cz.feicargo.trainset.entity.TrainSet
 import cz.feicargo.user.entity.User
 import java.math.BigDecimal
 import java.time.Instant
 
 interface EmailNotificationService {
-    suspend fun sendOrderCreated(
+    fun sendOrderCreated(
         user: User,
         order: Order,
         stationFromName: String,
@@ -15,7 +16,7 @@ interface EmailNotificationService {
         routeLengthKm: Double,
     )
 
-    suspend fun sendOrderUpdated(
+    fun sendOrderUpdated(
         user: User,
         order: Order,
         stationFromName: String,
@@ -23,14 +24,14 @@ interface EmailNotificationService {
         routeLengthKm: Double,
     )
 
-    suspend fun sendOrderDeleted(
+    fun sendOrderDeleted(
         user: User,
         order: Order,
         stationFromName: String?,
         stationToName: String?,
     )
 
-    suspend fun sendOrderConfirmed(
+    fun sendOrderConfirmed(
         user: User,
         order: Order,
         trainSet: TrainSet,
@@ -41,7 +42,7 @@ interface EmailNotificationService {
         unloadDate: Instant,
     )
 
-    suspend fun sendOrderInTransit(
+    fun sendOrderInTransit(
         user: User,
         order: Order,
         trainSet: TrainSet,
@@ -49,11 +50,19 @@ interface EmailNotificationService {
         stationToName: String,
     )
 
-    suspend fun sendOrderDelivered(
+    fun sendOrderDelivered(
         user: User,
         order: Order,
         trainSet: TrainSet,
         stationFromName: String,
         stationToName: String,
+    )
+
+    fun sendOrderExpired(
+        user: User,
+        order: Order,
+        stationFromName: String,
+        stationToName: String,
+        reason: OrderExpirationReason,
     )
 }

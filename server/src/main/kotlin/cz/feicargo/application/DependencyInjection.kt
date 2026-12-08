@@ -36,6 +36,7 @@ fun Application.dependencyInjectionModule() {
                 username = config.property("mail.username").getString(),
                 password = config.property("mail.password").getString(),
                 startTls = config.property("mail.startTls").getString().toBoolean(),
+                timeoutMillis = config.propertyOrNull("mail.timeoutMillis")?.getString()?.toLong() ?: 10_000,
             )
         }
     }

@@ -8,4 +8,5 @@ data class MailConfig(
     val username: String = "",
     val password: String = "",
     val startTls: Boolean = false,
+    val timeoutMillis: Long = 10_000,
 )

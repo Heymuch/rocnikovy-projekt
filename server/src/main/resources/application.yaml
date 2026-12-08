@@ -43,3 +43,4 @@ mail:
     username: ""
     password: ""
     startTls: false
+    timeoutMillis: 10000

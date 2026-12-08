@@ -6,6 +6,7 @@ export type StatusTone =
   | 'CONFIRMED'
   | 'IN_TRANSIT'
   | 'DELIVERED'
+  | 'EXPIRED'
   | 'UPCOMING'
   | 'DEPARTED';
 

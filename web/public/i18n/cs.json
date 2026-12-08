@@ -118,7 +118,8 @@
       "IN_QUEUE": "Čeká ve frontě",
       "CONFIRMED": "Potvrzená",
       "IN_TRANSIT": "V přepravě",
-      "DELIVERED": "Dokončená"
+      "DELIVERED": "Dokončená",
+      "EXPIRED": "Nelze zrealizovat"
     },
     "field": {
       "code": "Označení",
