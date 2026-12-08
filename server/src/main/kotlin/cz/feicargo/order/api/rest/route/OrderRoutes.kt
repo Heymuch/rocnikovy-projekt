@@ -1,29 +1,31 @@
 package cz.feicargo.order.api.rest.route
 
 import cz.feicargo.application.authenticatedUser
+import cz.feicargo.application.requireCustomer
+import cz.feicargo.commons.controller.rest.INCLUDE_HEADER
+import cz.feicargo.commons.controller.rest.requestedIncludes
+import cz.feicargo.commons.page.PageRequest
 import cz.feicargo.order.api.rest.Orders
 import cz.feicargo.order.api.rest.controller.CalculateOrderRestController
+import cz.feicargo.order.api.rest.controller.CancelOrderRestController
+import cz.feicargo.order.api.rest.controller.CreateOrderRestController
+import cz.feicargo.order.api.rest.controller.GetOrderDetailRestController
 import cz.feicargo.order.api.rest.controller.SearchOrdersRestController
+import cz.feicargo.order.api.rest.controller.UpdateOrderRestController
+import cz.feicargo.order.api.rest.dto.request.OrderCalculateRequestDTO
+import cz.feicargo.order.api.rest.dto.request.OrderRequestDTO
 import io.ktor.http.HttpStatusCode
+import io.ktor.openapi.jsonSchema
 import io.ktor.server.plugins.di.dependencies
 import io.ktor.server.resources.get
 import io.ktor.server.resources.post
+import io.ktor.server.resources.put
+import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.application
 import io.ktor.server.routing.openapi.describe
-import cz.feicargo.order.api.rest.controller.GetOrderDetailRestController
-import cz.feicargo.order.api.rest.controller.CreateOrderRestController
-import cz.feicargo.order.api.rest.dto.request.OrderCalculateRequestDTO
-import cz.feicargo.order.api.rest.dto.request.OrderCreateRequestDTO
-import cz.feicargo.order.api.rest.controller.UpdateOrderRestController
-import cz.feicargo.order.api.rest.dto.request.OrderUpdateRequestDTO
-import cz.feicargo.order.api.rest.controller.DeleteOrderRestController
-import io.ktor.server.resources.delete
-import io.ktor.server.response.respond
-import io.ktor.server.resources.put
-
-import io.ktor.openapi.jsonSchema
 import io.ktor.utils.io.ExperimentalKtorApi
+import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalKtorApi::class)
 object OrderRoutes {
@@ -31,29 +33,35 @@ object OrderRoutes {
         fun Route.get() =
             get<Orders.Search> { request ->
                 val user = call.authenticatedUser()
-                if (!user.isAdmin && !request.userId.isNullOrBlank() && !request.userId.equals(user.id.toString(), ignoreCase = true)) {
+                val requestedUserId = request.userId?.takeIf { it.isNotBlank() }?.let { Uuid.parse(it) }
+
+                if (!user.isAdmin && requestedUserId != null && requestedUserId != user.id) {
                     call.respond(HttpStatusCode.Forbidden, "You are not allowed to view orders of another user.")
                     return@get
                 }
+                val effectiveUserId = if (user.isAdmin) requestedUserId else user.id
 
                 with(application.dependencies.resolve<SearchOrdersRestController>()) {
-                    val effectiveUserId = if (user.isAdmin) request.userId else user.id.toString()
-                    val xInclude = call.request.headers["X-Include"]
-                    val includes = xInclude?.split(",")?.map { it.trim() } ?: emptyList()
-                    SearchOrdersRestController.Context(call, request.page, request.size, effectiveUserId, includes).use()
+                    SearchOrdersRestController.Context(
+                        call = call,
+                        pageRequest = PageRequest(request.page, request.size),
+                        userId = effectiveUserId,
+                        includes = call.requestedIncludes(),
+                    ).use()
                 }
             }.describe {
                 summary = "Overview for orders with pagination and optional user filter"
                 tag("Orders")
 
                 parameters {
-                    header("X-Include") {
+                    header(INCLUDE_HEADER) {
                         description = "For example: trainSet,cargoType,station,user"
                     }
                 }
 
                 responses {
                     HttpStatusCode.OK { description = "Paginated list of orders" }
+                    HttpStatusCode.BadRequest { description = "Invalid pagination parameters" }
                     HttpStatusCode.Forbidden { description = "User is not allowed to view orders of another user" }
                 }
             }
@@ -61,21 +69,24 @@ object OrderRoutes {
 
     object GetDetail {
         fun Route.get() =
-            get<Orders.Detail> { request ->
-                with(application.dependencies.resolve<GetOrderDetailRestController>()) {
-                    val user = call.authenticatedUser()
-                    val uuid = kotlin.uuid.Uuid.parse(request.id)
-                    val xInclude = call.request.headers["X-Include"]
-                    val includes = xInclude?.split(",")?.map { it.trim() } ?: emptyList()
+            get<Orders.ById> { request ->
+                val user = call.authenticatedUser()
 
-                    GetOrderDetailRestController.Context(call, uuid, user.id, user.isAdmin, includes).use()
+                with(application.dependencies.resolve<GetOrderDetailRestController>()) {
+                    GetOrderDetailRestController.Context(
+                        call = call,
+                        orderId = Uuid.parse(request.id),
+                        userId = user.id,
+                        isAdmin = user.isAdmin,
+                        includes = call.requestedIncludes(),
+                    ).use()
                 }
             }.describe {
                 summary = "Detail of an order"
                 tag("Orders")
 
                 parameters {
-                    header("X-Include") {
+                    header(INCLUDE_HEADER) {
                         description = "For example: trainSet,cargoType,station,wagon,user,railwayNode"
                     }
                 }
@@ -91,11 +102,8 @@ object OrderRoutes {
     object Create {
         fun Route.post() =
             post<Orders> {
-                val user = call.authenticatedUser()
-                if (!user.isCustomer) {
-                    call.respond(HttpStatusCode.Forbidden, "Only customers are allowed to create orders.")
-                    return@post
-                }
+                val user = call.requireCustomer() ?: return@post
+
                 with(application.dependencies.resolve<CreateOrderRestController>()) {
                     CreateOrderRestController.Context(call, user.id).use()
                 }
@@ -104,7 +112,7 @@ object OrderRoutes {
                 tag("Orders")
                 requestBody {
                     description = "New order data"
-                    schema = jsonSchema<OrderCreateRequestDTO>()
+                    schema = jsonSchema<OrderRequestDTO>()
                 }
                 responses {
                     HttpStatusCode.Created { description = "Order was created and is in the queue" }
@@ -118,16 +126,13 @@ object OrderRoutes {
         fun Route.post() =
             post<Orders.Calculate> {
                 with(application.dependencies.resolve<CalculateOrderRestController>()) {
-                    val xInclude = call.request.headers["X-Include"]
-                    val includes = xInclude?.split(",")?.map { it.trim() } ?: emptyList()
-
-                    CalculateOrderRestController.Context(call, includes).use()
+                    CalculateOrderRestController.Context(call, call.requestedIncludes()).use()
                 }
             }.describe {
                 summary = "Calculate estimated order price, wagons and route"
                 tag("Orders")
                 parameters {
-                    header("X-Include") {
+                    header(INCLUDE_HEADER) {
                         description = "For example: railwayNode"
                     }
                 }
@@ -144,17 +149,18 @@ object OrderRoutes {
 
     object Update {
         fun Route.put() =
-            put<Orders.Update> { request ->
+            put<Orders.ById> { request ->
+                val user = call.authenticatedUser()
+
                 with(application.dependencies.resolve<UpdateOrderRestController>()) {
-                    val user = call.authenticatedUser()
-                    UpdateOrderRestController.Context(call, request.id, user.id, user.isAdmin).use()
+                    UpdateOrderRestController.Context(call, Uuid.parse(request.id), user.id, user.isAdmin).use()
                 }
             }.describe {
                 summary = "Update an existing order (only allowed in IN_QUEUE status)"
                 tag("Orders")
                 requestBody {
                     description = "Updated order data"
-                    schema = jsonSchema<OrderUpdateRequestDTO>()
+                    schema = jsonSchema<OrderRequestDTO>()
                 }
                 responses {
                     HttpStatusCode.OK { description = "Order was successfully updated." }
@@ -166,19 +172,20 @@ object OrderRoutes {
             }
     }
 
-    object Delete {
-        fun Route.delete() =
-            delete<Orders.Delete> { request ->
-                with(application.dependencies.resolve<DeleteOrderRestController>()) {
-                    val user = call.authenticatedUser()
-                    DeleteOrderRestController.Context(call, request.id, user.id, user.isAdmin).use()
+    object Cancel {
+        fun Route.post() =
+            post<Orders.Cancel> { request ->
+                val user = call.authenticatedUser()
+
+                with(application.dependencies.resolve<CancelOrderRestController>()) {
+                    CancelOrderRestController.Context(call, Uuid.parse(request.id), user.id, user.isAdmin).use()
                 }
             }.describe {
-                summary = "Delete an existing order (only allowed in IN_QUEUE status)"
+                summary = "Cancel an order (only allowed in IN_QUEUE status); the order is kept with status CANCELLED"
                 tag("Orders")
                 responses {
-                    HttpStatusCode.NoContent { description = "Order was successfully deleted." }
-                    HttpStatusCode.Forbidden { description = "User is not allowed to delete this order." }
+                    HttpStatusCode.NoContent { description = "Order was cancelled." }
+                    HttpStatusCode.Forbidden { description = "User is not allowed to cancel this order." }
                     HttpStatusCode.NotFound { description = "Order not found." }
                     HttpStatusCode.Conflict { description = "Order is not in IN_QUEUE status." }
                 }

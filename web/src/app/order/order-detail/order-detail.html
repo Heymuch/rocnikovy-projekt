@@ -27,16 +27,16 @@
         <button
           type="button"
           matButton="outlined"
-          [disabled]="store.isDeleting()"
+          [disabled]="store.isCancelling()"
           (click)="cancelOrder()">
-          {{ (store.isDeleting() ? 'order.cancel.inProgress' : 'order.cancel.action') | translate }}
+          {{ (store.isCancelling() ? 'order.cancel.inProgress' : 'order.cancel.action') | translate }}
         </button>
       </ng-container>
     }
   </app-detail-toolbar>
 
   <div class="page page--wide">
-    @if (store.deleteError()) {
+    @if (store.cancelError()) {
       <p class="alert-error" role="alert">{{ 'order.cancel.error' | translate }}</p>
     }
 

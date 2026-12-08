@@ -1,25 +1,14 @@
 package cz.feicargo.commons.page
 
-import cz.feicargo.commons.entity.Entity
-
-data class Page<T : Entity>(
-    val items: Iterable<T>,
-    val number: Page.Number,
-    val size: Page.Size,
-    val totalItems: Page.TotalItems,
+/** Jedna stránka výsledků spolu s celkovým počtem záznamů. */
+data class Page<T>(
+    val items: List<T>,
+    val request: PageRequest,
+    val totalCount: Long,
 ) {
-    @JvmInline
-    value class Size(
-        val value: UInt,
-    )
+    val totalPages: Int
+        get() = ((totalCount + request.size - 1) / request.size).toInt()
 
-    @JvmInline
-    value class Number(
-        val value: UInt,
-    )
-
-    @JvmInline
-    value class TotalItems(
-        val value: UInt,
-    )
+    fun <R> map(transform: (T) -> R): Page<R> =
+        Page(items.map(transform), request, totalCount)
 }

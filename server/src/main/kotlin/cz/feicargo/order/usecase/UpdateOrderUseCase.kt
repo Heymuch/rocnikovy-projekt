@@ -3,21 +3,15 @@ package cz.feicargo.order.usecase
 import cz.feicargo.commons.persistence.TransactionManager
 import cz.feicargo.commons.usecase.UseCase
 import cz.feicargo.notification.service.EmailNotificationService
-import cz.feicargo.order.api.rest.dto.request.OrderUpdateRequestDTO
-import cz.feicargo.order.api.rest.dto.response.OrderDetailResponseDTO
-import cz.feicargo.order.api.rest.dto.toDTO
 import cz.feicargo.order.entity.Order
-import cz.feicargo.order.entity.OrderCargo
-import cz.feicargo.order.entity.OrderRoute
 import cz.feicargo.order.entity.OrderStatus
 import cz.feicargo.order.persistence.OrderRepository
 import cz.feicargo.order.service.OrderCalculationService
-import cz.feicargo.order.validation.OrderValidator
-import cz.feicargo.station.entity.Station
+import cz.feicargo.station.entity.StationNames
 import cz.feicargo.station.persistence.StationRepository
+import cz.feicargo.station.persistence.selectNames
 import cz.feicargo.user.entity.User
 import cz.feicargo.user.persistence.UserRepository
-import java.time.Instant
 import kotlin.uuid.Uuid
 
 class UpdateOrderUseCase(
@@ -33,125 +27,70 @@ class UpdateOrderUseCase(
         val orderId: Uuid,
         val userId: Uuid,
         val isAdmin: Boolean,
-        val requestDTO: OrderUpdateRequestDTO,
+        val input: OrderInput,
     ) : UseCase.Context
 
     sealed interface Result : UseCase.Result {
-        data class Success(val detail: OrderDetailResponseDTO) : Result
+        data class Success(val order: Order, val routeLengthKm: Double) : Result
         data object NotFound : Result
         data object Forbidden : Result
         data class InvalidStatus(val currentStatus: OrderStatus) : Result
     }
 
-    private data class UpdateOutcome(
-        val order: Order,
-        val user: User?,
-        val stationFromName: String,
-        val stationToName: String,
-    )
+    // Výsledek transakce: buď zamítnutí, nebo uložená objednávka s daty pro e-mail
+    private sealed interface Outcome {
+        data class Rejected(val result: Result) : Outcome
+        data class Saved(val order: Order, val user: User?, val stationNames: StationNames) : Outcome
+    }
 
     override suspend fun invoke(context: Context): Result {
-        val request = context.requestDTO
+        val input = context.input
+        input.validate()
 
-        val preferredDeparture = Instant.parse(request.preferredDeparture)
-        val preferredArrival = Instant.parse(request.preferredArrival)
-
-        OrderValidator.validateOrderDetails(
-            name = request.name,
-            preferredDeparture = preferredDeparture,
-            preferredArrival = preferredArrival,
-        )
-
-        val stationFrom = Uuid.parse(request.route.stationFrom)
-        val stationTo = Uuid.parse(request.route.stationTo)
-
+        // Rychlá kontrola před (pomalým) výpočtem trasy a ceny
         val existingOrder = transactionManager.newTransaction {
             orderRepository.findById(context.orderId)
         } ?: return Result.NotFound
 
-        if (!context.isAdmin && existingOrder.userId != context.userId) {
-            return Result.Forbidden
-        }
+        checkAccess(existingOrder, context)?.let { return it }
 
-        if (existingOrder.status != OrderStatus.IN_QUEUE) {
-            return Result.InvalidStatus(existingOrder.status)
-        }
+        val calculation = orderCalculationService.calculate(input)
 
-        val calculation = orderCalculationService.calculate(
-            stationFrom = stationFrom,
-            stationTo = stationTo,
-            cargoTypeId = request.cargo.cargoTypeId,
-            volume = request.cargo.volume,
-            weight = request.cargo.weight,
-        )
-
-        val updatedOrder = existingOrder.copy(
-            name = request.name.trim(),
-            totalPrice = calculation.totalPrice,
-            locomotivePrice = calculation.maxLocomotivePrice,
-            preferredDeparture = preferredDeparture,
-            preferredArrival = preferredArrival,
-            route = OrderRoute(
-                id = existingOrder.route?.id ?: OrderRoute.Id(Uuid.random()),
-                orderId = existingOrder.id.value,
-                stationFrom = stationFrom,
-                stationTo = stationTo,
-                route = calculation.routeNodes,
-            ),
-            cargo = OrderCargo(
-                id = existingOrder.cargo?.id ?: OrderCargo.Id(Uuid.random()),
-                orderId = existingOrder.id.value,
-                cargoTypeId = calculation.cargoType.id.value,
-                volume = request.cargo.volume,
-                weight = request.cargo.weight,
-                wagonId = calculation.wagon.id.value,
-                wagonCount = calculation.wagonCount,
-            ),
-        )
-
-        val txResult = transactionManager.newTransaction {
+        val outcome = transactionManager.newTransaction {
+            // Stav se mezitím mohl změnit (např. sestavení vlaků), proto znovu pod zámkem
             val lockedOrder = orderRepository.findById(context.orderId, forUpdate = true)
-                ?: return@newTransaction Result.NotFound
+                ?: return@newTransaction Outcome.Rejected(Result.NotFound)
+            checkAccess(lockedOrder, context)?.let { return@newTransaction Outcome.Rejected(it) }
 
-            if (lockedOrder.status != OrderStatus.IN_QUEUE) {
-                return@newTransaction Result.InvalidStatus(lockedOrder.status)
-            }
-
-            val savedOrder = orderRepository.update(updatedOrder)
-            val user = userRepository.select(listOf(User.Id(savedOrder.userId))).firstOrNull()
-            val stationsById = stationRepository
-                .selectByIds(listOf(Station.Id(stationFrom), Station.Id(stationTo)))
-                .associateBy { it.id.value }
-
-            UpdateOutcome(
+            val savedOrder = orderRepository.update(lockedOrder.withInput(input, calculation))
+            Outcome.Saved(
                 order = savedOrder,
-                user = user,
-                stationFromName = stationsById[stationFrom]?.name?.value ?: stationFrom.toString(),
-                stationToName = stationsById[stationTo]?.name?.value ?: stationTo.toString(),
+                user = userRepository.select(listOf(User.Id(savedOrder.userId))).firstOrNull(),
+                stationNames = stationRepository.selectNames(listOf(input.stationFrom, input.stationTo)),
             )
         }
 
-        if (txResult is Result) {
-            return txResult
+        return when (outcome) {
+            is Outcome.Rejected -> outcome.result
+            is Outcome.Saved -> {
+                outcome.user?.let { user ->
+                    emailNotificationService.sendOrderUpdated(
+                        user = user,
+                        order = outcome.order,
+                        stationFromName = outcome.stationNames[input.stationFrom],
+                        stationToName = outcome.stationNames[input.stationTo],
+                        routeLengthKm = calculation.routeLengthKm,
+                    )
+                }
+                Result.Success(outcome.order, calculation.routeLengthKm)
+            }
         }
-
-        val outcome = txResult as UpdateOutcome
-        outcome.user?.let { user ->
-            emailNotificationService.sendOrderUpdated(
-                user = user,
-                order = outcome.order,
-                stationFromName = outcome.stationFromName,
-                stationToName = outcome.stationToName,
-                routeLengthKm = calculation.routeLengthKm,
-            )
-        }
-
-        return Result.Success(
-            OrderDetailResponseDTO(
-                order = outcome.order.toDTO(),
-                routeLengthKm = calculation.routeLengthKm,
-                extend = null,
-            ),
-        )
     }
+
+    private fun checkAccess(order: Order, context: Context): Result? =
+        when {
+            !context.isAdmin && order.userId != context.userId -> Result.Forbidden
+            order.status != OrderStatus.IN_QUEUE -> Result.InvalidStatus(order.status)
+            else -> null
+        }
 }

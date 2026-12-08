@@ -1,7 +1,10 @@
 package cz.feicargo.order.api.rest.controller
 
 import cz.feicargo.commons.controller.rest.RestController
-import cz.feicargo.order.api.rest.dto.request.OrderCreateRequestDTO
+import cz.feicargo.order.api.rest.dto.request.OrderRequestDTO
+import cz.feicargo.order.api.rest.dto.request.toInput
+import cz.feicargo.order.api.rest.dto.response.OrderDetailResponseDTO
+import cz.feicargo.order.api.rest.dto.toDTO
 import cz.feicargo.order.usecase.CreateOrderUseCase
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ApplicationCall
@@ -15,12 +18,16 @@ class CreateOrderRestController(
 
     data class Context(
         override val call: ApplicationCall,
-        val userId: Uuid
+        val userId: Uuid,
     ) : RestController.Context
 
     override suspend fun invoke(ctx: Context) {
-        val requestDTO = ctx.call.receive<OrderCreateRequestDTO>()
-        val result = useCase.invoke(CreateOrderUseCase.Context(ctx.userId, requestDTO))
-        ctx.call.respond(HttpStatusCode.Created, result.detail)
+        val input = ctx.call.receive<OrderRequestDTO>().toInput()
+        val result = useCase(CreateOrderUseCase.Context(ctx.userId, input))
+
+        ctx.call.respond(
+            HttpStatusCode.Created,
+            OrderDetailResponseDTO(order = result.order.toDTO(), routeLengthKm = result.routeLengthKm),
+        )
     }
 }

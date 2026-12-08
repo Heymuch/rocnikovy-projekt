@@ -29,8 +29,8 @@ interface OrderDetailState {
   order: OrderDetail | null;
   isLoading: boolean;
   error: boolean;
-  isDeleting: boolean;
-  deleteError: boolean;
+  isCancelling: boolean;
+  cancelError: boolean;
 }
 
 interface OrderDetailRequest {
@@ -42,8 +42,8 @@ const initialState: OrderDetailState = {
   order: null,
   isLoading: false,
   error: false,
-  isDeleting: false,
-  deleteError: false
+  isCancelling: false,
+  cancelError: false
 };
 
 export const OrderDetailStore = signalStore(
@@ -61,7 +61,7 @@ export const OrderDetailStore = signalStore(
           order: null,
           isLoading: true,
           error: false,
-          deleteError: false
+          cancelError: false
         })),
 
         switchMap(({id, isAdmin}) => {
@@ -109,20 +109,20 @@ export const OrderDetailStore = signalStore(
       )
     ),
 
-    deleteOrder: rxMethod<string>(
+    cancelOrder: rxMethod<string>(
       pipe(
         exhaustMap((id) => {
 
           patchState(state, {
-            isDeleting: true,
-            deleteError: false
+            isCancelling: true,
+            cancelError: false
           });
 
-          return ordersService.deleteOrder(id).pipe(
+          return ordersService.cancelOrder(id).pipe(
             tapResponse({
               next: () => {
                 patchState(state, {
-                  isDeleting: false
+                  isCancelling: false
                 });
 
                 void router.navigate(['/order-overview']);
@@ -135,8 +135,8 @@ export const OrderDetailStore = signalStore(
                 );
 
                 patchState(state, {
-                  isDeleting: false,
-                  deleteError: true
+                  isCancelling: false,
+                  cancelError: true
                 });
               }
             })

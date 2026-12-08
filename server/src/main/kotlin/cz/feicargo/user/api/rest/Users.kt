@@ -1,5 +1,6 @@
 package cz.feicargo.user.api.rest
 
+import cz.feicargo.commons.page.PageRequest
 import io.ktor.resources.Resource
 import kotlinx.serialization.Serializable
 
@@ -11,7 +12,7 @@ class Users {
     class Search(
         val parent: Users = Users(),
         val page: Int = 0,
-        val size: Int = 20,
+        val size: Int = PageRequest.DEFAULT_SIZE,
     )
 
     @Serializable

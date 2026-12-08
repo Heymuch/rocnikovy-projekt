@@ -23,6 +23,7 @@ fun DependencyRegistry.services() {
     provide<RouteService> {
         RoutePostgresService(
             railwayGraphRepository = resolve(),
+            transactionManager = resolve(),
         )
     }
 

@@ -2,8 +2,8 @@ package cz.feicargo.application.di
 
 import cz.feicargo.cargotype.api.rest.controller.GetCargoTypesRestController
 import cz.feicargo.order.api.rest.controller.CalculateOrderRestController
+import cz.feicargo.order.api.rest.controller.CancelOrderRestController
 import cz.feicargo.order.api.rest.controller.CreateOrderRestController
-import cz.feicargo.order.api.rest.controller.DeleteOrderRestController
 import cz.feicargo.order.api.rest.controller.GetOrderDetailRestController
 import cz.feicargo.order.api.rest.controller.SearchOrdersRestController
 import cz.feicargo.order.api.rest.controller.UpdateOrderRestController
@@ -70,8 +70,8 @@ fun DependencyRegistry.controllers() {
         )
     }
 
-    provide<DeleteOrderRestController> {
-        DeleteOrderRestController(
+    provide<CancelOrderRestController> {
+        CancelOrderRestController(
             useCase = resolve(),
         )
     }

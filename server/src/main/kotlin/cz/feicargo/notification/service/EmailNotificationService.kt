@@ -24,7 +24,7 @@ interface EmailNotificationService {
         routeLengthKm: Double,
     )
 
-    fun sendOrderDeleted(
+    fun sendOrderCancelled(
         user: User,
         order: Order,
         stationFromName: String?,

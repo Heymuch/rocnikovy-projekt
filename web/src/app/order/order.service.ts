@@ -81,9 +81,10 @@ export class OrdersService extends ApiService {
     )
   }
 
-  deleteOrder(id: string): Observable<void> {
-    return this.http.delete<void>(
-      `${this.endpoint}/${id}`
+  cancelOrder(id: string): Observable<void> {
+    return this.http.post<void>(
+      `${this.endpoint}/${id}/cancel`,
+      null
     );
   }
 

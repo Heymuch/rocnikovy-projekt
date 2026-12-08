@@ -1,5 +1,6 @@
 package cz.feicargo.trainset.api.rest
 
+import cz.feicargo.commons.page.PageRequest
 import io.ktor.resources.Resource
 import kotlinx.serialization.Serializable
 
@@ -10,8 +11,8 @@ class TrainSets {
     @Resource("/search")
     class Search(
         val parent: TrainSets = TrainSets(),
-        val page: Int,
-        val size: Int,
+        val page: Int = 0,
+        val size: Int = PageRequest.DEFAULT_SIZE,
     )
 
     @Serializable

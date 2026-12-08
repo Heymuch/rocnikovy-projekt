@@ -34,13 +34,13 @@ class EmailNotificationServiceImpl(
         OrderEmailTemplates.orderUpdated(user, order, stationFromName, stationToName, routeLengthKm),
     )
 
-    override fun sendOrderDeleted(
+    override fun sendOrderCancelled(
         user: User,
         order: Order,
         stationFromName: String?,
         stationToName: String?,
     ) = dispatcher.enqueue(
-        OrderEmailTemplates.orderDeleted(user, order, stationFromName, stationToName),
+        OrderEmailTemplates.orderCancelled(user, order, stationFromName, stationToName),
     )
 
     override fun sendOrderConfirmed(

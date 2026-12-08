@@ -1,13 +1,15 @@
 package cz.feicargo.order.api.rest.controller
 
 import cz.feicargo.commons.controller.rest.RestController
+import cz.feicargo.commons.page.PageRequest
+import cz.feicargo.commons.usecase.Include
 import cz.feicargo.order.api.rest.dto.response.PaginatedOrderResponseDTO
+import cz.feicargo.order.api.rest.dto.response.toExtendDTO
 import cz.feicargo.order.api.rest.dto.toDTO
 import cz.feicargo.order.usecase.SearchOrdersUseCase
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.response.respond
-import kotlin.math.ceil
 import kotlin.uuid.Uuid
 
 class SearchOrdersRestController(
@@ -15,27 +17,25 @@ class SearchOrdersRestController(
 ) : RestController<SearchOrdersRestController.Context> {
     data class Context(
         override val call: ApplicationCall,
-        val page: Int,
-        val size: Int,
-        val userIdRaw: String?,
-        val includes: List<String>,
+        val pageRequest: PageRequest,
+        val userId: Uuid?,
+        val includes: Set<Include>,
     ) : RestController.Context
 
     override suspend fun invoke(ctx: Context) {
-        val parsedUserId = ctx.userIdRaw?.let { Uuid.parse(it) }
-        val result = useCase.invoke(SearchOrdersUseCase.Context(ctx.page, ctx.size, parsedUserId, ctx.includes))
-        val totalPages = ceil(result.totalCount.toDouble() / ctx.size).toInt()
+        val result = useCase(SearchOrdersUseCase.Context(ctx.pageRequest, ctx.userId, ctx.includes))
+        val page = result.page
 
-        val responseDTO =
+        ctx.call.respond(
+            HttpStatusCode.OK,
             PaginatedOrderResponseDTO(
-                items = result.orders.map { it.toDTO() },
-                extend = result.extend,
-                page = ctx.page,
-                size = ctx.size,
-                totalCount = result.totalCount,
-                totalPages = totalPages,
-            )
-
-        ctx.call.respond(HttpStatusCode.OK, responseDTO)
+                items = page.items.map { it.toDTO() },
+                extend = result.relations?.toExtendDTO(),
+                page = page.request.page,
+                size = page.request.size,
+                totalCount = page.totalCount,
+                totalPages = page.totalPages,
+            ),
+        )
     }
 }

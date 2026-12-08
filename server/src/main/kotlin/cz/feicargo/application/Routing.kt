@@ -40,7 +40,7 @@ fun Application.routingModule() {
                 with(OrderRoutes.Create) { post() }
                 with(OrderRoutes.Calculate) { post() }
                 with(OrderRoutes.Update) { put() }
-                with(OrderRoutes.Delete) { delete() }
+                with(OrderRoutes.Cancel) { post() }
                 with(UserRoutes.Search) { get() }
                 with(UserRoutes.Block) { patch() }
                 with(TrainSetRoutes.Assemble) { post() }

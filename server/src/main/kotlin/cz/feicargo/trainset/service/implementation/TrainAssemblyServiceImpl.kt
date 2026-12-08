@@ -9,8 +9,8 @@ import cz.feicargo.order.entity.OrderExpirationReason
 import cz.feicargo.order.entity.OrderStatus
 import cz.feicargo.order.persistence.OrderRepository
 import cz.feicargo.route.service.RouteService
-import cz.feicargo.station.entity.Station
 import cz.feicargo.station.persistence.StationRepository
+import cz.feicargo.station.persistence.selectNames
 import cz.feicargo.trainset.entity.TrainSet
 import cz.feicargo.trainset.persistence.TrainSetRepository
 import cz.feicargo.trainset.service.TrainAssemblyResult
@@ -107,15 +107,11 @@ class TrainAssemblyServiceImpl(
             val userIds = queuedOrders.map { User.Id(it.userId) }.distinct()
             val usersById = userRepository.select(userIds).associateBy { it.id.value }
 
-            val stationIds = queuedOrders
-                .mapNotNull { it.route }
-                .flatMap { listOf(Station.Id(it.stationFrom), Station.Id(it.stationTo)) }
-                .distinct()
-            val stationsById = stationRepository.selectByIds(stationIds).associateBy { it.id.value }
+            val stationNames = stationRepository.selectNames(
+                queuedOrders.mapNotNull { it.route }.flatMap { listOf(it.stationFrom, it.stationTo) },
+            )
 
             val maxLocomotiveCapacity = locomotives.maxOf { it.maxTowingWeight }
-
-            fun stationName(id: Uuid): String = stationsById[id]?.name?.value ?: id.toString()
 
             val ordersByRoute = queuedOrders.mapNotNull { order ->
                 val routeNodes = order.route?.route ?: return@mapNotNull null
@@ -157,8 +153,8 @@ class TrainAssemblyServiceImpl(
                                 PendingEmail.Expired(
                                     user = user,
                                     order = seed.order,
-                                    stationFromName = stationName(seed.order.route?.stationFrom ?: routeNodes.first()),
-                                    stationToName = stationName(seed.order.route?.stationTo ?: routeNodes.last()),
+                                    stationFromName = stationNames[seed.order.route?.stationFrom ?: routeNodes.first()],
+                                    stationToName = stationNames[seed.order.route?.stationTo ?: routeNodes.last()],
                                     reason = expirationReason,
                                 ),
                             )
@@ -252,8 +248,8 @@ class TrainAssemblyServiceImpl(
                                 PendingEmail.Confirmed(
                                     user = user,
                                     order = item.order,
-                                    stationFromName = stationName(item.order.route?.stationFrom ?: routeNodes.first()),
-                                    stationToName = stationName(item.order.route?.stationTo ?: routeNodes.last()),
+                                    stationFromName = stationNames[item.order.route?.stationFrom ?: routeNodes.first()],
+                                    stationToName = stationNames[item.order.route?.stationTo ?: routeNodes.last()],
                                     trainSet = newTrainSet,
                                     finalTotalPrice = newTotalPrice,
                                     loadDate = loadDate,

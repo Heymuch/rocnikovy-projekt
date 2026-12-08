@@ -1,107 +1,46 @@
 package cz.feicargo.order.usecase
 
-import cz.feicargo.cargotype.api.rest.dto.CargoTypeDTO
-import cz.feicargo.cargotype.api.rest.dto.toDTO
-import cz.feicargo.cargotype.persistence.CargoTypeRepository
+import cz.feicargo.commons.page.Page
+import cz.feicargo.commons.page.PageRequest
 import cz.feicargo.commons.persistence.TransactionManager
+import cz.feicargo.commons.usecase.Include
 import cz.feicargo.commons.usecase.UseCase
-import cz.feicargo.order.api.rest.dto.response.OrderExtendDTO
 import cz.feicargo.order.entity.Order
 import cz.feicargo.order.persistence.OrderRepository
-import cz.feicargo.station.api.rest.dto.StationDTO
-import cz.feicargo.station.api.rest.dto.toDTO
-import cz.feicargo.station.entity.Station
-import cz.feicargo.station.persistence.StationRepository
-import cz.feicargo.trainset.api.rest.dto.TrainSetDTO
-import cz.feicargo.trainset.api.rest.dto.toDTO
-import cz.feicargo.trainset.persistence.TrainSetRepository
-import cz.feicargo.user.api.rest.dto.UserDTO
-import cz.feicargo.user.api.rest.dto.toDTO
-import cz.feicargo.user.entity.User
-import cz.feicargo.user.persistence.UserRepository
 import kotlin.uuid.Uuid
 
 class SearchOrdersUseCase(
     private val orderRepository: OrderRepository,
-    private val trainSetRepository: TrainSetRepository,
-    private val cargoTypeRepository: CargoTypeRepository,
-    private val stationRepository: StationRepository,
-    private val userRepository: UserRepository,
+    private val relationsLoader: OrderRelationsLoader,
     private val transactionManager: TransactionManager,
 ) : UseCase<SearchOrdersUseCase.Context, SearchOrdersUseCase.Result> {
+
     data class Context(
-        val page: Int,
-        val size: Int,
+        val pageRequest: PageRequest,
         val userId: Uuid?,
-        val includes: List<String>,
+        val includes: Set<Include>,
     ) : UseCase.Context
 
     data class Result(
-        val orders: List<Order>,
-        val totalCount: Long,
-        val extend: OrderExtendDTO?,
+        val page: Page<Order>,
+        val relations: OrderRelations?,
     ) : UseCase.Result
 
-    override suspend fun invoke(context: Context): Result {
-        val (orders, total) =
-            transactionManager.newTransaction {
-                orderRepository.search(context.page, context.size, context.userId)
-            }
+    override suspend fun invoke(context: Context): Result =
+        transactionManager.newTransaction {
+            val (orders, totalCount) = orderRepository.search(
+                page = context.pageRequest.page,
+                size = context.pageRequest.size,
+                userId = context.userId,
+            )
 
-        var extendDTO: OrderExtendDTO? = null
-
-        if (orders.isNotEmpty() && context.includes.isNotEmpty()) {
-            transactionManager.newTransaction {
-                var fetchedTrainSets: List<TrainSetDTO>? = null
-                var fetchedCargoTypes: List<CargoTypeDTO>? = null
-                var fetchedStations: List<StationDTO>? = null
-                var fetchedUsers: List<UserDTO>? = null
-
-                if (context.includes.contains("trainSet")) {
-                    val trainSetIds = orders.mapNotNull { it.trainSetId }.distinct()
-                    fetchedTrainSets =
-                        trainSetRepository
-                            .selectByIds(trainSetIds)
-                            .map { it.toDTO() }
-                }
-
-                if (context.includes.contains("cargoType")) {
-                    val cargoTypeIds = orders.mapNotNull { it.cargo }.map { it.cargoTypeId }.distinct()
-                    fetchedCargoTypes =
-                        cargoTypeRepository
-                            .selectByIds(cargoTypeIds)
-                            .map { it.toDTO() }
-                }
-
-                if (context.includes.contains("station")) {
-                    val stationIdsRaw =
-                        orders
-                            .mapNotNull { it.route }
-                            .flatMap { listOf(it.stationFrom, it.stationTo) }
-                            .distinct()
-                    val stationIds = stationIdsRaw.map { Station.Id(it) }
-
-                    fetchedStations =
-                        stationRepository
-                            .selectByIds(stationIds)
-                            .map { it.toDTO() }
-                }
-
-                if (context.includes.contains("user")) {
-                    val userIds = orders.map { User.Id(it.userId) }.distinct()
-                    fetchedUsers = userRepository.select(userIds).map { it.toDTO() }
-                }
-
-                extendDTO =
-                    OrderExtendDTO(
-                        trainSets = fetchedTrainSets,
-                        cargoTypes = fetchedCargoTypes,
-                        stations = fetchedStations,
-                        users = fetchedUsers
-                    )
-            }
+            Result(
+                page = Page(orders, context.pageRequest, totalCount),
+                relations = relationsLoader.load(orders, context.includes intersect SUPPORTED_INCLUDES),
+            )
         }
 
-        return Result(orders, total, extendDTO)
+    private companion object {
+        val SUPPORTED_INCLUDES = setOf(Include.TRAIN_SET, Include.CARGO_TYPE, Include.STATION, Include.USER)
     }
 }

@@ -121,7 +121,8 @@
       "CONFIRMED": "Potvrzená",
       "IN_TRANSIT": "V přepravě",
       "DELIVERED": "Dokončená",
-      "EXPIRED": "Nelze zrealizovat"
+      "EXPIRED": "Nelze zrealizovat",
+      "CANCELLED": "Zrušená"
     },
     "field": {
       "code": "Označení",
