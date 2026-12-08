@@ -15,6 +15,7 @@ import { TrainTable } from 'src/app/train-set/train-table/train-table';
 import { TrainsOverviewStore } from 'src/app/train-set/trains-overview.store';
 import { TrainSetsService } from 'src/app/train-set/train-set.service';
 import { AssembleTrainSetsResponseDTO } from 'src/app/train-set/train-set';
+import { apiErrorKey, globalApiErrorKey } from 'src/app/commons/error/api-error';
 
 import {
   MatPaginatorModule,
@@ -98,11 +99,14 @@ export class TrainOverview implements OnInit {
           console.error('Failed to assemble train sets', error);
           this.isAssembling.set(false);
 
+          // 401, zablokovaný účet a 5xx už ohlásil apiErrorInterceptor.
+          if (globalApiErrorKey(error)) return;
+
           this.showMessage(
             this.translate.instant(
-              error.status === 403
-                ? 'train.overview.assemble.forbidden'
-                : 'train.overview.assemble.failed'
+              apiErrorKey(error, 'train.overview.assemble.failed', {
+                403: 'train.overview.assemble.forbidden',
+              })
             ),
             5000
           );

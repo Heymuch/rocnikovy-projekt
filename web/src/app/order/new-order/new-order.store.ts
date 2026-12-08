@@ -12,6 +12,7 @@ import {
 } from 'src/app/order/order';
 import { OrdersService } from 'src/app/order/order.service';
 import { withOrderCalculation } from 'src/app/order/order-calculation.feature';
+import { apiErrorKey } from 'src/app/commons/error/api-error';
 
 export const NewOrderStore = signalStore(
   withOrderCalculation(),
@@ -50,7 +51,10 @@ export const NewOrderStore = signalStore(
 
                   patchState(state, {
                     isSubmitting: false,
-                    error: 'order.form.createError',
+                    error: apiErrorKey(err, 'order.form.createError', {
+                      400: 'order.form.invalidRequest',
+                      403: 'order.form.createForbidden',
+                    }),
                   });
                 },
               }),

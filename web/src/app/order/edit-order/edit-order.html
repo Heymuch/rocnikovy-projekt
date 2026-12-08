@@ -7,10 +7,10 @@
   <!-- Načítání objednávky -->
   @if (store.isLoading()) {
     <app-state-message state="loading" />
-  } @else if (store.loadError()) {
+  } @else if (store.loadError(); as loadErrorKey) {
 
     <!-- Chyba načtení nebo objednávka není ve frontě -->
-    <app-state-message state="error">
+    <app-state-message state="error" [message]="loadErrorKey">
       <button
         type="button"
         matButton="outlined"

@@ -7,9 +7,9 @@
 
       <app-state-message state="loading" />
 
-    } @else if (hasError()) {
+    } @else if (loadError(); as loadErrorKey) {
 
-      <app-state-message state="error" />
+      <app-state-message state="error" [message]="loadErrorKey" />
 
       <div class="retry">
         <button matButton="outlined" (click)="loadUsers()">

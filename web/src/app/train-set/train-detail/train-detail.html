@@ -1,7 +1,7 @@
 @if (store.isLoading()) {
   <app-state-message state="loading" />
-} @else if (store.error()) {
-  <app-state-message state="error">
+} @else if (store.error(); as errorKey) {
+  <app-state-message state="error" [message]="errorKey">
     <button type="button" matButton="outlined" (click)="goBack()">
       {{ 'common.actions.back' | translate }}
     </button>

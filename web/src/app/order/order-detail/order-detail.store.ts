@@ -24,13 +24,16 @@ import {
 import {
   transformOrderDetailResponse
 } from 'src/app/order/order.transformer';
+import { apiErrorKey } from 'src/app/commons/error/api-error';
 
 interface OrderDetailState {
   order: OrderDetail | null;
   isLoading: boolean;
-  error: boolean;
+  /** Překladový klíč chyby načtení, `null` = bez chyby. */
+  error: string | null;
   isDeleting: boolean;
-  deleteError: boolean;
+  /** Překladový klíč chyby zrušení, `null` = bez chyby. */
+  deleteError: string | null;
 }
 
 interface OrderDetailRequest {
@@ -41,9 +44,9 @@ interface OrderDetailRequest {
 const initialState: OrderDetailState = {
   order: null,
   isLoading: false,
-  error: false,
+  error: null,
   isDeleting: false,
-  deleteError: false
+  deleteError: null
 };
 
 export const OrderDetailStore = signalStore(
@@ -60,8 +63,8 @@ export const OrderDetailStore = signalStore(
         tap(() => patchState(state, {
           order: null,
           isLoading: true,
-          error: false,
-          deleteError: false
+          error: null,
+          deleteError: null
         })),
 
         switchMap(({id, isAdmin}) => {
@@ -100,7 +103,10 @@ export const OrderDetailStore = signalStore(
                 patchState(state, {
                   order: null,
                   isLoading: false,
-                  error: true
+                  error: apiErrorKey(err, 'common.state.loadError', {
+                    403: 'order.errors.forbidden',
+                    404: 'order.errors.notFound',
+                  })
                 });
               }
             })
@@ -115,7 +121,7 @@ export const OrderDetailStore = signalStore(
 
           patchState(state, {
             isDeleting: true,
-            deleteError: false
+            deleteError: null
           });
 
           return ordersService.deleteOrder(id).pipe(
@@ -136,7 +142,12 @@ export const OrderDetailStore = signalStore(
 
                 patchState(state, {
                   isDeleting: false,
-                  deleteError: true
+                  // 409 = objednávka mezitím přestala být ve frontě (byla potvrzena)
+                  deleteError: apiErrorKey(err, 'order.cancel.error', {
+                    403: 'order.errors.forbidden',
+                    404: 'order.errors.notFound',
+                    409: 'order.cancel.conflict',
+                  })
                 });
               }
             })

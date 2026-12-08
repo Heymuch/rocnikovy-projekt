@@ -9,11 +9,13 @@ import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import {HttpErrorResponse} from '@angular/common/http';
 import {tapResponse} from '@ngrx/operators';
 import { AuthService } from 'src/app/commons/auth/auth.service';
+import { apiErrorKey } from 'src/app/commons/error/api-error';
 
 interface OrdersOverviewState {
   orders: OrderOverview[];
   isLoading: boolean;
-  error: boolean;
+  /** Překladový klíč chyby načtení, `null` = bez chyby. */
+  error: string | null;
   page: number;
   size: number;
   totalCount: number;
@@ -22,7 +24,7 @@ interface OrdersOverviewState {
 const initialState: OrdersOverviewState = {
   orders: [],
   isLoading: false,
-  error: false,
+  error: null,
   page: 0,
   size: 10,
   totalCount: 0,
@@ -37,7 +39,7 @@ export const OrdersOverviewStore = signalStore(
       pipe(
         tap((request) => patchState(state, {
           isLoading: true,
-          error: false,
+          error: null,
           page: request.pageNumber,
           size: request.pageSize
         })),
@@ -75,7 +77,7 @@ export const OrdersOverviewStore = signalStore(
 
                   patchState(state, {
                     isLoading: false,
-                    error: true,
+                    error: apiErrorKey(err, 'common.state.loadError'),
                   });
                 },
               }),

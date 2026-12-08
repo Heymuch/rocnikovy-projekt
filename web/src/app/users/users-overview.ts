@@ -5,6 +5,7 @@ import {
   DestroyRef,
   inject,
   OnInit,
+  computed,
   signal
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -24,6 +25,8 @@ import {
 import { DaytimeDisplayPipe } from 'src/app/commons/daytime-display.pipe';
 import { PaginatedTableDirective } from 'src/app/commons/directives/paginated-table.directive';
 import { StateMessage } from 'src/app/commons/ui/state-message/state-message';
+
+import { apiErrorKey, globalApiErrorKey } from 'src/app/commons/error/api-error';
 
 import { UserOverview } from './users';
 import { UsersService } from './users.service';
@@ -59,7 +62,9 @@ export class UsersOverview implements OnInit {
   readonly totalCount = signal(0);
 
   readonly isLoading = signal(false);
-  readonly hasError = signal(false);
+  /** Překladový klíč chyby načtení, `null` = bez chyby. */
+  readonly loadError = signal<string | null>(null);
+  readonly hasError = computed(() => this.loadError() !== null);
 
   readonly pendingIds = signal<ReadonlySet<string>>(new Set());
 
@@ -83,7 +88,7 @@ export class UsersOverview implements OnInit {
     const version = ++this.requestVersion;
 
     this.isLoading.set(true);
-    this.hasError.set(false);
+    this.loadError.set(null);
 
     this.service.searchUsers(this.page(), this.size())
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -99,7 +104,7 @@ export class UsersOverview implements OnInit {
           if (version !== this.requestVersion) return;
 
           console.error('Failed to load users', error);
-          this.hasError.set(true);
+          this.loadError.set(apiErrorKey(error, 'common.state.loadError'));
           this.isLoading.set(false);
         },
       });
@@ -151,9 +156,15 @@ export class UsersOverview implements OnInit {
 
           this.removePending(user.id);
 
+          // 401, zablokovaný účet a 5xx už ohlásil apiErrorInterceptor.
+          if (globalApiErrorKey(error)) return;
+
           this.snackBar.open(
             this.translate.instant(
-              'users.messages.updateFailed'
+              apiErrorKey(error, 'users.messages.updateFailed', {
+                400: 'users.messages.cannotBlockSelf',
+                404: 'users.messages.notFound',
+              })
             ),
             undefined,
             { duration: 5000 }

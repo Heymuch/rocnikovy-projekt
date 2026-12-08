@@ -22,6 +22,14 @@
       "firstPage": "První stránka",
       "lastPage": "Poslední stránka",
       "of": "z"
+    },
+    "errors": {
+      "blocked": "Váš účet byl zablokován. Pro odblokování kontaktujte administrátora.",
+      "unauthorized": "Vaše přihlášení vypršelo. Přihlaste se prosím znovu.",
+      "login": "Přihlásit se",
+      "server": "Server je momentálně nedostupný. Zkuste to prosím později.",
+      "network": "Nepodařilo se spojit se serverem. Zkontrolujte připojení k internetu.",
+      "close": "Zavřít"
     }
   },
   "language": {
@@ -68,7 +76,9 @@
     "messages": {
       "blocked": "Uživatel byl zablokován.",
       "unblocked": "Uživatel byl odblokován.",
-      "updateFailed": "Stav uživatele se nepodařilo změnit."
+      "updateFailed": "Stav uživatele se nepodařilo změnit.",
+      "cannotBlockSelf": "Vlastní účet nemůžete zablokovat.",
+      "notFound": "Uživatel nebyl nalezen."
     }
   },
   "home": {
@@ -114,7 +124,10 @@
       "backToForm": "Zpět k úpravám",
       "submit": "Objednat",
       "createError": "Objednávku se nepodařilo vytvořit.",
-      "priceBreakdownTitle": "Kalkulace ceny"
+      "priceBreakdownTitle": "Kalkulace ceny",
+      "conflict": "Objednávku už nelze upravit – mezitím byla potvrzena. Vraťte se na její detail.",
+      "invalidRequest": "Zadané údaje nelze zpracovat. Zkontrolujte stanice – mezi nimi nemusí vést trasa.",
+      "createForbidden": "Objednávky mohou vytvářet jen zákazníci."
     },
     "status": {
       "IN_QUEUE": "Čeká ve frontě",
@@ -179,7 +192,13 @@
       "action": "Zrušit objednávku",
       "inProgress": "Rušení objednávky…",
       "confirm": "Opravdu chcete zrušit tuto objednávku? Tuto akci nelze vrátit zpět.",
-      "error": "Objednávku se nepodařilo zrušit."
+      "error": "Objednávku se nepodařilo zrušit.",
+      "conflict": "Objednávku už nelze zrušit – mezitím byla potvrzena."
+    },
+    "errors": {
+      "notFound": "Objednávka neexistuje nebo už byla zrušena.",
+      "forbidden": "K této objednávce nemáte přístup.",
+      "notEditable": "Objednávku už nelze upravit, protože není ve frontě (mezitím byla potvrzena)."
     }
   },
   "train": {
@@ -215,6 +234,9 @@
     "detail": {
       "infoTitle": "Trasa a parametry vlaku",
       "ordersTitle": "Přiřazené objednávky"
+    },
+    "errors": {
+      "notFound": "Vlak neexistuje."
     }
   },
   "station": {

@@ -15,17 +15,19 @@ import {TrainSetsService} from 'src/app/train-set/train-set.service';
 import {
   transformTrainSetDetailResponse
 } from 'src/app/train-set/train-set.transformer';
+import { apiErrorKey } from 'src/app/commons/error/api-error';
 
 interface TrainDetailState {
   train: TrainSetDetail | null;
   isLoading: boolean;
-  error: boolean;
+  /** Překladový klíč chyby načtení, `null` = bez chyby. */
+  error: string | null;
 }
 
 const initialState: TrainDetailState = {
   train: null,
   isLoading: false,
-  error: false
+  error: null
 };
 
 export const TrainDetailStore = signalStore(
@@ -38,7 +40,7 @@ export const TrainDetailStore = signalStore(
         tap(() => patchState(state, {
           train: null,
           isLoading: true,
-          error: false
+          error: null
         })),
 
         switchMap((id) =>
@@ -60,7 +62,7 @@ export const TrainDetailStore = signalStore(
                 patchState(state, {
                   train: null,
                   isLoading: false,
-                  error: true
+                  error: apiErrorKey(err, 'common.state.loadError', { 404: 'train.errors.notFound' })
                 });
               }
             })

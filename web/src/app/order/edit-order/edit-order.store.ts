@@ -15,18 +15,20 @@ import {
 import { OrderStatus } from 'src/app/order/order-status/order-status';
 import { transformOrderDetailResponse } from 'src/app/order/order.transformer';
 import { withOrderCalculation } from 'src/app/order/order-calculation.feature';
+import { apiErrorKey } from 'src/app/commons/error/api-error';
 
 interface EditOrderState {
   order: OrderDetail | null;
   isLoading: boolean;
-  loadError: boolean;
+  /** Překladový klíč chyby načtení, `null` = bez chyby. */
+  loadError: string | null;
   isSubmitting: boolean;
 }
 
 const initialState: EditOrderState = {
   order: null,
   isLoading: false,
-  loadError: false,
+  loadError: null,
   isSubmitting: false,
 };
 
@@ -47,7 +49,7 @@ export const EditOrderStore = signalStore(
             patchState(state, {
               order: null,
               isLoading: true,
-              loadError: false,
+              loadError: null,
             });
           }),
 
@@ -60,7 +62,9 @@ export const EditOrderStore = signalStore(
                   patchState(state, {
                     order,
                     isLoading: false,
-                    loadError: order.status !== OrderStatus.IN_QUEUE,
+                    loadError: order.status !== OrderStatus.IN_QUEUE
+                      ? 'order.errors.notEditable'
+                      : null,
                   });
                 },
 
@@ -69,7 +73,10 @@ export const EditOrderStore = signalStore(
 
                   patchState(state, {
                     isLoading: false,
-                    loadError: true,
+                    loadError: apiErrorKey(error, 'common.state.loadError', {
+                      403: 'order.errors.forbidden',
+                      404: 'order.errors.notFound',
+                    }),
                   });
                 },
               }),
@@ -106,7 +113,13 @@ export const EditOrderStore = signalStore(
 
                   patchState(state, {
                     isSubmitting: false,
-                    error: 'order.form.updateError',
+                    // 409 = objednávka mezitím přestala být ve frontě (byla potvrzena)
+                    error: apiErrorKey(error, 'order.form.updateError', {
+                      400: 'order.form.invalidRequest',
+                      403: 'order.errors.forbidden',
+                      404: 'order.errors.notFound',
+                      409: 'order.form.conflict',
+                    }),
                   });
                 },
               }),

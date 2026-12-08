@@ -14,6 +14,7 @@ import { provideTranslateService } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 
 import { routes } from './app.routes';
+import { apiErrorInterceptor } from 'src/app/commons/error/api-error.interceptor';
 import { authInterceptor, OidcSecurityService, provideAuth, StsConfigLoader } from 'angular-auth-oidc-client';
 import { authConfigLoaderFactory } from 'src/app/commons/config/auth-config.loader';
 
@@ -68,7 +69,7 @@ export const appConfig: ApplicationConfig = {
     },
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
-    provideHttpClient(withXhr(), withInterceptors([authInterceptor()])),
+    provideHttpClient(withXhr(), withInterceptors([authInterceptor(), apiErrorInterceptor])),
     provideAuth({
       loader: {
         provide: StsConfigLoader,

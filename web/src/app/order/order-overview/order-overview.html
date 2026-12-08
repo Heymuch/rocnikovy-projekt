@@ -4,8 +4,8 @@
   <div appPaginatedTable>
     @if (store.isLoading()) {
       <app-state-message state="loading" />
-    } @else if (store.error()) {
-      <app-state-message state="error" />
+    } @else if (store.error(); as errorKey) {
+      <app-state-message state="error" [message]="errorKey" />
     } @else {
       <app-orders-table [orders]="orders()" [showUser]="auth.isAdmin()" />
     }

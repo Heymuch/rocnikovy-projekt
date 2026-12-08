@@ -17,11 +17,13 @@ import {
 } from 'src/app/train-set/train-set.service';
 
 import {transformTrainSetsResponse} from 'src/app/train-set/train-set.transformer';
+import { apiErrorKey } from 'src/app/commons/error/api-error';
 
 interface TrainsOverviewState {
   trains: TrainSetOverview[];
   isLoading: boolean;
-  error: boolean;
+  /** Překladový klíč chyby načtení, `null` = bez chyby. */
+  error: string | null;
   page: number;
   size: number;
   totalCount: number;
@@ -30,7 +32,7 @@ interface TrainsOverviewState {
 const initialState: TrainsOverviewState = {
   trains: [],
   isLoading: false,
-  error: false,
+  error: null,
   page: 0,
   size: 10,
   totalCount: 0
@@ -45,7 +47,7 @@ export const TrainsOverviewStore = signalStore(
       pipe(
         tap((request) => patchState(state, {
           isLoading: true,
-          error: false,
+          error: null,
           page: request.pageNumber,
           size: request.pageSize
         })),
@@ -72,7 +74,7 @@ export const TrainsOverviewStore = signalStore(
                   trains: [],
                   totalCount: 0,
                   isLoading: false,
-                  error: true
+                  error: apiErrorKey(err, 'common.state.loadError')
                 });
               }
             })

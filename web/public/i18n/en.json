@@ -22,6 +22,14 @@
       "firstPage": "First page",
       "lastPage": "Last page",
       "of": "of"
+    },
+    "errors": {
+      "blocked": "Your account has been blocked. Please contact an administrator.",
+      "unauthorized": "Your session has expired. Please sign in again.",
+      "login": "Sign in",
+      "server": "The server is currently unavailable. Please try again later.",
+      "network": "Could not connect to the server. Check your internet connection.",
+      "close": "Close"
     }
   },
   "language": {
@@ -68,7 +76,9 @@
     "messages": {
       "blocked": "User blocked.",
       "unblocked": "User unblocked.",
-      "updateFailed": "Could not update user status."
+      "updateFailed": "Could not update user status.",
+      "cannotBlockSelf": "You cannot block your own account.",
+      "notFound": "User not found."
     }
   },
   "home": {
@@ -114,7 +124,10 @@
       "backToForm": "Back to editing",
       "submit": "Place order",
       "createError": "The order could not be created.",
-      "priceBreakdownTitle": "Price Breakdown"
+      "priceBreakdownTitle": "Price Breakdown",
+      "conflict": "The order can no longer be edited – it has been confirmed in the meantime. Go back to its detail.",
+      "invalidRequest": "The entered data cannot be processed. Check the stations – there may be no route between them.",
+      "createForbidden": "Only customers can create orders."
     },
     "status": {
       "IN_QUEUE": "In queue",
@@ -179,7 +192,13 @@
       "action": "Cancel order",
       "inProgress": "Cancelling order…",
       "confirm": "Are you sure you want to cancel this order? This action cannot be undone.",
-      "error": "The order could not be cancelled."
+      "error": "The order could not be cancelled.",
+      "conflict": "The order can no longer be cancelled – it has been confirmed in the meantime."
+    },
+    "errors": {
+      "notFound": "The order does not exist or has been cancelled.",
+      "forbidden": "You do not have access to this order.",
+      "notEditable": "The order can no longer be edited because it is not in the queue (it has been confirmed)."
     }
   },
   "train": {
@@ -215,6 +234,9 @@
     "detail": {
       "infoTitle": "Route and train parameters",
       "ordersTitle": "Assigned orders"
+    },
+    "errors": {
+      "notFound": "The train does not exist."
     }
   },
   "station": {

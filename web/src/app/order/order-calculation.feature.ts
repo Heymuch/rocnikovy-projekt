@@ -17,6 +17,7 @@ import {
 } from 'src/app/order/order';
 import { OrdersService } from 'src/app/order/order.service';
 import { transformOrderCalculationResponse } from 'src/app/order/order.transformer';
+import { apiErrorKey } from 'src/app/commons/error/api-error';
 
 export type OrderFormStep = 'form' | 'summary';
 
@@ -66,7 +67,10 @@ export function withOrderCalculation() {
 
                   patchState(state, {
                     isCalculating: false,
-                    error: 'order.form.calculateError',
+                    // 400 = např. mezi stanicemi nevede trasa
+                    error: apiErrorKey(err, 'order.form.calculateError', {
+                      400: 'order.form.invalidRequest',
+                    }),
                   });
                 },
               }),
