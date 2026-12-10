@@ -16,11 +16,12 @@ object TestDatabase {
             .parse("docker.io/pgrouting/pgrouting:18-3.6-4.0.1")
             .asCompatibleSubstituteFor("postgres")
 
-    private const val FLYWAY_USER = "flyway"
-    private const val FLYWAY_PASSWORD = "password"
+    const val FLYWAY_USER = "flyway"
+    const val FLYWAY_PASSWORD = "password"
+
+    val container: PostgreSQLContainer by lazy { startContainer() }
 
     val database: R2dbcDatabase by lazy {
-        val container = startContainer()
         migrate(container)
         connect(container)
     }

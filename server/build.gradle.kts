@@ -49,6 +49,7 @@ dependencies {
 
     testImplementation(libs.kotlin.test)
     testImplementation(libs.testcontainers.postgresql)
+    testImplementation(ktorLibs.server.testHost)
 }
 
 testing {
