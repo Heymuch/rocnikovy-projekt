@@ -46,4 +46,15 @@ dependencies {
     implementation("io.ktor:ktor-server-auth-jwt")
     implementation("io.ktor:ktor-server-status-pages")
     implementation("org.eclipse.angus:jakarta.mail:2.0.3")
+
+    testImplementation(libs.kotlin.test)
+    testImplementation(libs.testcontainers.postgresql)
+}
+
+testing {
+    suites {
+        named<JvmTestSuite>("test") {
+            useJUnitJupiter(libs.versions.junit)
+        }
+    }
 }

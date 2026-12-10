@@ -4,7 +4,7 @@ GRADLE = JAVA_HOME=$(CURDIR)/.jdk $(CURDIR)/gradlew
 
 .PHONY: assemble
 assemble:
-	$(GRADLE) assemble;
+	$(GRADLE) assemble 2>&1 | tee ./logs/gradle/assemble.log;
 
 .PHONY: run
 run:
@@ -13,3 +13,7 @@ run:
 .PHONY: format
 format:
 	$(GRADLE) ktlintFormat;
+
+.PHONY: check
+check:
+	$(GRADLE) check 2>&1 | tee ./logs/gradle/check.log;
