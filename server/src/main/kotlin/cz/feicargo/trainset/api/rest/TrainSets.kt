@@ -24,5 +24,7 @@ class TrainSets {
 
     @Serializable
     @Resource("/assemble")
-    class Assemble(val parent: TrainSets = TrainSets())
+    class Assemble(
+        val parent: TrainSets = TrainSets(),
+    )
 }

@@ -21,10 +21,9 @@ class WagonExposedRepository : WagonRepository {
             .toList()
     }
 
-    override suspend fun findByName(name: String): Wagon? {
-        return selectQuery()
+    override suspend fun findByName(name: String): Wagon? =
+        selectQuery()
             .where { WagonTable.name eq name }
             .map(ResultRow::toWagon)
             .singleOrNull()
-    }
 }

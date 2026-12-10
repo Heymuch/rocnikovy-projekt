@@ -9,8 +9,9 @@ object RailwayNodeTable : UuidTable("railway_nodes") {
     val longitude = double("longitude")
 }
 
-fun ResultRow.toRailwayNode() = RailwayNode(
-    id = this[RailwayNodeTable.id].value.let(RailwayNode::Id),
-    latitude = this[RailwayNodeTable.latitude],
-    longitude = this[RailwayNodeTable.longitude],
-)
+fun ResultRow.toRailwayNode() =
+    RailwayNode(
+        id = this[RailwayNodeTable.id].value.let(RailwayNode::Id),
+        latitude = this[RailwayNodeTable.latitude],
+        longitude = this[RailwayNodeTable.longitude],
+    )

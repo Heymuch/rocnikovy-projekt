@@ -22,7 +22,6 @@ class CreateOrderUseCase(
     private val emailNotificationService: EmailNotificationService,
     private val transactionManager: TransactionManager,
 ) : UseCase<CreateOrderUseCase.Context, CreateOrderUseCase.Result> {
-
     data class Context(
         val userId: Uuid,
         val input: OrderInput,
@@ -39,30 +38,32 @@ class CreateOrderUseCase(
 
         val calculation = orderCalculationService.calculate(input)
         val orderId = Uuid.random()
-        val newOrder = Order(
-            id = Order.Id(orderId),
-            userId = context.userId,
-            trainSetId = null,
-            name = input.name,
-            status = OrderStatus.IN_QUEUE,
-            code = "ORD-${orderId.toString().substring(0, 8).uppercase()}",
-            totalPrice = BigDecimal.ZERO,
-            locomotivePrice = BigDecimal.ZERO,
-            loadDate = null,
-            unloadDate = null,
-            preferredDeparture = input.preferredDeparture,
-            preferredArrival = input.preferredArrival,
-            route = null,
-            cargo = null,
-        ).withInput(input, calculation)
+        val newOrder =
+            Order(
+                id = Order.Id(orderId),
+                userId = context.userId,
+                trainSetId = null,
+                name = input.name,
+                status = OrderStatus.IN_QUEUE,
+                code = "ORD-${orderId.toString().substring(0, 8).uppercase()}",
+                totalPrice = BigDecimal.ZERO,
+                locomotivePrice = BigDecimal.ZERO,
+                loadDate = null,
+                unloadDate = null,
+                preferredDeparture = input.preferredDeparture,
+                preferredArrival = input.preferredArrival,
+                route = null,
+                cargo = null,
+            ).withInput(input, calculation)
 
-        val (createdOrder, user, stationNames) = transactionManager.newTransaction {
-            Triple(
-                orderRepository.create(newOrder),
-                userRepository.select(listOf(User.Id(context.userId))).firstOrNull(),
-                stationRepository.selectNames(listOf(input.stationFrom, input.stationTo)),
-            )
-        }
+        val (createdOrder, user, stationNames) =
+            transactionManager.newTransaction {
+                Triple(
+                    orderRepository.create(newOrder),
+                    userRepository.select(listOf(User.Id(context.userId))).firstOrNull(),
+                    stationRepository.selectNames(listOf(input.stationFrom, input.stationTo)),
+                )
+            }
 
         user?.let {
             emailNotificationService.sendOrderCreated(

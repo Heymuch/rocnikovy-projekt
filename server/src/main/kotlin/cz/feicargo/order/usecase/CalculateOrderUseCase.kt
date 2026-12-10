@@ -1,5 +1,6 @@
 package cz.feicargo.order.usecase
 
+import cz.feicargo.cargotype.entity.CargoType
 import cz.feicargo.commons.persistence.TransactionManager
 import cz.feicargo.commons.usecase.Include
 import cz.feicargo.commons.usecase.UseCase
@@ -14,11 +15,10 @@ class CalculateOrderUseCase(
     private val railwayNodeRepository: RailwayNodeRepository,
     private val transactionManager: TransactionManager,
 ) : UseCase<CalculateOrderUseCase.Context, CalculateOrderUseCase.Result> {
-
     data class Context(
         val stationFrom: Uuid,
         val stationTo: Uuid,
-        val cargoTypeId: Long,
+        val cargoTypeId: CargoType.Id,
         val volume: Double,
         val weight: Double,
         val includes: Set<Include>,
@@ -30,21 +30,23 @@ class CalculateOrderUseCase(
     ) : UseCase.Result
 
     override suspend fun invoke(context: Context): Result {
-        val calculation = orderCalculationService.calculate(
-            stationFrom = context.stationFrom,
-            stationTo = context.stationTo,
-            cargoTypeId = context.cargoTypeId,
-            volume = context.volume,
-            weight = context.weight,
-        )
+        val calculation =
+            orderCalculationService.calculate(
+                stationFrom = context.stationFrom,
+                stationTo = context.stationTo,
+                cargoTypeId = context.cargoTypeId,
+                volume = context.volume,
+                weight = context.weight,
+            )
 
-        val railwayNodes = if (Include.RAILWAY_NODE in context.includes) {
-            transactionManager.newTransaction {
-                railwayNodeRepository.selectByIds(calculation.routeNodes.distinct())
+        val railwayNodes =
+            if (Include.RAILWAY_NODE in context.includes) {
+                transactionManager.newTransaction {
+                    railwayNodeRepository.selectByIds(calculation.routeNodes.distinct())
+                }
+            } else {
+                null
             }
-        } else {
-            null
-        }
 
         return Result(calculation, railwayNodes)
     }

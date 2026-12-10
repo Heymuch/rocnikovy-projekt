@@ -30,12 +30,13 @@ class SearchTrainSetsUseCase(
         transactionManager.newTransaction {
             val (trainSets, totalCount) = repository.search(context.pageRequest.page, context.pageRequest.size)
 
-            val stations = if (Include.STATION in context.includes && trainSets.isNotEmpty()) {
-                val stationIds = trainSets.flatMap { listOf(it.stationFrom, it.stationTo) }.distinct()
-                stationRepository.selectByIds(stationIds.map { Station.Id(it) })
-            } else {
-                null
-            }
+            val stations =
+                if (Include.STATION in context.includes && trainSets.isNotEmpty()) {
+                    val stationIds = trainSets.flatMap { listOf(it.stationFrom, it.stationTo) }.distinct()
+                    stationRepository.selectByIds(stationIds.map { Station.Id(it) })
+                } else {
+                    null
+                }
 
             Result(Page(trainSets, context.pageRequest, totalCount), stations)
         }

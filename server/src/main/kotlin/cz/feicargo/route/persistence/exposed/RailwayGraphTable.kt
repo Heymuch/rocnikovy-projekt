@@ -12,8 +12,9 @@ object RailwayGraphTable : Table("railway_graph") {
     override val primaryKey = PrimaryKey(nodeAId, nodeBId)
 }
 
-fun ResultRow.toRailwayEdge() = RailwayEdge(
-    nodeAId = this[RailwayGraphTable.nodeAId],
-    nodeBId = this[RailwayGraphTable.nodeBId],
-    distanceMeters = this[RailwayGraphTable.distance],
-)
+fun ResultRow.toRailwayEdge() =
+    RailwayEdge(
+        nodeAId = this[RailwayGraphTable.nodeAId],
+        nodeBId = this[RailwayGraphTable.nodeBId],
+        distanceMeters = this[RailwayGraphTable.distance],
+    )

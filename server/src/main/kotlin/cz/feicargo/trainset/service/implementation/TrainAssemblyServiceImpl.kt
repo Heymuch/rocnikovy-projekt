@@ -39,7 +39,6 @@ class TrainAssemblyServiceImpl(
     private val emailNotificationService: EmailNotificationService,
     private val transactionManager: TransactionManager,
 ) : TrainAssemblyService {
-
     companion object {
         private const val CAPACITY_UTILIZATION_THRESHOLD = 0.70
         private const val URGENT_DEPARTURE_HOURS = 72L
@@ -89,188 +88,196 @@ class TrainAssemblyServiceImpl(
     }
 
     override suspend fun assembleTrains(): TrainAssemblyResult {
-        val (result, pendingEmails) = transactionManager.newTransaction {
-            val now = Instant.now()
-            val urgentThreshold = now.plus(URGENT_DEPARTURE_HOURS, ChronoUnit.HOURS)
-            val notBefore = now.plus(LOAD_HOURS_BEFORE_DEPARTURE, ChronoUnit.HOURS)
+        val (result, pendingEmails) =
+            transactionManager.newTransaction {
+                val now = Instant.now()
+                val urgentThreshold = now.plus(URGENT_DEPARTURE_HOURS, ChronoUnit.HOURS)
+                val notBefore = now.plus(LOAD_HOURS_BEFORE_DEPARTURE, ChronoUnit.HOURS)
 
-            val queuedOrders = orderRepository.findByStatus(OrderStatus.IN_QUEUE, forUpdate = true)
-            val locomotives = locomotiveRepository.selectAll().sortedBy { it.fixedRentPrice }
-            val wagonIds = queuedOrders.mapNotNull { it.cargo?.wagonId }.distinct()
-            val wagonsById = wagonRepository.selectByIds(wagonIds).associateBy { it.id.value }
+                val queuedOrders = orderRepository.findByStatus(OrderStatus.IN_QUEUE, forUpdate = true)
+                val locomotives = locomotiveRepository.selectAll().sortedBy { it.fixedRentPrice }
+                val wagonIds = queuedOrders.mapNotNull { it.cargo?.wagonId }.distinct()
+                val wagonsById = wagonRepository.selectByIds(wagonIds).associateBy { it.id.value }
 
-            if (queuedOrders.isEmpty() || locomotives.isEmpty()) {
-                return@newTransaction TrainAssemblyResult(0, 0, emptyList()) to emptyList<PendingEmail>()
-            }
-
-            // Hromadné načítání
-            val userIds = queuedOrders.map { User.Id(it.userId) }.distinct()
-            val usersById = userRepository.select(userIds).associateBy { it.id.value }
-
-            val stationNames = stationRepository.selectNames(
-                queuedOrders.mapNotNull { it.route }.flatMap { listOf(it.stationFrom, it.stationTo) },
-            )
-
-            val maxLocomotiveCapacity = locomotives.maxOf { it.maxTowingWeight }
-
-            val ordersByRoute = queuedOrders.mapNotNull { order ->
-                val routeNodes = order.route?.route ?: return@mapNotNull null
-                val cargo = order.cargo ?: return@mapNotNull null
-                val wagon = wagonsById[cargo.wagonId] ?: return@mapNotNull null
-                if (routeNodes.size < 2) return@mapNotNull null
-
-                val grossWeight = cargo.weight + (cargo.wagonCount * wagon.tareWeight)
-                CandidateOrder(order = order, routeNodes = routeNodes, grossWeight = grossWeight)
-            }.groupBy { it.routeNodes }
-
-            val createdCodes = mutableListOf<String>()
-            val emailsToSend = mutableListOf<PendingEmail>()
-            var assignedOrdersCount = 0
-            var unfulfillableOrdersCount = 0
-
-            for ((routeNodes, routeOrders) in ordersByRoute) {
-                val pool = routeOrders.sortedBy { it.order.preferredDeparture }.toMutableList()
-                val routeLengthKm = routeService.calculateRouteLengthKm(routeNodes)
-                val travelDuration = estimateTravelDuration(routeLengthKm)
-
-                while (pool.isNotEmpty()) {
-                    val seed = pool.removeAt(0)
-                    val seedEarliestDeparture = maxOf(seed.order.preferredDeparture, notBefore)
-                    val seedLatestDeparture = seed.order.preferredArrival.minus(travelDuration)
-
-                    val expirationReason = expirationReasonOf(
-                        seed = seed,
-                        earliestDeparture = seedEarliestDeparture,
-                        latestDeparture = seedLatestDeparture,
-                        maxLocomotiveCapacity = maxLocomotiveCapacity,
-                    )
-                    if (expirationReason != null) {
-                        orderRepository.updateStatus(seed.order.id.value, OrderStatus.EXPIRED, now)
-                        unfulfillableOrdersCount++
-
-                        usersById[seed.order.userId]?.let { user ->
-                            emailsToSend.add(
-                                PendingEmail.Expired(
-                                    user = user,
-                                    order = seed.order,
-                                    stationFromName = stationNames[seed.order.route?.stationFrom ?: routeNodes.first()],
-                                    stationToName = stationNames[seed.order.route?.stationTo ?: routeNodes.last()],
-                                    reason = expirationReason,
-                                ),
-                            )
-                        }
-                        continue
-                    }
-
-                    val draft = GroupDraft(
-                        items = mutableListOf(seed),
-                        grossWeight = seed.grossWeight,
-                        earliestDeparture = seedEarliestDeparture,
-                        latestDeparture = seedLatestDeparture,
-                        travelDuration = travelDuration,
-                    )
-
-                    val iter = pool.iterator()
-                    while (iter.hasNext()) {
-                        val candidate = iter.next()
-                        val combinedWeight = draft.grossWeight + candidate.grossWeight
-                        if (combinedWeight > maxLocomotiveCapacity) continue
-
-                        val candidateEarliestDeparture = maxOf(candidate.order.preferredDeparture, notBefore)
-                        val candidateLatestDeparture = candidate.order.preferredArrival.minus(draft.travelDuration)
-                        val nextEarliest = maxOf(draft.earliestDeparture, candidateEarliestDeparture)
-                        val nextLatest = minOf(draft.latestDeparture, candidateLatestDeparture)
-
-                        if (nextEarliest.isAfter(nextLatest)) continue
-
-                        draft.items.add(candidate)
-                        draft.grossWeight = combinedWeight
-                        draft.earliestDeparture = nextEarliest
-                        draft.latestDeparture = nextLatest
-                        iter.remove()
-                    }
-
-                    val utilization = draft.grossWeight / maxLocomotiveCapacity
-                    val isCapacityMet = utilization >= CAPACITY_UTILIZATION_THRESHOLD
-                    val isUrgent = draft.items.any { !it.order.preferredDeparture.isAfter(urgentThreshold) }
-
-                    if (!isCapacityMet && !isUrgent) {
-                        if (draft.items.size > 1) {
-                            pool.addAll(draft.items.drop(1))
-                            pool.sortBy { it.order.preferredDeparture }
-                        }
-                        continue
-                    }
-
-                    val locomotive = selectCheapestLocomotive(locomotives, draft.grossWeight) ?: continue
-
-                    val departureDate = draft.earliestDeparture
-                    val arrivalDate = departureDate.plus(draft.travelDuration)
-                    val expirationDate = arrivalDate.plus(UNLOAD_HOURS_AFTER_ARRIVAL, ChronoUnit.HOURS)
-                    val loadDate = departureDate.minus(LOAD_HOURS_BEFORE_DEPARTURE, ChronoUnit.HOURS)
-                    val unloadDate = arrivalDate.plus(UNLOAD_HOURS_AFTER_ARRIVAL, ChronoUnit.HOURS)
-
-                    val trainSetId = Uuid.random()
-                    val trainCode = "TRAIN-${LocalDate.now().year}-${trainSetId.toString().substring(0, 6).uppercase()}"
-
-                    val newTrainSet = TrainSet(
-                        id = TrainSet.Id(trainSetId),
-                        code = trainCode,
-                        locomotiveId = locomotive.id.value,
-                        stationFrom = routeNodes.first(),
-                        stationTo = routeNodes.last(),
-                        departureDate = departureDate,
-                        arrivalDate = arrivalDate,
-                        expirationDate = expirationDate,
-                    )
-
-                    val newLocomotivePrice = BigDecimal
-                        .valueOf(locomotive.fixedRentPrice)
-                        .divide(BigDecimal.valueOf(draft.items.size.toLong()), 2, RoundingMode.HALF_UP)
-
-                    trainSetRepository.create(newTrainSet)
-
-                    draft.items.forEach { item ->
-                        val newTotalPrice = (item.order.totalPrice - item.order.locomotivePrice) + newLocomotivePrice
-
-                        orderRepository.assignToTrainSet(
-                            orderId = item.order.id.value,
-                            trainSetId = trainSetId,
-                            status = OrderStatus.CONFIRMED,
-                            totalPrice = newTotalPrice,
-                            locomotivePrice = newLocomotivePrice,
-                            loadDate = loadDate,
-                            unloadDate = unloadDate,
-                        )
-
-                        usersById[item.order.userId]?.let { user ->
-                            emailsToSend.add(
-                                PendingEmail.Confirmed(
-                                    user = user,
-                                    order = item.order,
-                                    stationFromName = stationNames[item.order.route?.stationFrom ?: routeNodes.first()],
-                                    stationToName = stationNames[item.order.route?.stationTo ?: routeNodes.last()],
-                                    trainSet = newTrainSet,
-                                    finalTotalPrice = newTotalPrice,
-                                    loadDate = loadDate,
-                                    unloadDate = unloadDate,
-                                ),
-                            )
-                        }
-                    }
-
-                    createdCodes.add(trainCode)
-                    assignedOrdersCount += draft.items.size
+                if (queuedOrders.isEmpty() || locomotives.isEmpty()) {
+                    return@newTransaction TrainAssemblyResult(0, 0, emptyList()) to emptyList<PendingEmail>()
                 }
-            }
 
-            TrainAssemblyResult(
-                createdTrainSetsCount = createdCodes.size,
-                assignedOrdersCount = assignedOrdersCount,
-                createdTrainSetCodes = createdCodes,
-                unfulfillableOrdersCount = unfulfillableOrdersCount,
-            ) to emailsToSend
-        }
+                // Hromadné načítání
+                val userIds = queuedOrders.map { User.Id(it.userId) }.distinct()
+                val usersById = userRepository.select(userIds).associateBy { it.id.value }
+
+                val stationNames =
+                    stationRepository.selectNames(
+                        queuedOrders.mapNotNull { it.route }.flatMap { listOf(it.stationFrom, it.stationTo) },
+                    )
+
+                val maxLocomotiveCapacity = locomotives.maxOf { it.maxTowingWeight }
+
+                val ordersByRoute =
+                    queuedOrders
+                        .mapNotNull { order ->
+                            val routeNodes = order.route?.route ?: return@mapNotNull null
+                            val cargo = order.cargo ?: return@mapNotNull null
+                            val wagon = wagonsById[cargo.wagonId] ?: return@mapNotNull null
+                            if (routeNodes.size < 2) return@mapNotNull null
+
+                            val grossWeight = cargo.weight + (cargo.wagonCount * wagon.tareWeight)
+                            CandidateOrder(order = order, routeNodes = routeNodes, grossWeight = grossWeight)
+                        }.groupBy { it.routeNodes }
+
+                val createdCodes = mutableListOf<String>()
+                val emailsToSend = mutableListOf<PendingEmail>()
+                var assignedOrdersCount = 0
+                var unfulfillableOrdersCount = 0
+
+                for ((routeNodes, routeOrders) in ordersByRoute) {
+                    val pool = routeOrders.sortedBy { it.order.preferredDeparture }.toMutableList()
+                    val routeLengthKm = routeService.calculateRouteLengthKm(routeNodes)
+                    val travelDuration = estimateTravelDuration(routeLengthKm)
+
+                    while (pool.isNotEmpty()) {
+                        val seed = pool.removeAt(0)
+                        val seedEarliestDeparture = maxOf(seed.order.preferredDeparture, notBefore)
+                        val seedLatestDeparture = seed.order.preferredArrival.minus(travelDuration)
+
+                        val expirationReason =
+                            expirationReasonOf(
+                                seed = seed,
+                                earliestDeparture = seedEarliestDeparture,
+                                latestDeparture = seedLatestDeparture,
+                                maxLocomotiveCapacity = maxLocomotiveCapacity,
+                            )
+                        if (expirationReason != null) {
+                            orderRepository.updateStatus(seed.order.id.value, OrderStatus.EXPIRED, now)
+                            unfulfillableOrdersCount++
+
+                            usersById[seed.order.userId]?.let { user ->
+                                emailsToSend.add(
+                                    PendingEmail.Expired(
+                                        user = user,
+                                        order = seed.order,
+                                        stationFromName = stationNames[seed.order.route?.stationFrom ?: routeNodes.first()],
+                                        stationToName = stationNames[seed.order.route?.stationTo ?: routeNodes.last()],
+                                        reason = expirationReason,
+                                    ),
+                                )
+                            }
+                            continue
+                        }
+
+                        val draft =
+                            GroupDraft(
+                                items = mutableListOf(seed),
+                                grossWeight = seed.grossWeight,
+                                earliestDeparture = seedEarliestDeparture,
+                                latestDeparture = seedLatestDeparture,
+                                travelDuration = travelDuration,
+                            )
+
+                        val iter = pool.iterator()
+                        while (iter.hasNext()) {
+                            val candidate = iter.next()
+                            val combinedWeight = draft.grossWeight + candidate.grossWeight
+                            if (combinedWeight > maxLocomotiveCapacity) continue
+
+                            val candidateEarliestDeparture = maxOf(candidate.order.preferredDeparture, notBefore)
+                            val candidateLatestDeparture = candidate.order.preferredArrival.minus(draft.travelDuration)
+                            val nextEarliest = maxOf(draft.earliestDeparture, candidateEarliestDeparture)
+                            val nextLatest = minOf(draft.latestDeparture, candidateLatestDeparture)
+
+                            if (nextEarliest.isAfter(nextLatest)) continue
+
+                            draft.items.add(candidate)
+                            draft.grossWeight = combinedWeight
+                            draft.earliestDeparture = nextEarliest
+                            draft.latestDeparture = nextLatest
+                            iter.remove()
+                        }
+
+                        val utilization = draft.grossWeight / maxLocomotiveCapacity
+                        val isCapacityMet = utilization >= CAPACITY_UTILIZATION_THRESHOLD
+                        val isUrgent = draft.items.any { !it.order.preferredDeparture.isAfter(urgentThreshold) }
+
+                        if (!isCapacityMet && !isUrgent) {
+                            if (draft.items.size > 1) {
+                                pool.addAll(draft.items.drop(1))
+                                pool.sortBy { it.order.preferredDeparture }
+                            }
+                            continue
+                        }
+
+                        val locomotive = selectCheapestLocomotive(locomotives, draft.grossWeight) ?: continue
+
+                        val departureDate = draft.earliestDeparture
+                        val arrivalDate = departureDate.plus(draft.travelDuration)
+                        val expirationDate = arrivalDate.plus(UNLOAD_HOURS_AFTER_ARRIVAL, ChronoUnit.HOURS)
+                        val loadDate = departureDate.minus(LOAD_HOURS_BEFORE_DEPARTURE, ChronoUnit.HOURS)
+                        val unloadDate = arrivalDate.plus(UNLOAD_HOURS_AFTER_ARRIVAL, ChronoUnit.HOURS)
+
+                        val trainSetId = Uuid.random()
+                        val trainCode = "TRAIN-${LocalDate.now().year}-${trainSetId.toString().substring(0, 6).uppercase()}"
+
+                        val newTrainSet =
+                            TrainSet(
+                                id = TrainSet.Id(trainSetId),
+                                code = trainCode,
+                                locomotiveId = locomotive.id.value,
+                                stationFrom = routeNodes.first(),
+                                stationTo = routeNodes.last(),
+                                departureDate = departureDate,
+                                arrivalDate = arrivalDate,
+                                expirationDate = expirationDate,
+                            )
+
+                        val newLocomotivePrice =
+                            BigDecimal
+                                .valueOf(locomotive.fixedRentPrice)
+                                .divide(BigDecimal.valueOf(draft.items.size.toLong()), 2, RoundingMode.HALF_UP)
+
+                        trainSetRepository.create(newTrainSet)
+
+                        draft.items.forEach { item ->
+                            val newTotalPrice = (item.order.totalPrice - item.order.locomotivePrice) + newLocomotivePrice
+
+                            orderRepository.assignToTrainSet(
+                                orderId = item.order.id.value,
+                                trainSetId = trainSetId,
+                                status = OrderStatus.CONFIRMED,
+                                totalPrice = newTotalPrice,
+                                locomotivePrice = newLocomotivePrice,
+                                loadDate = loadDate,
+                                unloadDate = unloadDate,
+                            )
+
+                            usersById[item.order.userId]?.let { user ->
+                                emailsToSend.add(
+                                    PendingEmail.Confirmed(
+                                        user = user,
+                                        order = item.order,
+                                        stationFromName = stationNames[item.order.route?.stationFrom ?: routeNodes.first()],
+                                        stationToName = stationNames[item.order.route?.stationTo ?: routeNodes.last()],
+                                        trainSet = newTrainSet,
+                                        finalTotalPrice = newTotalPrice,
+                                        loadDate = loadDate,
+                                        unloadDate = unloadDate,
+                                    ),
+                                )
+                            }
+                        }
+
+                        createdCodes.add(trainCode)
+                        assignedOrdersCount += draft.items.size
+                    }
+                }
+
+                TrainAssemblyResult(
+                    createdTrainSetsCount = createdCodes.size,
+                    assignedOrdersCount = assignedOrdersCount,
+                    createdTrainSetCodes = createdCodes,
+                    unfulfillableOrdersCount = unfulfillableOrdersCount,
+                ) to emailsToSend
+            }
 
         pendingEmails.forEach(::send)
 
@@ -292,29 +299,33 @@ class TrainAssemblyServiceImpl(
 
     private fun send(email: PendingEmail) {
         when (email) {
-            is PendingEmail.Confirmed -> emailNotificationService.sendOrderConfirmed(
-                user = email.user,
-                order = email.order,
-                trainSet = email.trainSet,
-                stationFromName = email.stationFromName,
-                stationToName = email.stationToName,
-                finalTotalPrice = email.finalTotalPrice,
-                loadDate = email.loadDate,
-                unloadDate = email.unloadDate,
-            )
+            is PendingEmail.Confirmed ->
+                emailNotificationService.sendOrderConfirmed(
+                    user = email.user,
+                    order = email.order,
+                    trainSet = email.trainSet,
+                    stationFromName = email.stationFromName,
+                    stationToName = email.stationToName,
+                    finalTotalPrice = email.finalTotalPrice,
+                    loadDate = email.loadDate,
+                    unloadDate = email.unloadDate,
+                )
 
-            is PendingEmail.Expired -> emailNotificationService.sendOrderExpired(
-                user = email.user,
-                order = email.order,
-                stationFromName = email.stationFromName,
-                stationToName = email.stationToName,
-                reason = email.reason,
-            )
+            is PendingEmail.Expired ->
+                emailNotificationService.sendOrderExpired(
+                    user = email.user,
+                    order = email.order,
+                    stationFromName = email.stationFromName,
+                    stationToName = email.stationToName,
+                    reason = email.reason,
+                )
         }
     }
 
-    private fun selectCheapestLocomotive(locomotives: List<Locomotive>, grossWeight: Double): Locomotive? =
-        locomotives.firstOrNull { it.maxTowingWeight >= grossWeight }
+    private fun selectCheapestLocomotive(
+        locomotives: List<Locomotive>,
+        grossWeight: Double,
+    ): Locomotive? = locomotives.firstOrNull { it.maxTowingWeight >= grossWeight }
 
     private fun estimateTravelDuration(routeLengthKm: Double): Duration {
         val travelMinutes = ceil((routeLengthKm / AVERAGE_FREIGHT_SPEED_KMH) * 60.0).toLong().coerceAtLeast(30L)

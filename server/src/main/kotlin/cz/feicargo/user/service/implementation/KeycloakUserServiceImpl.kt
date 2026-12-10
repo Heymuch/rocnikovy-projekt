@@ -37,7 +37,6 @@ class KeycloakUserServiceImpl(
     private val config: KeycloakAdminConfig,
 ) : KeycloakUserService,
     AutoCloseable {
-
     private companion object {
         const val REQUEST_TIMEOUT_MILLIS = 10_000L
         const val CONNECT_TIMEOUT_MILLIS = 5_000L
@@ -49,15 +48,16 @@ class KeycloakUserServiceImpl(
 
     private val logger = LoggerFactory.getLogger(KeycloakUserServiceImpl::class.java)
 
-    private val client = HttpClient(CIO) {
-        install(ContentNegotiation) {
-            json(Json { ignoreUnknownKeys = true })
+    private val client =
+        HttpClient(CIO) {
+            install(ContentNegotiation) {
+                json(Json { ignoreUnknownKeys = true })
+            }
+            install(HttpTimeout) {
+                requestTimeoutMillis = REQUEST_TIMEOUT_MILLIS
+                connectTimeoutMillis = CONNECT_TIMEOUT_MILLIS
+            }
         }
-        install(HttpTimeout) {
-            requestTimeoutMillis = REQUEST_TIMEOUT_MILLIS
-            connectTimeoutMillis = CONNECT_TIMEOUT_MILLIS
-        }
-    }
 
     private val tokenMutex = Mutex()
     private var cachedToken: CachedToken? = null
@@ -86,14 +86,18 @@ class KeycloakUserServiceImpl(
         val enabled: Boolean = true,
     )
 
-    override suspend fun setUserEnabled(userId: Uuid, enabled: Boolean): Boolean {
-        val response = adminRequest { token ->
-            client.put("${config.adminUsersUrl}/$userId") {
-                bearerAuth(token)
-                contentType(ContentType.Application.Json)
-                setBody(KeycloakUserUpdateRequest(enabled = enabled))
+    override suspend fun setUserEnabled(
+        userId: Uuid,
+        enabled: Boolean,
+    ): Boolean {
+        val response =
+            adminRequest { token ->
+                client.put("${config.adminUsersUrl}/$userId") {
+                    bearerAuth(token)
+                    contentType(ContentType.Application.Json)
+                    setBody(KeycloakUserUpdateRequest(enabled = enabled))
+                }
             }
-        }
 
         if (response.status == HttpStatusCode.NotFound) return false
         response.ensureSuccess("update user $userId")
@@ -102,9 +106,10 @@ class KeycloakUserServiceImpl(
 
     override suspend fun logoutUser(userId: Uuid) {
         try {
-            val response = adminRequest { token ->
-                client.post("${config.adminUsersUrl}/$userId/logout") { bearerAuth(token) }
-            }
+            val response =
+                adminRequest { token ->
+                    client.post("${config.adminUsersUrl}/$userId/logout") { bearerAuth(token) }
+                }
             if (!response.status.isSuccess()) {
                 logger.warn("Keycloak logout of user {} returned HTTP {}", userId, response.status.value)
             }
@@ -118,14 +123,15 @@ class KeycloakUserServiceImpl(
         var first = 0
 
         while (true) {
-            val response = adminRequest { token ->
-                client.get(config.adminUsersUrl) {
-                    bearerAuth(token)
-                    parameter("briefRepresentation", true)
-                    parameter("first", first)
-                    parameter("max", USERS_PAGE_SIZE)
+            val response =
+                adminRequest { token ->
+                    client.get(config.adminUsersUrl) {
+                        bearerAuth(token)
+                        parameter("briefRepresentation", true)
+                        parameter("first", first)
+                        parameter("max", USERS_PAGE_SIZE)
+                    }
                 }
-            }
             response.ensureSuccess("list users")
 
             val page = wrap("read users list") { response.body<List<KeycloakUserBrief>>() }
@@ -168,16 +174,18 @@ class KeycloakUserServiceImpl(
     }
 
     private suspend fun fetchServiceAccessToken(): CachedToken {
-        val response = wrap("obtain service token") {
-            client.submitForm(
-                url = config.tokenUrl,
-                formParameters = parameters {
-                    append("grant_type", "client_credentials")
-                    append("client_id", config.clientId)
-                    append("client_secret", config.clientSecret)
-                },
-            )
-        }
+        val response =
+            wrap("obtain service token") {
+                client.submitForm(
+                    url = config.tokenUrl,
+                    formParameters =
+                        parameters {
+                            append("grant_type", "client_credentials")
+                            append("client_id", config.clientId)
+                            append("client_secret", config.clientSecret)
+                        },
+                )
+            }
         response.ensureSuccess("obtain service token")
 
         val token = wrap("read service token") { response.body<TokenResponse>() }
@@ -192,7 +200,10 @@ class KeycloakUserServiceImpl(
     }
 
     // Síťové chyby a timeouty převádíme na KeycloakException, zrušení korutiny propouštíme dál
-    private suspend fun <T> wrap(action: String, block: suspend () -> T): T =
+    private suspend fun <T> wrap(
+        action: String,
+        block: suspend () -> T,
+    ): T =
         try {
             block()
         } catch (e: CancellationException) {

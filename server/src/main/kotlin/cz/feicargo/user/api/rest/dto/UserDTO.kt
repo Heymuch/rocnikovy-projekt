@@ -14,5 +14,5 @@ fun User.toDTO() =
     UserDTO(
         id = this.id.value.toString(),
         name = this.name.value,
-        email = this.email.value    ,
+        email = this.email.value,
     )

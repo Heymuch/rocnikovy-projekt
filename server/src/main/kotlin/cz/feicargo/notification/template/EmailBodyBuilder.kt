@@ -14,14 +14,16 @@ class EmailBodyBuilder(
     }
 
     /** Odrážkový seznam; položky `null` se vynechají. */
-    fun list(title: String?, vararg items: String?) {
+    fun list(
+        title: String?,
+        vararg items: String?,
+    ) {
         val lines = items.filterNotNull().map { "- $it" }
         if (lines.isEmpty()) return
         blocks += (listOfNotNull(title) + lines).joinToString("\n")
     }
 
-    fun build(): String =
-        (listOf("Dobrý den, $recipientName,") + blocks + SIGNATURE).joinToString("\n\n")
+    fun build(): String = (listOf("Dobrý den, $recipientName,") + blocks + SIGNATURE).joinToString("\n\n")
 
     private companion object {
         const val SIGNATURE = "S pozdravem,\nTým FEICargo"

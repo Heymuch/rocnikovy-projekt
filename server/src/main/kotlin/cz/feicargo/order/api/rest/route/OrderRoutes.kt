@@ -42,12 +42,13 @@ object OrderRoutes {
                 val effectiveUserId = if (user.isAdmin) requestedUserId else user.id
 
                 with(application.dependencies.resolve<SearchOrdersRestController>()) {
-                    SearchOrdersRestController.Context(
-                        call = call,
-                        pageRequest = PageRequest(request.page, request.size),
-                        userId = effectiveUserId,
-                        includes = call.requestedIncludes(),
-                    ).use()
+                    SearchOrdersRestController
+                        .Context(
+                            call = call,
+                            pageRequest = PageRequest(request.page, request.size),
+                            userId = effectiveUserId,
+                            includes = call.requestedIncludes(),
+                        ).use()
                 }
             }.describe {
                 summary = "Overview for orders with pagination and optional user filter"
@@ -73,13 +74,14 @@ object OrderRoutes {
                 val user = call.authenticatedUser()
 
                 with(application.dependencies.resolve<GetOrderDetailRestController>()) {
-                    GetOrderDetailRestController.Context(
-                        call = call,
-                        orderId = Uuid.parse(request.id),
-                        userId = user.id,
-                        isAdmin = user.isAdmin,
-                        includes = call.requestedIncludes(),
-                    ).use()
+                    GetOrderDetailRestController
+                        .Context(
+                            call = call,
+                            orderId = Uuid.parse(request.id),
+                            userId = user.id,
+                            isAdmin = user.isAdmin,
+                            includes = call.requestedIncludes(),
+                        ).use()
                 }
             }.describe {
                 summary = "Detail of an order"

@@ -49,13 +49,13 @@ fun DependencyRegistry.controllers() {
     provide<GetOrderDetailRestController> {
         GetOrderDetailRestController(
             useCase = resolve(),
-            )
+        )
     }
 
     provide<CreateOrderRestController> {
         CreateOrderRestController(
             useCase = resolve(),
-            )
+        )
     }
 
     provide<CalculateOrderRestController> {

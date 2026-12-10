@@ -18,17 +18,17 @@ class CargoTypeExposedRepository : CargoTypeRepository {
             .map(ResultRow::toCargoType)
             .toList()
 
-    override suspend fun findById(id: Long): CargoType? {
-        return CargoTypeTable.select(CargoTypeTable.columns)
-            .where { CargoTypeTable.id eq id }
+    override suspend fun selectById(id: CargoType.Id): CargoType? =
+        CargoTypeTable
+            .select(CargoTypeTable.columns)
+            .where { CargoTypeTable.id eq id.value }
             .map(ResultRow::toCargoType)
             .singleOrNull()
-    }
 
-    override suspend fun selectByIds(ids: List<Long>): List<CargoType> {
+    override suspend fun selectById(ids: List<CargoType.Id>): List<CargoType> {
         if (ids.isEmpty()) return emptyList()
         return selectQuery()
-            .where { CargoTypeTable.id inList ids }
+            .where { CargoTypeTable.id inList ids.map(CargoType.Id::value) }
             .map(ResultRow::toCargoType)
             .toList()
     }

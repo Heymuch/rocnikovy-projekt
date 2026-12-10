@@ -5,9 +5,9 @@ import cz.feicargo.commons.controller.rest.INCLUDE_HEADER
 import cz.feicargo.commons.controller.rest.requestedIncludes
 import cz.feicargo.commons.page.PageRequest
 import cz.feicargo.trainset.api.rest.TrainSets
+import cz.feicargo.trainset.api.rest.controller.AssembleTrainSetsRestController
 import cz.feicargo.trainset.api.rest.controller.GetTrainSetDetailRestController
 import cz.feicargo.trainset.api.rest.controller.SearchTrainSetsRestController
-import cz.feicargo.trainset.api.rest.controller.AssembleTrainSetsRestController
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.plugins.di.dependencies
 import io.ktor.server.resources.get
@@ -26,11 +26,12 @@ object TrainSetRoutes {
                 call.requireAdmin() ?: return@get
 
                 with(application.dependencies.resolve<SearchTrainSetsRestController>()) {
-                    SearchTrainSetsRestController.Context(
-                        call = call,
-                        pageRequest = PageRequest(request.page, request.size),
-                        includes = call.requestedIncludes(),
-                    ).use()
+                    SearchTrainSetsRestController
+                        .Context(
+                            call = call,
+                            pageRequest = PageRequest(request.page, request.size),
+                            includes = call.requestedIncludes(),
+                        ).use()
                 }
             }.describe {
                 summary = "Overview train sets with pagination"

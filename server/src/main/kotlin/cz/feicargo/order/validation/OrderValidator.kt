@@ -64,12 +64,13 @@ object OrderValidator {
             "Order name must be at most $MAX_NAME_LENGTH characters long."
         }
 
-        val minDeparture = now
-            .atZone(pragueZone)
-            .toLocalDate()
-            .plusDays(MIN_DEPARTURE_DAYS_AHEAD)
-            .atStartOfDay(pragueZone)
-            .toInstant()
+        val minDeparture =
+            now
+                .atZone(pragueZone)
+                .toLocalDate()
+                .plusDays(MIN_DEPARTURE_DAYS_AHEAD)
+                .atStartOfDay(pragueZone)
+                .toInstant()
 
         if (originalDeparture != null && originalDeparture.isBefore(minDeparture)) {
             // Frontend posílá čas s přesností na minuty – porovnáváme stejně.

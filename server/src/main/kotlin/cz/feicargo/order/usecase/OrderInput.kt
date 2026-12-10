@@ -1,5 +1,6 @@
 package cz.feicargo.order.usecase
 
+import cz.feicargo.cargotype.entity.CargoType
 import cz.feicargo.order.entity.Order
 import cz.feicargo.order.entity.OrderCargo
 import cz.feicargo.order.entity.OrderRoute
@@ -38,7 +39,7 @@ internal suspend fun OrderCalculationService.calculate(input: OrderInput): Order
     calculate(
         stationFrom = input.stationFrom,
         stationTo = input.stationTo,
-        cargoTypeId = input.cargoTypeId,
+        cargoTypeId = CargoType.Id(input.cargoTypeId),
         volume = input.volume,
         weight = input.weight,
     )
@@ -47,27 +48,32 @@ internal suspend fun OrderCalculationService.calculate(input: OrderInput): Order
  * Přenese do objednávky údaje ze vstupu a z výpočtu (název, termíny, trasa, náklad, cena).
  * Existující ID trasy a nákladu zůstanou zachovány.
  */
-internal fun Order.withInput(input: OrderInput, calculation: OrderCalculationResult): Order =
+internal fun Order.withInput(
+    input: OrderInput,
+    calculation: OrderCalculationResult,
+): Order =
     copy(
         name = input.name.trim(),
         totalPrice = calculation.totalPrice,
         locomotivePrice = calculation.maxLocomotivePrice,
         preferredDeparture = input.preferredDeparture,
         preferredArrival = input.preferredArrival,
-        route = OrderRoute(
-            id = route?.id ?: OrderRoute.Id(Uuid.random()),
-            orderId = id.value,
-            stationFrom = input.stationFrom,
-            stationTo = input.stationTo,
-            route = calculation.routeNodes,
-        ),
-        cargo = OrderCargo(
-            id = cargo?.id ?: OrderCargo.Id(Uuid.random()),
-            orderId = id.value,
-            cargoTypeId = calculation.cargoType.id.value,
-            volume = input.volume,
-            weight = input.weight,
-            wagonId = calculation.wagon.id.value,
-            wagonCount = calculation.wagonCount,
-        ),
+        route =
+            OrderRoute(
+                id = route?.id ?: OrderRoute.Id(Uuid.random()),
+                orderId = id.value,
+                stationFrom = input.stationFrom,
+                stationTo = input.stationTo,
+                route = calculation.routeNodes,
+            ),
+        cargo =
+            OrderCargo(
+                id = cargo?.id ?: OrderCargo.Id(Uuid.random()),
+                orderId = id.value,
+                cargoTypeId = calculation.cargoType.id.value,
+                volume = input.volume,
+                weight = input.weight,
+                wagonId = calculation.wagon.id.value,
+                wagonCount = calculation.wagonCount,
+            ),
     )

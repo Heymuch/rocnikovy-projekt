@@ -14,13 +14,14 @@ object WagonTable : LongIdTable("wagons") {
     val fixedRentPrice = double("fixed_rent_price")
 }
 
-fun ResultRow.toWagon() = Wagon(
-    id = this[WagonTable.id].value.let(Wagon::Id),
-    name = this[WagonTable.name],
-    tareWeight = this[WagonTable.tareWeight],
-    netCapacityWeight = this[WagonTable.netCapacityWeight],
-    grossWeightLimit = this[WagonTable.grossWeightLimit],
-    volumeCapacity = this[WagonTable.volumeCapacity],
-    rentPrice = this[WagonTable.rentPrice],
-    fixedRentPrice = this[WagonTable.fixedRentPrice],
-)
+fun ResultRow.toWagon() =
+    Wagon(
+        id = this[WagonTable.id].value.let(Wagon::Id),
+        name = this[WagonTable.name],
+        tareWeight = this[WagonTable.tareWeight],
+        netCapacityWeight = this[WagonTable.netCapacityWeight],
+        grossWeightLimit = this[WagonTable.grossWeightLimit],
+        volumeCapacity = this[WagonTable.volumeCapacity],
+        rentPrice = this[WagonTable.rentPrice],
+        fixedRentPrice = this[WagonTable.fixedRentPrice],
+    )

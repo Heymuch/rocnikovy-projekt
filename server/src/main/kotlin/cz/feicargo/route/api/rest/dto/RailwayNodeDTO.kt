@@ -10,8 +10,9 @@ data class RailwayNodeDTO(
     val longitude: Double,
 )
 
-fun RailwayNode.toDTO() = RailwayNodeDTO(
-    id = this.id.value.toString(),
-    latitude = this.latitude,
-    longitude = this.longitude,
-)
+fun RailwayNode.toDTO() =
+    RailwayNodeDTO(
+        id = this.id.value.toString(),
+        latitude = this.latitude,
+        longitude = this.longitude,
+    )

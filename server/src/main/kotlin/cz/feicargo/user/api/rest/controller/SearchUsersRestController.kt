@@ -13,7 +13,6 @@ import kotlin.uuid.Uuid
 class SearchUsersRestController(
     private val useCase: SearchUsersUseCase,
 ) : RestController<SearchUsersRestController.Context> {
-
     data class Context(
         override val call: ApplicationCall,
         val pageRequest: PageRequest,

@@ -27,16 +27,19 @@ class RailwayGraphExposedRepository : RailwayGraphRepository {
             .toList()
     }
 
-    override suspend fun findShortestPath(from: Uuid, to: Uuid): List<Uuid> =
-        TransactionManager.current()
+    override suspend fun findShortestPath(
+        from: Uuid,
+        to: Uuid,
+    ): List<Uuid> =
+        TransactionManager
+            .current()
             .exec(
                 stmt = """select "node_id" from "find_shortest_path"(?, ?) order by "seq"""",
                 args = listOf(UuidColumnType() to from, UuidColumnType() to to),
                 explicitStatementType = StatementType.SELECT,
             ) { row ->
                 row.get("node_id", UUID::class.java)?.toKotlinUuid()
-            }
-            ?.filterNotNull()
+            }?.filterNotNull()
             ?.toList()
             .orEmpty()
 }

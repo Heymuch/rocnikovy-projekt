@@ -88,15 +88,16 @@ private fun Application.launchPeriodic(
     launch {
         delay(initialDelay)
         while (isActive) {
-            val nextDelay = try {
-                job()
-                interval
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                log.error("Scheduled $name failed", e)
-                retryDelay
-            }
+            val nextDelay =
+                try {
+                    job()
+                    interval
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    log.error("Scheduled $name failed", e)
+                    retryDelay
+                }
             delay(nextDelay)
         }
     }
