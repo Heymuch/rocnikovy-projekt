@@ -15,8 +15,8 @@ data class LocomotiveDTO(
 fun Locomotive.toDTO() =
     LocomotiveDTO(
         id = this.id.value,
-        name = this.name,
-        maxTowingWeight = this.maxTowingWeight,
-        maxSpeed = this.maxSpeed,
-        fixedRentPrice = this.fixedRentPrice,
+        name = this.name.value,
+        maxTowingWeight = this.maxTowingWeight.value,
+        maxSpeed = this.maxSpeed.value,
+        fixedRentPrice = this.fixedRentPrice.value,
     )

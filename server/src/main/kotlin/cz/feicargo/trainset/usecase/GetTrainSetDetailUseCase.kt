@@ -6,6 +6,7 @@ import cz.feicargo.commons.persistence.TransactionManager
 import cz.feicargo.commons.usecase.Include
 import cz.feicargo.commons.usecase.UseCase
 import cz.feicargo.commons.usecase.loadIf
+import cz.feicargo.locomotive.entity.Locomotive
 import cz.feicargo.locomotive.persistence.LocomotiveRepository
 import cz.feicargo.order.entity.Order
 import cz.feicargo.order.persistence.OrderRepository
@@ -85,7 +86,7 @@ class GetTrainSetDetailUseCase(
         return TrainSetRelations(
             locomotives =
                 includes.loadIf(Include.LOCOMOTIVE) {
-                    locomotiveRepository.selectByIds(listOf(trainSet.locomotiveId))
+                    locomotiveRepository.selectById(listOf(trainSet.locomotiveId.let(Locomotive::Id)))
                 },
             wagons =
                 includes.loadIf(Include.WAGON) {
