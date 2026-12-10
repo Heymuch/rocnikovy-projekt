@@ -13,7 +13,6 @@ class RoutePostgresService(
     private val railwayGraphRepository: RailwayGraphRepository,
     private val transactionManager: TransactionManager,
 ) : RouteService {
-
     override suspend fun findRoute(
         from: Uuid,
         to: Uuid,
@@ -25,20 +24,23 @@ class RoutePostgresService(
     override suspend fun calculateRouteLengthKm(routeNodes: List<Uuid>): Double {
         if (routeNodes.size < 2) return 0.0
 
-        val edges = transactionManager.newTransaction {
-            railwayGraphRepository.selectEdgesBetweenNodes(routeNodes.distinct())
-        }
-
-        val distanceMap = buildMap {
-            edges.forEach { edge ->
-                put(edge.nodeAId to edge.nodeBId, edge.distanceMeters)
-                put(edge.nodeBId to edge.nodeAId, edge.distanceMeters)
+        val edges =
+            transactionManager.newTransaction {
+                railwayGraphRepository.selectEdgesBetweenNodes(routeNodes.distinct())
             }
-        }
 
-        val totalMeters = routeNodes.zipWithNext().sumOf { (from, to) ->
-            distanceMap[from to to] ?: 0
-        }
+        val distanceMap =
+            buildMap {
+                edges.forEach { edge ->
+                    put(edge.nodeAId to edge.nodeBId, edge.distanceMeters)
+                    put(edge.nodeBId to edge.nodeAId, edge.distanceMeters)
+                }
+            }
+
+        val totalMeters =
+            routeNodes.zipWithNext().sumOf { (from, to) ->
+                distanceMap[from to to] ?: 0
+            }
 
         return round(totalMeters / 10.0) / 100.0
     }

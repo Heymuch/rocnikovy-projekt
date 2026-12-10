@@ -2,17 +2,17 @@ package cz.feicargo.application
 
 import com.auth0.jwk.JwkProviderBuilder
 import cz.feicargo.user.usecase.SyncAuthenticatedUserUseCase
-import io.ktor.server.application.createRouteScopedPlugin
-import io.ktor.server.auth.AuthenticationChecked
-import io.ktor.server.plugins.di.dependencies
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.Application
 import io.ktor.server.application.ApplicationCall
+import io.ktor.server.application.createRouteScopedPlugin
 import io.ktor.server.application.install
 import io.ktor.server.auth.Authentication
+import io.ktor.server.auth.AuthenticationChecked
 import io.ktor.server.auth.jwt.JWTPrincipal
 import io.ktor.server.auth.jwt.jwt
 import io.ktor.server.auth.principal
+import io.ktor.server.plugins.di.dependencies
 import io.ktor.server.response.respond
 import java.net.URI
 import java.util.concurrent.TimeUnit
@@ -35,20 +35,30 @@ data class AuthenticatedUser(
 }
 
 fun ApplicationCall.authenticatedUser(): AuthenticatedUser {
-    val principal = principal<JWTPrincipal>()
-        ?: throw IllegalStateException("Missing authenticated JWT principal.")
+    val principal =
+        principal<JWTPrincipal>()
+            ?: throw IllegalStateException("Missing authenticated JWT principal.")
     val payload = principal.payload
 
     return AuthenticatedUser(
         id = Uuid.parse(payload.subject),
         email = payload.getClaim("email").asString().orEmpty(),
-        name = payload.getClaim("name").asString()
-            ?: payload.getClaim("preferred_username").asString().orEmpty(),
-        roles = payload.getClaim("roles").asList(String::class.java)?.toSet().orEmpty(),
+        name =
+            payload.getClaim("name").asString()
+                ?: payload.getClaim("preferred_username").asString().orEmpty(),
+        roles =
+            payload
+                .getClaim("roles")
+                .asList(String::class.java)
+                ?.toSet()
+                .orEmpty(),
     )
 }
 
-suspend fun ApplicationCall.requireRole(role: String, forbiddenMessage: String): AuthenticatedUser? {
+suspend fun ApplicationCall.requireRole(
+    role: String,
+    forbiddenMessage: String,
+): AuthenticatedUser? {
     val user = authenticatedUser()
     if (role in user.roles) return user
 
@@ -56,8 +66,7 @@ suspend fun ApplicationCall.requireRole(role: String, forbiddenMessage: String):
     return null
 }
 
-suspend fun ApplicationCall.requireAdmin(): AuthenticatedUser? =
-    requireRole(ROLE_ADMIN, "Admin access required.")
+suspend fun ApplicationCall.requireAdmin(): AuthenticatedUser? = requireRole(ROLE_ADMIN, "Admin access required.")
 
 suspend fun ApplicationCall.requireCustomer(): AuthenticatedUser? =
     requireRole(ROLE_CUSTOMER, "Only customers are allowed to create orders.")
@@ -67,10 +76,11 @@ fun Application.authenticationModule() {
     val jwksUrl = environment.config.property("keycloak.jwksUrl").getString()
     val audience = environment.config.property("keycloak.audience").getString()
 
-    val jwkProvider = JwkProviderBuilder(URI(jwksUrl).toURL())
-        .cached(10, 24, TimeUnit.HOURS)
-        .rateLimited(10, 1, TimeUnit.MINUTES)
-        .build()
+    val jwkProvider =
+        JwkProviderBuilder(URI(jwksUrl).toURL())
+            .cached(10, 24, TimeUnit.HOURS)
+            .rateLimited(10, 1, TimeUnit.MINUTES)
+            .build()
 
     install(Authentication) {
         jwt(AUTH_JWT) {
@@ -96,16 +106,17 @@ fun Application.authenticationModule() {
  * Po ověření tokenu zajistí, že uživatel existuje v databázi (uživatelé registrovaní
  * v Keycloaku se tak založí při prvním požadavku), a zablokovanému uživateli vrátí 403.
  */
-val UserAccessPlugin = createRouteScopedPlugin(name = "UserAccessPlugin") {
-    on(AuthenticationChecked) { call ->
-        if (call.principal<JWTPrincipal>() == null) return@on
+val UserAccessPlugin =
+    createRouteScopedPlugin(name = "UserAccessPlugin") {
+        on(AuthenticationChecked) { call ->
+            if (call.principal<JWTPrincipal>() == null) return@on
 
-        val user = call.authenticatedUser()
-        val useCase = call.application.dependencies.resolve<SyncAuthenticatedUserUseCase>()
-        val result = useCase(SyncAuthenticatedUserUseCase.Context(user.id, user.email, user.name))
+            val user = call.authenticatedUser()
+            val useCase = call.application.dependencies.resolve<SyncAuthenticatedUserUseCase>()
+            val result = useCase(SyncAuthenticatedUserUseCase.Context(user.id, user.email, user.name))
 
-        if (result is SyncAuthenticatedUserUseCase.Result.Blocked) {
-            call.respond(HttpStatusCode.Forbidden, "Your account has been blocked.")
+            if (result is SyncAuthenticatedUserUseCase.Result.Blocked) {
+                call.respond(HttpStatusCode.Forbidden, "Your account has been blocked.")
+            }
         }
     }
-}

@@ -11,8 +11,9 @@ data class OrderStatusHistoryDTO(
     val changedAt: String,
 )
 
-fun OrderStatusHistory.toDTO() = OrderStatusHistoryDTO(
-    id = this.id.value.toString(),
-    status = this.status,
-    changedAt = this.changedAt.toString(),
-)
+fun OrderStatusHistory.toDTO() =
+    OrderStatusHistoryDTO(
+        id = this.id.value.toString(),
+        status = this.status,
+        changedAt = this.changedAt.toString(),
+    )

@@ -10,7 +10,6 @@ import kotlin.uuid.Uuid
 class CancelOrderRestController(
     private val useCase: CancelOrderUseCase,
 ) : RestController<CancelOrderRestController.Context> {
-
     data class Context(
         override val call: ApplicationCall,
         val orderId: Uuid,

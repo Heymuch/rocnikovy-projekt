@@ -38,32 +38,41 @@ class OrderRelationsLoader(
     private val userRepository: UserRepository,
     private val railwayNodeRepository: RailwayNodeRepository,
 ) {
-    suspend fun load(orders: List<Order>, includes: Set<Include>): OrderRelations? {
+    suspend fun load(
+        orders: List<Order>,
+        includes: Set<Include>,
+    ): OrderRelations? {
         if (orders.isEmpty() || includes.isEmpty()) return null
 
         val cargoes = orders.mapNotNull { it.cargo }
         val routes = orders.mapNotNull { it.route }
 
         return OrderRelations(
-            trainSets = includes.loadIf(Include.TRAIN_SET) {
-                trainSetRepository.selectByIds(orders.mapNotNull { it.trainSetId }.distinct())
-            },
-            cargoTypes = includes.loadIf(Include.CARGO_TYPE) {
-                cargoTypeRepository.selectByIds(cargoes.map { it.cargoTypeId }.distinct())
-            },
-            stations = includes.loadIf(Include.STATION) {
-                val stationIds = routes.flatMap { listOf(it.stationFrom, it.stationTo) }.distinct()
-                stationRepository.selectByIds(stationIds.map { Station.Id(it) })
-            },
-            wagons = includes.loadIf(Include.WAGON) {
-                wagonRepository.selectByIds(cargoes.map { it.wagonId }.distinct())
-            },
-            users = includes.loadIf(Include.USER) {
-                userRepository.select(orders.map { User.Id(it.userId) }.distinct())
-            },
-            railwayNodes = includes.loadIf(Include.RAILWAY_NODE) {
-                railwayNodeRepository.selectByIds(routes.flatMap { it.route }.distinct())
-            },
+            trainSets =
+                includes.loadIf(Include.TRAIN_SET) {
+                    trainSetRepository.selectByIds(orders.mapNotNull { it.trainSetId }.distinct())
+                },
+            cargoTypes =
+                includes.loadIf(Include.CARGO_TYPE) {
+                    cargoTypeRepository.selectById(cargoes.map { CargoType.Id(it.cargoTypeId) }.distinct())
+                },
+            stations =
+                includes.loadIf(Include.STATION) {
+                    val stationIds = routes.flatMap { listOf(it.stationFrom, it.stationTo) }.distinct()
+                    stationRepository.selectByIds(stationIds.map { Station.Id(it) })
+                },
+            wagons =
+                includes.loadIf(Include.WAGON) {
+                    wagonRepository.selectByIds(cargoes.map { it.wagonId }.distinct())
+                },
+            users =
+                includes.loadIf(Include.USER) {
+                    userRepository.select(orders.map { User.Id(it.userId) }.distinct())
+                },
+            railwayNodes =
+                includes.loadIf(Include.RAILWAY_NODE) {
+                    railwayNodeRepository.selectByIds(routes.flatMap { it.route }.distinct())
+                },
         )
     }
 }

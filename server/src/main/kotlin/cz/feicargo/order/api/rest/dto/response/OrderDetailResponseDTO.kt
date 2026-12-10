@@ -32,7 +32,7 @@ data class OrderDetailResponseDTO(
     val order: OrderDTO,
     val routeLengthKm: Double? = null,
     val statusHistory: List<OrderStatusHistoryDTO> = emptyList(),
-    val extend: OrderDetailExtendDTO? = null
+    val extend: OrderDetailExtendDTO? = null,
 )
 
 fun OrderRelations.toDetailExtendDTO() =

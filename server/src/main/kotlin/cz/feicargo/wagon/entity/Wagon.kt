@@ -13,5 +13,7 @@ data class Wagon(
     val fixedRentPrice: Double,
 ) : Entity {
     @JvmInline
-    value class Id(val value: Long)
+    value class Id(
+        val value: Long,
+    )
 }

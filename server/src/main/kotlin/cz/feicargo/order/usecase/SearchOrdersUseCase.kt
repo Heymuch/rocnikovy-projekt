@@ -14,7 +14,6 @@ class SearchOrdersUseCase(
     private val relationsLoader: OrderRelationsLoader,
     private val transactionManager: TransactionManager,
 ) : UseCase<SearchOrdersUseCase.Context, SearchOrdersUseCase.Result> {
-
     data class Context(
         val pageRequest: PageRequest,
         val userId: Uuid?,
@@ -28,11 +27,12 @@ class SearchOrdersUseCase(
 
     override suspend fun invoke(context: Context): Result =
         transactionManager.newTransaction {
-            val (orders, totalCount) = orderRepository.search(
-                page = context.pageRequest.page,
-                size = context.pageRequest.size,
-                userId = context.userId,
-            )
+            val (orders, totalCount) =
+                orderRepository.search(
+                    page = context.pageRequest.page,
+                    size = context.pageRequest.size,
+                    userId = context.userId,
+                )
 
             Result(
                 page = Page(orders, context.pageRequest, totalCount),

@@ -22,7 +22,6 @@ class UpdateOrderUseCase(
     private val emailNotificationService: EmailNotificationService,
     private val transactionManager: TransactionManager,
 ) : UseCase<UpdateOrderUseCase.Context, UpdateOrderUseCase.Result> {
-
     data class Context(
         val orderId: Uuid,
         val userId: Uuid,
@@ -31,25 +30,41 @@ class UpdateOrderUseCase(
     ) : UseCase.Context
 
     sealed interface Result : UseCase.Result {
-        data class Success(val order: Order, val routeLengthKm: Double) : Result
+        data class Success(
+            val order: Order,
+            val routeLengthKm: Double,
+        ) : Result
+
         data object NotFound : Result
+
         data object Forbidden : Result
-        data class InvalidStatus(val currentStatus: OrderStatus) : Result
+
+        data class InvalidStatus(
+            val currentStatus: OrderStatus,
+        ) : Result
     }
 
     // Výsledek transakce: buď zamítnutí, nebo uložená objednávka s daty pro e-mail
     private sealed interface Outcome {
-        data class Rejected(val result: Result) : Outcome
-        data class Saved(val order: Order, val user: User?, val stationNames: StationNames) : Outcome
+        data class Rejected(
+            val result: Result,
+        ) : Outcome
+
+        data class Saved(
+            val order: Order,
+            val user: User?,
+            val stationNames: StationNames,
+        ) : Outcome
     }
 
     override suspend fun invoke(context: Context): Result {
         val input = context.input
 
         // Rychlá kontrola před (pomalým) výpočtem trasy a ceny
-        val existingOrder = transactionManager.newTransaction {
-            orderRepository.findById(context.orderId)
-        } ?: return Result.NotFound
+        val existingOrder =
+            transactionManager.newTransaction {
+                orderRepository.findById(context.orderId)
+            } ?: return Result.NotFound
 
         checkAccess(existingOrder, context)?.let { return it }
 
@@ -59,19 +74,21 @@ class UpdateOrderUseCase(
 
         val calculation = orderCalculationService.calculate(input)
 
-        val outcome = transactionManager.newTransaction {
-            // Stav se mezitím mohl změnit (např. sestavení vlaků), proto znovu pod zámkem
-            val lockedOrder = orderRepository.findById(context.orderId, forUpdate = true)
-                ?: return@newTransaction Outcome.Rejected(Result.NotFound)
-            checkAccess(lockedOrder, context)?.let { return@newTransaction Outcome.Rejected(it) }
+        val outcome =
+            transactionManager.newTransaction {
+                // Stav se mezitím mohl změnit (např. sestavení vlaků), proto znovu pod zámkem
+                val lockedOrder =
+                    orderRepository.findById(context.orderId, forUpdate = true)
+                        ?: return@newTransaction Outcome.Rejected(Result.NotFound)
+                checkAccess(lockedOrder, context)?.let { return@newTransaction Outcome.Rejected(it) }
 
-            val savedOrder = orderRepository.update(lockedOrder.withInput(input, calculation))
-            Outcome.Saved(
-                order = savedOrder,
-                user = userRepository.select(listOf(User.Id(savedOrder.userId))).firstOrNull(),
-                stationNames = stationRepository.selectNames(listOf(input.stationFrom, input.stationTo)),
-            )
-        }
+                val savedOrder = orderRepository.update(lockedOrder.withInput(input, calculation))
+                Outcome.Saved(
+                    order = savedOrder,
+                    user = userRepository.select(listOf(User.Id(savedOrder.userId))).firstOrNull(),
+                    stationNames = stationRepository.selectNames(listOf(input.stationFrom, input.stationTo)),
+                )
+            }
 
         return when (outcome) {
             is Outcome.Rejected -> outcome.result
@@ -90,7 +107,10 @@ class UpdateOrderUseCase(
         }
     }
 
-    private fun checkAccess(order: Order, context: Context): Result? =
+    private fun checkAccess(
+        order: Order,
+        context: Context,
+    ): Result? =
         when {
             !context.isAdmin && order.userId != context.userId -> Result.Forbidden
             order.status != OrderStatus.IN_QUEUE -> Result.InvalidStatus(order.status)

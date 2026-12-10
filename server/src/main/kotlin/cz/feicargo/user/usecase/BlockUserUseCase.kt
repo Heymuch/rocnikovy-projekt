@@ -14,7 +14,6 @@ class BlockUserUseCase(
     private val keycloakUserService: KeycloakUserService,
     private val transactionManager: TransactionManager,
 ) : UseCase<BlockUserUseCase.Context, BlockUserUseCase.Result> {
-
     private val logger = LoggerFactory.getLogger(BlockUserUseCase::class.java)
 
     data class Context(
@@ -24,9 +23,14 @@ class BlockUserUseCase(
     ) : UseCase.Context
 
     sealed interface Result : UseCase.Result {
-        data class Success(val user: User) : Result
+        data class Success(
+            val user: User,
+        ) : Result
+
         data object NotFound : Result
+
         data object SelfBlockNotAllowed : Result
+
         data object IdentityProviderUnavailable : Result
     }
 
@@ -36,13 +40,15 @@ class BlockUserUseCase(
         }
 
         val userId = User.Id(context.targetUserId)
-        val original = transactionManager.newTransaction {
-            userRepository.select(listOf(userId)).firstOrNull()
-        } ?: return Result.NotFound
+        val original =
+            transactionManager.newTransaction {
+                userRepository.select(listOf(userId)).firstOrNull()
+            } ?: return Result.NotFound
 
-        val updatedUser = transactionManager.newTransaction {
-            userRepository.updateBlocked(userId, context.isBlocked)
-        } ?: return Result.NotFound
+        val updatedUser =
+            transactionManager.newTransaction {
+                userRepository.updateBlocked(userId, context.isBlocked)
+            } ?: return Result.NotFound
 
         try {
             val existsInKeycloak = keycloakUserService.setUserEnabled(context.targetUserId, !context.isBlocked)

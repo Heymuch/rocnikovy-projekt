@@ -17,11 +17,12 @@ object StationsRoutes {
         fun Route.get() =
             get<Stations.Search> { request ->
                 with(application.dependencies.resolve<SearchForStationsRestController>()) {
-                    SearchForStationsRestController.Context(
-                        call = call,
-                        query = request.query,
-                        pageRequest = PageRequest(request.page, request.size),
-                    ).use()
+                    SearchForStationsRestController
+                        .Context(
+                            call = call,
+                            query = request.query,
+                            pageRequest = PageRequest(request.page, request.size),
+                        ).use()
                 }
             }.describe {
                 summary = "Search for stations with optional fulltext query and pagination"

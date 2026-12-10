@@ -29,16 +29,16 @@ class AsyncEmailDispatcher(
     private val retryDelay: Duration = 30.seconds,
     private val shutdownTimeout: Duration = 10.seconds,
 ) : AutoCloseable {
-
     private val logger = LoggerFactory.getLogger(AsyncEmailDispatcher::class.java)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO + CoroutineName("email-dispatcher"))
     private val queue = Channel<EmailMessage>(Channel.UNLIMITED)
 
-    private val worker = scope.launch {
-        for (message in queue) {
-            deliver(message)
+    private val worker =
+        scope.launch {
+            for (message in queue) {
+                deliver(message)
+            }
         }
-    }
 
     fun enqueue(message: EmailMessage) {
         val result = queue.trySend(message)

@@ -11,7 +11,6 @@ class KeycloakUserSyncServiceImpl(
     private val keycloakUserService: KeycloakUserService,
     private val transactionManager: TransactionManager,
 ) : KeycloakUserSyncService {
-
     override suspend fun syncBlockedStates(): KeycloakUserSyncResult {
         val users = transactionManager.newTransaction { userRepository.selectAll() }
         val enabledInKeycloak = keycloakUserService.getEnabledStates()

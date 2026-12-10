@@ -21,5 +21,7 @@ enum class Include(
 }
 
 /** Načte data jen tehdy, pokud klient o [include] požádal; jinak vrátí `null`. */
-suspend fun <T> Set<Include>.loadIf(include: Include, load: suspend () -> List<T>): List<T>? =
-    if (include in this) load() else null
+suspend fun <T> Set<Include>.loadIf(
+    include: Include,
+    load: suspend () -> List<T>,
+): List<T>? = if (include in this) load() else null

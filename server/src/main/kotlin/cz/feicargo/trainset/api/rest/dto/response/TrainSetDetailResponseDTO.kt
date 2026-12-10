@@ -72,12 +72,14 @@ fun TrainSetDetail.toDTO() =
         totalPrice = totalPrice.toDouble(),
         routeLengthKm = routeLengthKm,
         route = route.map { it.toString() },
-        orders = orders.map { order ->
-            TrainSetOrderDetailDTO(
-                order = order.toDTO(),
-                user = usersById[order.userId]?.toDTO()
-                    ?: error("User ${order.userId} of order ${order.code} not found."),
-            )
-        },
+        orders =
+            orders.map { order ->
+                TrainSetOrderDetailDTO(
+                    order = order.toDTO(),
+                    user =
+                        usersById[order.userId]?.toDTO()
+                            ?: error("User ${order.userId} of order ${order.code} not found."),
+                )
+            },
         extend = relations?.toDTO(),
     )

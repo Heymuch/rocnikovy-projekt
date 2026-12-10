@@ -15,7 +15,10 @@ interface KeycloakUserService {
      *
      * @throws KeycloakException při chybě komunikace s Keycloakem
      */
-    suspend fun setUserEnabled(userId: Uuid, enabled: Boolean): Boolean
+    suspend fun setUserEnabled(
+        userId: Uuid,
+        enabled: Boolean,
+    ): Boolean
 
     /** Ukončí všechny aktivní relace uživatele. Chyba se jen zaloguje. */
     suspend fun logoutUser(userId: Uuid)

@@ -47,12 +47,13 @@ object OrderStatusHistoryTable : UuidTable("order_status_history") {
     val changedAt = timestamp("changed_at")
 }
 
-fun ResultRow.toOrderStatusHistory() = OrderStatusHistory(
-    id = this[OrderStatusHistoryTable.id].value.let(OrderStatusHistory::Id),
-    orderId = this[OrderStatusHistoryTable.orderId],
-    status = this[OrderStatusHistoryTable.status],
-    changedAt = this[OrderStatusHistoryTable.changedAt],
-)
+fun ResultRow.toOrderStatusHistory() =
+    OrderStatusHistory(
+        id = this[OrderStatusHistoryTable.id].value.let(OrderStatusHistory::Id),
+        orderId = this[OrderStatusHistoryTable.orderId],
+        status = this[OrderStatusHistoryTable.status],
+        changedAt = this[OrderStatusHistoryTable.changedAt],
+    )
 
 fun ResultRow.toOrderRoute() =
     OrderRoute(

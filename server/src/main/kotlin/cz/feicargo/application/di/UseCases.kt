@@ -2,8 +2,8 @@ package cz.feicargo.application.di
 
 import cz.feicargo.cargotype.usecase.GetCargoTypesUseCase
 import cz.feicargo.order.usecase.CalculateOrderUseCase
-import cz.feicargo.order.usecase.CreateOrderUseCase
 import cz.feicargo.order.usecase.CancelOrderUseCase
+import cz.feicargo.order.usecase.CreateOrderUseCase
 import cz.feicargo.order.usecase.GetOrderDetailUseCase
 import cz.feicargo.order.usecase.OrderRelationsLoader
 import cz.feicargo.order.usecase.SearchOrdersUseCase
@@ -35,7 +35,6 @@ fun DependencyRegistry.useCases() {
             transactionManager = resolve(),
         )
     }
-
 
     provide<SearchForStationsUseCase> {
         SearchForStationsUseCase(

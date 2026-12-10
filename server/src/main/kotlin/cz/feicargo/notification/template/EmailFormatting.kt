@@ -14,19 +14,18 @@ object EmailFormatting {
     private val dateFormatter = DateTimeFormatter.ofPattern("d. M. yyyy 'v' HH:mm")
     private val czechLocale = Locale.forLanguageTag("cs-CZ")
 
-    fun dateTime(instant: Instant): String =
-        dateFormatter.format(instant.atZone(pragueZone))
+    fun dateTime(instant: Instant): String = dateFormatter.format(instant.atZone(pragueZone))
 
-    fun orderLabel(order: Order): String =
-        if (order.name.isNotBlank()) "„${order.name}“ (${order.code})" else order.code
+    fun orderLabel(order: Order): String = if (order.name.isNotBlank()) "„${order.name}“ (${order.code})" else order.code
 
-    fun price(amount: BigDecimal): String =
-        "${numberFormat(minFractionDigits = 2, maxFractionDigits = 2).format(amount)} Kč"
+    fun price(amount: BigDecimal): String = "${numberFormat(minFractionDigits = 2, maxFractionDigits = 2).format(amount)} Kč"
 
-    fun distance(km: Double): String =
-        "${numberFormat(minFractionDigits = 0, maxFractionDigits = 1).format(km)} km"
+    fun distance(km: Double): String = "${numberFormat(minFractionDigits = 0, maxFractionDigits = 1).format(km)} km"
 
-    private fun numberFormat(minFractionDigits: Int, maxFractionDigits: Int): NumberFormat =
+    private fun numberFormat(
+        minFractionDigits: Int,
+        maxFractionDigits: Int,
+    ): NumberFormat =
         NumberFormat.getNumberInstance(czechLocale).apply {
             minimumFractionDigits = minFractionDigits
             maximumFractionDigits = maxFractionDigits

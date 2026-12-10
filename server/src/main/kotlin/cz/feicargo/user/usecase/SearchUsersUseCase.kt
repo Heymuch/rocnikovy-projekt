@@ -15,7 +15,6 @@ class SearchUsersUseCase(
     private val orderRepository: OrderRepository,
     private val transactionManager: TransactionManager,
 ) : UseCase<SearchUsersUseCase.Context, SearchUsersUseCase.Result> {
-
     data class Context(
         val pageRequest: PageRequest,
         val currentUserId: Uuid,
@@ -33,11 +32,12 @@ class SearchUsersUseCase(
 
     override suspend fun invoke(context: Context): Result =
         transactionManager.newTransaction {
-            val (users, totalCount) = userRepository.search(
-                page = context.pageRequest.page,
-                size = context.pageRequest.size,
-                excludeUserId = context.currentUserId,
-            )
+            val (users, totalCount) =
+                userRepository.search(
+                    page = context.pageRequest.page,
+                    size = context.pageRequest.size,
+                    excludeUserId = context.currentUserId,
+                )
             val statsByUserId = orderRepository.selectUserStats(users.map { it.id.value })
 
             Result(

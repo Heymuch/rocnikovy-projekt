@@ -9,6 +9,5 @@ data class Page<T>(
     val totalPages: Int
         get() = ((totalCount + request.size - 1) / request.size).toInt()
 
-    fun <R> map(transform: (T) -> R): Page<R> =
-        Page(items.map(transform), request, totalCount)
+    fun <R> map(transform: (T) -> R): Page<R> = Page(items.map(transform), request, totalCount)
 }

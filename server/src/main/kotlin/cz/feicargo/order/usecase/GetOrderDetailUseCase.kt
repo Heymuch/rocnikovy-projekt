@@ -15,7 +15,6 @@ class GetOrderDetailUseCase(
     private val routeService: RouteService,
     private val transactionManager: TransactionManager,
 ) : UseCase<GetOrderDetailUseCase.Context, GetOrderDetailUseCase.Result> {
-
     data class Context(
         val orderId: Uuid,
         val userId: Uuid,
@@ -32,13 +31,15 @@ class GetOrderDetailUseCase(
         ) : Result
 
         data object NotFound : Result
+
         data object Forbidden : Result
     }
 
     override suspend fun invoke(context: Context): Result =
         transactionManager.newTransaction {
-            val order = orderRepository.findById(context.orderId)
-                ?: return@newTransaction Result.NotFound
+            val order =
+                orderRepository.findById(context.orderId)
+                    ?: return@newTransaction Result.NotFound
 
             if (!context.isAdmin && order.userId != context.userId) {
                 return@newTransaction Result.Forbidden

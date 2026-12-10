@@ -13,7 +13,6 @@ import java.time.Instant
 class EmailNotificationServiceImpl(
     private val dispatcher: AsyncEmailDispatcher,
 ) : EmailNotificationService {
-
     override fun sendOrderCreated(
         user: User,
         order: Order,

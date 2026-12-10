@@ -13,7 +13,6 @@ import kotlin.uuid.Uuid
 class BlockUserRestController(
     private val useCase: BlockUserUseCase,
 ) : RestController<BlockUserRestController.Context> {
-
     data class Context(
         override val call: ApplicationCall,
         val targetUserIdRaw: String,
@@ -25,15 +24,18 @@ class BlockUserRestController(
         val requestDTO = ctx.call.receive<BlockUserRequestDTO>()
 
         when (
-            val result = useCase.invoke(
-                BlockUserUseCase.Context(targetUserId, ctx.currentUserId, requestDTO.isBlocked),
-            )
+            val result =
+                useCase.invoke(
+                    BlockUserUseCase.Context(targetUserId, ctx.currentUserId, requestDTO.isBlocked),
+                )
         ) {
             is BlockUserUseCase.Result.Success ->
                 ctx.call.respond(
                     HttpStatusCode.OK,
                     BlockUserResponseDTO(
-                        id = result.user.id.value.toString(),
+                        id =
+                            result.user.id.value
+                                .toString(),
                         isBlocked = result.user.isBlocked,
                     ),
                 )

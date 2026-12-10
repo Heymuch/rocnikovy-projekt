@@ -8,7 +8,10 @@ interface TrainSetRepository {
         page: Int,
         size: Int,
     ): Pair<List<TrainSet>, Long>
+
     suspend fun selectByIds(ids: List<Uuid>): List<TrainSet>
+
     suspend fun findById(id: Uuid): TrainSet?
+
     suspend fun create(trainSet: TrainSet): TrainSet
 }

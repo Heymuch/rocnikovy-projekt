@@ -9,7 +9,6 @@ import java.math.BigDecimal
 import java.time.Instant
 
 object OrderEmailTemplates {
-
     fun orderCreated(
         user: User,
         order: Order,

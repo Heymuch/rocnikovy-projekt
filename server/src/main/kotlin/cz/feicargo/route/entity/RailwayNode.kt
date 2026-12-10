@@ -9,5 +9,7 @@ data class RailwayNode(
     val longitude: Double,
 ) : Entity {
     @JvmInline
-    value class Id(val value: Uuid)
+    value class Id(
+        val value: Uuid,
+    )
 }

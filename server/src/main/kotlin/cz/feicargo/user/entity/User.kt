@@ -13,14 +13,14 @@ data class User(
     value class Id(
         val value: Uuid,
     )
-    
+
     @JvmInline
     value class Email(
-        val value: String
+        val value: String,
     )
-    
+
     @JvmInline
     value class Name(
-        val value: String
+        val value: String,
     )
 }

@@ -15,7 +15,6 @@ import kotlin.uuid.Uuid
 class UpdateOrderRestController(
     private val useCase: UpdateOrderUseCase,
 ) : RestController<UpdateOrderRestController.Context> {
-
     data class Context(
         override val call: ApplicationCall,
         val orderId: Uuid,

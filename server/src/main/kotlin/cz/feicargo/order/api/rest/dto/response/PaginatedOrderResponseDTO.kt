@@ -17,7 +17,7 @@ data class OrderExtendDTO(
     val trainSets: List<TrainSetDTO>? = null,
     val cargoTypes: List<CargoTypeDTO>? = null,
     val stations: List<StationDTO>? = null,
-    val users: List<UserDTO>? = null
+    val users: List<UserDTO>? = null,
 )
 
 @Serializable

@@ -15,7 +15,6 @@ class SyncAuthenticatedUserUseCase(
     private val userRepository: UserRepository,
     private val transactionManager: TransactionManager,
 ) : UseCase<SyncAuthenticatedUserUseCase.Context, SyncAuthenticatedUserUseCase.Result> {
-
     data class Context(
         val userId: Uuid,
         val email: String,
@@ -24,6 +23,7 @@ class SyncAuthenticatedUserUseCase(
 
     sealed interface Result : UseCase.Result {
         data object Active : Result
+
         data object Blocked : Result
     }
 
@@ -35,9 +35,10 @@ class SyncAuthenticatedUserUseCase(
             val email = context.email.ifBlank { existing?.email?.value.orEmpty() }
             val name = context.name.ifBlank { existing?.name?.value ?: email }
 
-            val isUpToDate = existing != null &&
-                existing.email.value == email &&
-                existing.name.value == name
+            val isUpToDate =
+                existing != null &&
+                    existing.email.value == email &&
+                    existing.name.value == name
 
             if (!isUpToDate) {
                 userRepository.upsert(

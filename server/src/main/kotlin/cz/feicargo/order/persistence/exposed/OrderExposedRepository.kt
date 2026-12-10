@@ -3,8 +3,8 @@ package cz.feicargo.order.persistence.exposed
 import cz.feicargo.commons.persistence.exposed.RawSqlExpression
 import cz.feicargo.order.entity.Order
 import cz.feicargo.order.entity.OrderStatus
-import cz.feicargo.order.persistence.OrderRepository
 import cz.feicargo.order.entity.OrderStatusHistory
+import cz.feicargo.order.persistence.OrderRepository
 import cz.feicargo.order.persistence.UserOrderStats
 import cz.feicargo.trainset.persistence.exposed.TrainSetTable
 import kotlinx.coroutines.flow.associateBy
@@ -39,9 +39,10 @@ class OrderExposedRepository : OrderRepository {
         size: Int,
         userId: Uuid?,
     ): Pair<List<Order>, Long> {
-        val query = OrderTable
-            .leftJoin(TrainSetTable, { OrderTable.trainSetId }, { TrainSetTable.id })
-            .select(OrderTable.columns)
+        val query =
+            OrderTable
+                .leftJoin(TrainSetTable, { OrderTable.trainSetId }, { TrainSetTable.id })
+                .select(OrderTable.columns)
 
         if (userId != null) {
             query.andWhere { OrderTable.userId eq userId }
@@ -49,19 +50,21 @@ class OrderExposedRepository : OrderRepository {
 
         val totalCount = query.count()
 
-        val effectiveDepartureSql = """
+        val effectiveDepartureSql =
+            """
             CASE
                 WHEN orders.status = 'IN_QUEUE' OR train_sets.departure_date IS NULL THEN orders.preferred_departure
                 ELSE train_sets.departure_date
             END
-        """.trimIndent()
+            """.trimIndent()
 
-        val effectiveArrivalSql = """
+        val effectiveArrivalSql =
+            """
             CASE
                 WHEN orders.status = 'IN_QUEUE' OR train_sets.arrival_date IS NULL THEN orders.preferred_arrival
                 ELSE train_sets.arrival_date
             END
-        """.trimIndent()
+            """.trimIndent()
 
         val isUpcomingFirst = "CASE WHEN ($effectiveArrivalSql) >= CURRENT_TIMESTAMP THEN 0 ELSE 1 END"
         val upcomingByDeparture = "CASE WHEN ($effectiveArrivalSql) >= CURRENT_TIMESTAMP THEN ($effectiveDepartureSql) END"
@@ -73,8 +76,7 @@ class OrderExposedRepository : OrderRepository {
                     RawSqlExpression(isUpcomingFirst) to SortOrder.ASC,
                     RawSqlExpression(upcomingByDeparture) to SortOrder.ASC,
                     RawSqlExpression(pastByDeparture) to SortOrder.DESC,
-                )
-                .limit(size)
+                ).limit(size)
                 .offset((page * size).toLong())
                 .toList()
 
@@ -143,44 +145,54 @@ class OrderExposedRepository : OrderRepository {
         }
     }
 
-    override suspend fun findById(id: Uuid, forUpdate: Boolean): Order? {
-        val row = selectQuery()
-            .where { OrderTable.id eq id }
-            .let { if (forUpdate) it.forUpdate() else it }
-            .map { it }
-            .toList()
-            .firstOrNull() ?: return null
+    override suspend fun findById(
+        id: Uuid,
+        forUpdate: Boolean,
+    ): Order? {
+        val row =
+            selectQuery()
+                .where { OrderTable.id eq id }
+                .let { if (forUpdate) it.forUpdate() else it }
+                .map { it }
+                .toList()
+                .firstOrNull() ?: return null
 
-        val route = OrderRouteTable.select(OrderRouteTable.columns)
-            .where { OrderRouteTable.orderId eq id }
-            .map(ResultRow::toOrderRoute)
-            .toList()
-            .firstOrNull()
+        val route =
+            OrderRouteTable
+                .select(OrderRouteTable.columns)
+                .where { OrderRouteTable.orderId eq id }
+                .map(ResultRow::toOrderRoute)
+                .toList()
+                .firstOrNull()
 
-        val cargo = OrderCargoTable.select(OrderCargoTable.columns)
-            .where { OrderCargoTable.orderId eq id }
-            .map(ResultRow::toOrderCargo)
-            .toList()
-            .firstOrNull()
+        val cargo =
+            OrderCargoTable
+                .select(OrderCargoTable.columns)
+                .where { OrderCargoTable.orderId eq id }
+                .map(ResultRow::toOrderCargo)
+                .toList()
+                .firstOrNull()
 
         return row.toOrder(route, cargo)
     }
 
     override suspend fun create(order: Order): Order {
-        val orderId = OrderTable.insertAndGetId {
-            it[id] = order.id.value
-            it[userId] = order.userId
-            it[trainSetId] = order.trainSetId
-            it[name] = order.name
-            it[status] = order.status
-            it[code] = order.code
-            it[totalPrice] = order.totalPrice
-            it[locomotivePrice] = order.locomotivePrice
-            it[loadDate] = order.loadDate
-            it[unloadDate] = order.unloadDate
-            it[preferredDeparture] = order.preferredDeparture
-            it[preferredArrival] = order.preferredArrival
-        }.value
+        val orderId =
+            OrderTable
+                .insertAndGetId {
+                    it[id] = order.id.value
+                    it[userId] = order.userId
+                    it[trainSetId] = order.trainSetId
+                    it[name] = order.name
+                    it[status] = order.status
+                    it[code] = order.code
+                    it[totalPrice] = order.totalPrice
+                    it[locomotivePrice] = order.locomotivePrice
+                    it[loadDate] = order.loadDate
+                    it[unloadDate] = order.unloadDate
+                    it[preferredDeparture] = order.preferredDeparture
+                    it[preferredArrival] = order.preferredArrival
+                }.value
 
         val route = order.route ?: throw IllegalStateException("Route is required for a new order")
         OrderRouteTable.insert {
@@ -252,64 +264,73 @@ class OrderExposedRepository : OrderRepository {
     override suspend fun selectUserStats(userIds: List<Uuid>): Map<Uuid, UserOrderStats> {
         if (userIds.isEmpty()) return emptyMap()
 
-        val orderRows = OrderTable
-            .select(OrderTable.id, OrderTable.userId, OrderTable.totalPrice, OrderTable.status)
-            .where { OrderTable.userId inList userIds }
-            .toList()
+        val orderRows =
+            OrderTable
+                .select(OrderTable.id, OrderTable.userId, OrderTable.totalPrice, OrderTable.status)
+                .where { OrderTable.userId inList userIds }
+                .toList()
 
         if (orderRows.isEmpty()) return emptyMap()
 
         val orderIds = orderRows.map { it[OrderTable.id].value }
 
-        val lastChangeByOrderId = OrderStatusHistoryTable
-            .select(OrderStatusHistoryTable.orderId, OrderStatusHistoryTable.changedAt)
-            .where {
-                (OrderStatusHistoryTable.orderId inList orderIds) and
-                    (OrderStatusHistoryTable.status eq OrderStatus.IN_QUEUE)
-            }
-            .toList()
-            .groupBy { it[OrderStatusHistoryTable.orderId] }
-            .mapValues { (_, rows) -> rows.maxOfOrNull { it[OrderStatusHistoryTable.changedAt] } }
+        val lastChangeByOrderId =
+            OrderStatusHistoryTable
+                .select(OrderStatusHistoryTable.orderId, OrderStatusHistoryTable.changedAt)
+                .where {
+                    (OrderStatusHistoryTable.orderId inList orderIds) and
+                        (OrderStatusHistoryTable.status eq OrderStatus.IN_QUEUE)
+                }.toList()
+                .groupBy { it[OrderStatusHistoryTable.orderId] }
+                .mapValues { (_, rows) -> rows.maxOfOrNull { it[OrderStatusHistoryTable.changedAt] } }
 
         return orderRows
             .groupBy { it[OrderTable.userId] }
             .mapValues { (_, rows) ->
                 UserOrderStats(
                     ordersCount = rows.size,
-                    totalSpent = rows
-                        .filter { it[OrderTable.status] !in UNPAID_STATUSES }
-                        .fold(BigDecimal.ZERO) { acc, row -> acc + row[OrderTable.totalPrice] },
-                    lastActivityAt = rows
-                        .mapNotNull { lastChangeByOrderId[it[OrderTable.id].value] }
-                        .maxOrNull(),
+                    totalSpent =
+                        rows
+                            .filter { it[OrderTable.status] !in UNPAID_STATUSES }
+                            .fold(BigDecimal.ZERO) { acc, row -> acc + row[OrderTable.totalPrice] },
+                    lastActivityAt =
+                        rows
+                            .mapNotNull { lastChangeByOrderId[it[OrderTable.id].value] }
+                            .maxOrNull(),
                 )
             }
     }
 
-    override suspend fun findByStatus(status: OrderStatus, forUpdate: Boolean): List<Order> {
-        val orderRows = selectQuery()
-            .where { OrderTable.status eq status }
-            .orderBy(OrderTable.preferredDeparture to SortOrder.ASC)
-            .let { if (forUpdate) it.forUpdate() else it }
-            .toList()
+    override suspend fun findByStatus(
+        status: OrderStatus,
+        forUpdate: Boolean,
+    ): List<Order> {
+        val orderRows =
+            selectQuery()
+                .where { OrderTable.status eq status }
+                .orderBy(OrderTable.preferredDeparture to SortOrder.ASC)
+                .let { if (forUpdate) it.forUpdate() else it }
+                .toList()
 
         if (orderRows.isEmpty()) return emptyList()
 
         val orderIds = orderRows.map { it[OrderTable.id].value }
 
-        val routesByOrderId = OrderRouteTable
-            .select(OrderRouteTable.columns)
-            .where { OrderRouteTable.orderId inList orderIds }
-            .map(ResultRow::toOrderRoute)
-            .toList()
-            .associateBy { it.orderId }
+        val routesByOrderId =
+            OrderRouteTable
+                .select(OrderRouteTable.columns)
+                .where { OrderRouteTable.orderId inList orderIds }
+                .map(ResultRow::toOrderRoute)
+                .toList()
+                .associateBy { it.orderId }
 
-        val cargoesByOrderId = OrderCargoTable
-            .select(OrderCargoTable.columns)
-            .where { OrderCargoTable.orderId inList orderIds }
-            .map(ResultRow::toOrderCargo)
-            .toList()
-            .associateBy { it.orderId }
+        val cargoesByOrderId =
+            OrderCargoTable
+                .select(OrderCargoTable.columns)
+                .where { OrderCargoTable.orderId inList orderIds }
+                .map(ResultRow::toOrderCargo)
+                .toList()
+                .associateBy { it.orderId }
 
         return orderRows.map { row ->
             val id = row[OrderTable.id].value

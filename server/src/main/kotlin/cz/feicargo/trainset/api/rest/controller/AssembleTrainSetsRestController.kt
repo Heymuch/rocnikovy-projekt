@@ -10,8 +10,9 @@ import io.ktor.server.response.respond
 class AssembleTrainSetsRestController(
     private val useCase: AssembleTrainSetsUseCase,
 ) : RestController<AssembleTrainSetsRestController.Context> {
-
-    data class Context(override val call: ApplicationCall) : RestController.Context
+    data class Context(
+        override val call: ApplicationCall,
+    ) : RestController.Context
 
     override suspend fun invoke(ctx: Context) {
         val result = useCase.invoke(AssembleTrainSetsUseCase.Context()).assemblyResult

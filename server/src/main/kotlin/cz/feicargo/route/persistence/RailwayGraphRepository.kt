@@ -5,5 +5,9 @@ import kotlin.uuid.Uuid
 
 interface RailwayGraphRepository {
     suspend fun selectEdgesBetweenNodes(nodeIds: List<Uuid>): List<RailwayEdge>
-    suspend fun findShortestPath(from: Uuid, to: Uuid): List<Uuid>
+
+    suspend fun findShortestPath(
+        from: Uuid,
+        to: Uuid,
+    ): List<Uuid>
 }
