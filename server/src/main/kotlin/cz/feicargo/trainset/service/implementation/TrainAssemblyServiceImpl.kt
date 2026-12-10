@@ -95,7 +95,7 @@ class TrainAssemblyServiceImpl(
                 val notBefore = now.plus(LOAD_HOURS_BEFORE_DEPARTURE, ChronoUnit.HOURS)
 
                 val queuedOrders = orderRepository.findByStatus(OrderStatus.IN_QUEUE, forUpdate = true)
-                val locomotives = locomotiveRepository.selectAll().sortedBy { it.fixedRentPrice }
+                val locomotives = locomotiveRepository.selectAll().sortedBy { it.fixedRentPrice.value }
                 val wagonIds = queuedOrders.mapNotNull { it.cargo?.wagonId }.distinct()
                 val wagonsById = wagonRepository.selectByIds(wagonIds).associateBy { it.id.value }
 
@@ -112,7 +112,7 @@ class TrainAssemblyServiceImpl(
                         queuedOrders.mapNotNull { it.route }.flatMap { listOf(it.stationFrom, it.stationTo) },
                     )
 
-                val maxLocomotiveCapacity = locomotives.maxOf { it.maxTowingWeight }
+                val maxLocomotiveCapacity = locomotives.maxOf { it.maxTowingWeight.value }
 
                 val ordersByRoute =
                     queuedOrders
@@ -232,7 +232,7 @@ class TrainAssemblyServiceImpl(
 
                         val newLocomotivePrice =
                             BigDecimal
-                                .valueOf(locomotive.fixedRentPrice)
+                                .valueOf(locomotive.fixedRentPrice.value)
                                 .divide(BigDecimal.valueOf(draft.items.size.toLong()), 2, RoundingMode.HALF_UP)
 
                         trainSetRepository.create(newTrainSet)
@@ -325,7 +325,7 @@ class TrainAssemblyServiceImpl(
     private fun selectCheapestLocomotive(
         locomotives: List<Locomotive>,
         grossWeight: Double,
-    ): Locomotive? = locomotives.firstOrNull { it.maxTowingWeight >= grossWeight }
+    ): Locomotive? = locomotives.firstOrNull { it.maxTowingWeight.value >= grossWeight }
 
     private fun estimateTravelDuration(routeLengthKm: Double): Duration {
         val travelMinutes = ceil((routeLengthKm / AVERAGE_FREIGHT_SPEED_KMH) * 60.0).toLong().coerceAtLeast(30L)

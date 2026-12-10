@@ -14,8 +14,8 @@ object LocomotiveTable : LongIdTable("locomotives") {
 fun ResultRow.toLocomotive() =
     Locomotive(
         id = this[LocomotiveTable.id].value.let(Locomotive::Id),
-        name = this[LocomotiveTable.name],
-        maxTowingWeight = this[LocomotiveTable.maxTowingWeight],
-        maxSpeed = this[LocomotiveTable.maxSpeed],
-        fixedRentPrice = this[LocomotiveTable.fixedRentPrice],
+        name = this[LocomotiveTable.name].let(Locomotive::Name),
+        maxTowingWeight = this[LocomotiveTable.maxTowingWeight].let(Locomotive::Weight),
+        maxSpeed = this[LocomotiveTable.maxSpeed].let(Locomotive::Speed),
+        fixedRentPrice = this[LocomotiveTable.fixedRentPrice].let(Locomotive::Price),
     )
