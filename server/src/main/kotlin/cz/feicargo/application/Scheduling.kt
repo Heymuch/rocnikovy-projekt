@@ -19,7 +19,7 @@ fun Application.schedulingModule() {
     launchPeriodic(
         name = "train assembly",
         initialDelay = 1.minutes,
-        interval = 24.hours,
+        interval = 1.hours,
     ) {
         val result = dependencies.resolve<TrainAssemblyService>().assembleTrains()
         if (result.createdTrainSetsCount > 0) {
