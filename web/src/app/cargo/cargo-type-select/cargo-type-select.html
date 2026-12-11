@@ -2,12 +2,16 @@
   <mat-label>{{ 'order.field.cargoType' | translate }}</mat-label>
 
   <mat-select [formControl]="control()">
-    @for (type of cargoTypes(); track type.id) {
+    @for (type of store.cargoTypes(); track type.id) {
       <mat-option [value]="type.id">
         {{ 'cargoType.' + type.name | translate }}
       </mat-option>
     }
   </mat-select>
+
+  @if (store.error()) {
+    <mat-hint>{{ 'common.state.loadError' | translate }}</mat-hint>
+  }
 
   @if (control().invalid && (control().touched || control().dirty)) {
     @if (control().errors | validationError; as err) {

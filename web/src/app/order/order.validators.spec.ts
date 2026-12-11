@@ -4,6 +4,7 @@ import {
   departureNotBeforeOriginalValidator,
   getMinDepartureDay,
   minDepartureDateValidator,
+  notBlank,
 } from './order.validators';
 
 /** „Dnes“ = 8. 12. 2026 14:00 → hranice 7 dní = 15. 12. 2026 00:00 */
@@ -77,5 +78,21 @@ describe('pravidlo odjezdu při vytváření a úpravě objednávky', () => {
       expect(groupErrors(day(9), day(9, 6, 0), null)).toBeNull();
       expect(groupErrors(day(18), day(18, 6, 0), day(18, 8, 0))).toBeNull();
     });
+  });
+});
+
+describe('notBlank', () => {
+  const errors = (value: string | null) => notBlank(new FormControl(value));
+
+  it('text jen z mezer je chyba', () => {
+    expect(errors('   ')).toEqual({ notBlank: true });
+    expect(errors('\t \n')).toEqual({ notBlank: true });
+  });
+
+  it('běžný text a prázdné pole (to hlídá required) chybu nemají', () => {
+    expect(errors('Dřevo do Brna')).toBeNull();
+    expect(errors('  a  ')).toBeNull();
+    expect(errors('')).toBeNull();
+    expect(errors(null)).toBeNull();
   });
 });

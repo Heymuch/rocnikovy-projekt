@@ -1,4 +1,4 @@
-import { Component, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
 import { LanguageService } from 'src/app/commons/i18n/language.service';
 import { OrderCalculation, OrderCreateRequestDTO } from 'src/app/order/order';
 import { MatCard, MatCardContent, MatCardHeader, MatCardTitle } from '@angular/material/card';
@@ -28,6 +28,7 @@ import { RouteHeader } from 'src/app/commons/ui/route-header/route-header';
   selector: 'app-order-summary',
   styleUrl: './order-summary.scss',
   templateUrl: './order-summary.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OrderSummary {
   protected readonly language = inject(LanguageService);

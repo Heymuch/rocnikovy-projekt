@@ -35,7 +35,7 @@ import { PaginatedTableDirective } from 'src/app/commons/directives/paginated-ta
   ],
   templateUrl: './train-overview.html',
   styleUrl: './train-overview.scss',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TrainOverview implements OnInit {
 

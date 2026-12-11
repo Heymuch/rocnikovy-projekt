@@ -192,6 +192,12 @@ export const differentStationsValidator: ValidatorFn = (
   return from === to ? { sameStations: true } : null;
 };
 
+/** Neprázdný text nesmí obsahovat jen mezery (prázdné pole hlídá `Validators.required`). */
+export const notBlank: ValidatorFn = (control) =>
+  typeof control.value === 'string' && control.value.length > 0 && control.value.trim() === ''
+    ? { notBlank: true }
+    : null;
+
 export function combineDateAndTime(
   date: Date | null | undefined,
   time: Date | null | undefined,

@@ -264,6 +264,7 @@
     "arrivalBeforeDeparture": "Příjezd musí být až po odjezdu.",
     "minTimeWindow": "Mezi odjezdem a příjezdem musí být alespoň {{ days }} dny.",
     "sameStations": "Výchozí a cílová stanice nesmí být stejné.",
+    "notBlank": "Název nesmí obsahovat jen mezery.",
     "departureBeforeOriginal": "Termín nelze posunout dříve, než je původní odjezd objednávky."
   }
 }

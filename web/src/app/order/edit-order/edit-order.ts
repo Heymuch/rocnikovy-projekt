@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButton } from '@angular/material/button';
@@ -25,23 +25,22 @@ import { OrderSummary } from 'src/app/order/order-summary/order-summary';
     EditOrderStore
   ],
   templateUrl: './edit-order.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './edit-order.scss',
 })
-export class EditOrder implements OnInit {
+export class EditOrder {
+  /** ID upravované objednávky z URL (`/order-overview/:id/edit`), předává ho router. */
+  readonly id = input.required<string>();
+
   readonly store = inject(EditOrderStore);
-  private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private orderId = '';
   protected readonly pendingOrder = signal<OrderCreateRequestDTO | null>(null);
   protected readonly stationFromName = signal('');
   protected readonly stationToName = signal('');
 
-  ngOnInit(): void {
-    this.orderId = this.route.snapshot.paramMap.get('id') ?? '';
-    if (this.orderId) {
-      this.store.loadOrder(this.orderId);
-    }
+  constructor() {
+    // Při změně ID v URL se objednávka načte znovu.
+    this.store.loadOrder(this.id);
   }
 
   protected calculate(event: OrderFormCalculation): void {
@@ -55,13 +54,13 @@ export class EditOrder implements OnInit {
     const order = this.pendingOrder();
     if (order && !this.store.isSubmitting()) {
       this.store.updateOrder({
-        id: this.orderId,
+        id: this.id(),
         payload: order
       });
     }
   }
 
   protected cancel(): void {
-    void this.router.navigate([ '/order-overview', this.orderId]);
+    void this.router.navigate(['/order-overview', this.id()]);
   }
 }

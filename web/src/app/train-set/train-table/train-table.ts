@@ -12,7 +12,7 @@ import { StatusChip } from 'src/app/commons/ui/status-chip/status-chip';
   selector: 'app-train-table',
   imports: [MatTableModule, TranslatePipe, DaytimeDisplayPipe, RouterLink, StatusChip],
   templateUrl: './train-table.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TrainTable {
   readonly trains = input.required<TrainSetOverview[]>();

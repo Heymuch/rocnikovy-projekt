@@ -40,7 +40,7 @@ import { RouterLink } from '@angular/router';
   ],
   templateUrl: './orders-table.html',
   styleUrl: './orders-table.scss',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OrdersTable {
   readonly orders = input.required<OrderOverview[]>();

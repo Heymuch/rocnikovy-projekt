@@ -8,6 +8,7 @@ import {
   output,
   signal
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 import {
   MatError,
@@ -53,7 +54,8 @@ import {
   differentStationsValidator,
   getMinDepartureDay,
   isOriginalDepartureBound,
-  minDepartureDateValidator
+  minDepartureDateValidator,
+  notBlank
 } from 'src/app/order/order.validators';
 
 import { MatCardModule } from '@angular/material/card';
@@ -101,7 +103,7 @@ export interface OrderFormCalculation {
     MatButton,
   ],
   templateUrl: './order-form.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './order-form.scss',
 })
 export class OrderForm {
@@ -137,6 +139,7 @@ export class OrderForm {
   readonly formGroup = this.#fb.group({
     name: this.#fb.control<string | null>(null, [
       Validators.required,
+      notBlank,
       Validators.maxLength(this.validation.name.maxLength),
     ]),
 
@@ -273,14 +276,21 @@ export class OrderForm {
     return this.formGroup.controls.stationTo;
   }
 
-  protected get minArrivalDate(): Date {
-    const departure = this.preferredDepartureDate.value;
+  /** Zvolený den odjezdu jako signál, aby se z něj dal odvodit nejbližší příjezd. */
+  private readonly departureDate = toSignal(this.preferredDepartureDate.valueChanges, {
+    initialValue: this.preferredDepartureDate.value,
+  });
+
+  /** Nejbližší povolený den příjezdu: den odjezdu (nebo nejbližší možný) + časové okno. */
+  protected readonly minArrivalDate = computed(() => {
+    const departure = this.departureDate();
+    const minDate = this.minDate();
 
     const base =
       departure instanceof Date &&
-      departure.getTime() > this.minDate().getTime()
+      departure.getTime() > minDate.getTime()
         ? departure
-        : this.minDate();
+        : minDate;
 
     const minArrival = new Date(base);
     minArrival.setDate(
@@ -288,7 +298,7 @@ export class OrderForm {
     );
 
     return minArrival;
-  }
+  });
 
   protected calculate(): void {
     if (this.formGroup.invalid || this.isCalculating()) {

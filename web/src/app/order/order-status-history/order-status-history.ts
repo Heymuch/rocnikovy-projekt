@@ -11,7 +11,7 @@ import { StatusChip } from 'src/app/commons/ui/status-chip/status-chip';
   imports: [MatIcon, TranslatePipe, DaytimeDisplayPipe, StatusChip],
   templateUrl: './order-status-history.html',
   styleUrl: './order-status-history.scss',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OrderStatusHistory {
   readonly history = input.required<OrderStatusHistoryDTO[]>();

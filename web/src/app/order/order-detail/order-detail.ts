@@ -1,6 +1,6 @@
-import { Component, inject, OnInit, ChangeDetectionStrategy, computed } from '@angular/core';
-import { CurrencyPipe, DecimalPipe, Location } from '@angular/common';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Component, inject, input, ChangeDetectionStrategy, computed } from '@angular/core';
+import { CurrencyPipe, DecimalPipe } from '@angular/common';
+import { Router, RouterLink } from '@angular/router';
 
 import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
@@ -41,12 +41,14 @@ import { AuthService } from 'src/app/commons/auth/auth.service';
   ],
   providers: [OrderDetailStore],
   templateUrl: './order-detail.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './order-detail.scss',
 })
-export class OrderDetail implements OnInit {
-  private readonly location = inject(Location);
-  private readonly route = inject(ActivatedRoute);
+export class OrderDetail {
+  private readonly router = inject(Router);
+
+  /** ID objednávky z URL (`/order-overview/:id`), předává ho router. */
+  readonly id = input.required<string>();
 
   readonly store = inject(OrderDetailStore);
   readonly auth = inject(AuthService);
@@ -63,19 +65,19 @@ export class OrderDetail implements OnInit {
       status === OrderStatus.DELIVERED;
   });
 
-  ngOnInit(): void {
-    const id = this.route.snapshot.paramMap.get('id');
-
-    if (id) {
-      this.store.loadOrder({
-        id,
+  constructor() {
+    // Při změně ID v URL se detail načte znovu.
+    this.store.loadOrder(
+      computed(() => ({
+        id: this.id(),
         isAdmin: this.auth.isAdmin(),
-      });
-    }
+      }))
+    );
   }
 
+  /** Návrat na přehled objednávek (funguje i po otevření detailu v novém panelu). */
   goBack(): void {
-    this.location.back();
+    void this.router.navigate(['/order-overview']);
   }
 
   cancelOrder(): void {

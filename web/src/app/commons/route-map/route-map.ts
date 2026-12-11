@@ -1,5 +1,6 @@
 import {
   AfterViewInit,
+  ChangeDetectionStrategy,
   Component,
   ElementRef,
   Injector,
@@ -20,7 +21,8 @@ import {
   selector: 'app-route-map',
   standalone: true,
   templateUrl: './route-map.html',
-  styleUrl: './route-map.scss'
+  styleUrl: './route-map.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RouteMap implements AfterViewInit, OnDestroy {
 

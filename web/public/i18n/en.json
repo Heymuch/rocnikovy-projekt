@@ -264,6 +264,7 @@
     "arrivalBeforeDeparture": "Arrival must be after departure.",
     "minTimeWindow": "There must be at least {{ days }} days between departure and arrival.",
     "sameStations": "The departure and destination stations must be different.",
+    "notBlank": "The value must not consist of spaces only.",
     "departureBeforeOriginal": "The date cannot be earlier than the order's original departure."
   }
 }

@@ -28,7 +28,7 @@ import { AuthService } from 'src/app/commons/auth/auth.service';
     StateMessage,
   ],
   templateUrl: './order-overview.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OrderOverview implements OnInit {
 

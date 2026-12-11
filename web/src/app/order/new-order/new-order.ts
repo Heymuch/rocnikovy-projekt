@@ -20,7 +20,7 @@ import { OrderSummary } from 'src/app/order/order-summary/order-summary';
   ],
   providers: [NewOrderStore],
   templateUrl: './new-order.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './new-order.scss',
 })
 export class NewOrder {
