@@ -8,6 +8,7 @@ import {
 import {
   transformRoutePoints
 } from 'src/app/commons/route-map/route-map.transformer';
+import { indexById } from 'src/app/commons/index-by-id';
 
 export function transformOrdersResponse(response: OrderOverviewResponseDTO): OrderOverview[] {
   // Ochrana před chybějícími daty
@@ -15,32 +16,21 @@ export function transformOrdersResponse(response: OrderOverviewResponseDTO): Ord
     return [];
   }
 
-  const stationsMap = response.extend?.stations?.reduce((acc, station) => {
-    acc[station.id] = station;
-    return acc;
-  }, {} as Record<string, any>) || {};
-
-  const trainSetsMap = response.extend?.trainSets?.reduce((acc, trainSet) => {
-    acc[trainSet.id] = trainSet;
-    return acc;
-  }, {} as Record<string, any>) || {};
-
-  const cargoTypesMap = response.extend?.cargoTypes?.reduce((acc, cargoType) => {
-    acc[cargoType.id] = cargoType;
-    return acc;
-  }, {} as Record<number, any>) || {};
-
-  const usersMap = response.extend?.users?.reduce((acc, user) => {
-    acc[user.id] = user;
-    return acc;
-  }, {} as Record<string, any>) || {};
+  const stationsMap = indexById(response.extend?.stations);
+  const trainSetsMap = indexById(response.extend?.trainSets);
+  const cargoTypesMap = indexById(response.extend?.cargoTypes);
+  const usersMap = indexById(response.extend?.users);
 
   return response.items.map(order => {
-    const stationFrom = order.route?.stationFrom ? stationsMap[order.route.stationFrom] : null;
-    const stationTo = order.route?.stationTo ? stationsMap[order.route.stationTo] : null;
-    const trainSet = order.trainSetId ? trainSetsMap[order.trainSetId] : null;
-    const cargoType = order.cargo ? cargoTypesMap[order.cargo.cargoTypeId] : null;
-    const user = order.userId ? (usersMap[order.userId] ?? null) : null;
+    const stationFrom = order.route?.stationFrom
+      ? stationsMap.get(order.route.stationFrom) ?? null
+      : null;
+    const stationTo = order.route?.stationTo
+      ? stationsMap.get(order.route.stationTo) ?? null
+      : null;
+    const trainSet = order.trainSetId ? trainSetsMap.get(order.trainSetId) ?? null : null;
+    const cargoType = order.cargo ? cargoTypesMap.get(order.cargo.cargoTypeId) ?? null : null;
+    const user = order.userId ? usersMap.get(order.userId) ?? null : null;
 
     return {
       ...order,

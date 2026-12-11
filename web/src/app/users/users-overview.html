@@ -3,16 +3,16 @@
 
   <div appPaginatedTable>
 
-    @if (isLoading()) {
+    @if (store.isLoading()) {
 
       <app-state-message state="loading" />
 
-    } @else if (loadError(); as loadErrorKey) {
+    } @else if (store.error(); as loadErrorKey) {
 
       <app-state-message state="error" [message]="loadErrorKey" />
 
       <div class="retry">
-        <button matButton="outlined" (click)="loadUsers()">
+        <button matButton="outlined" (click)="store.reload()">
           {{ 'users.retry' | translate }}
         </button>
       </div>
@@ -22,7 +22,7 @@
       <div class="table-container">
         <table
           mat-table
-          [dataSource]="users()"
+          [dataSource]="store.users()"
           class="app-table">
 
           <!-- Uživatelské jméno -->
@@ -107,16 +107,16 @@
               <button
                 matButton="outlined"
                 type="button"
-                [disabled]="pendingIds().has(user.id)"
+                [disabled]="store.pendingIds().includes(user.id)"
                 [attr.aria-label]="
                   ((user.isBlocked
                     ? 'users.actions.unblock'
                     : 'users.actions.block') | translate)
                     + ': ' + user.name
                 "
-                (click)="toggleBlocked(user)">
+                (click)="store.toggleBlocked(user)">
 
-                @if (pendingIds().has(user.id)) {
+                @if (store.pendingIds().includes(user.id)) {
 
                   <mat-spinner
                     diameter="18"
@@ -164,11 +164,11 @@
 
     <!-- Stránkování -->
     <mat-paginator
-      [length]="totalCount()"
-      [pageIndex]="page()"
-      [pageSize]="size()"
+      [length]="store.totalCount()"
+      [pageIndex]="store.page()"
+      [pageSize]="store.size()"
       [pageSizeOptions]="[10, 25, 50]"
-      [disabled]="isLoading() || hasError()"
+      [disabled]="store.isLoading() || store.hasError()"
       [attr.aria-label]="'common.pagination.label' | translate"
       (page)="onPageChange($event)" />
 

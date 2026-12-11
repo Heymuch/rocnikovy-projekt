@@ -8,6 +8,7 @@ import {
 import { OrdersTable } from 'src/app/order/orders-table/orders-table';
 import { TranslatePipe } from '@ngx-translate/core';
 import { OrdersOverviewStore } from 'src/app/order/order-overview/orders-overview.store';
+import { MatButtonModule } from '@angular/material/button';
 import {
   MatPaginatorModule,
   PageEvent
@@ -21,6 +22,7 @@ import { AuthService } from 'src/app/commons/auth/auth.service';
   imports: [
     OrdersTable,
     TranslatePipe,
+    MatButtonModule,
     MatPaginatorModule,
     PaginatedTableDirective,
     StateMessage,
@@ -35,10 +37,7 @@ export class OrderOverview implements OnInit {
   readonly orders = this.store.orders;
 
   ngOnInit(): void {
-    this.store.loadOrders({
-      pageNumber: this.store.page(),
-      pageSize: this.store.size()
-    });
+    this.store.reload();
   }
 
   onPageChange(event: PageEvent): void {

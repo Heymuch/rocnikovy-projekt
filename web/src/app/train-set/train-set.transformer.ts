@@ -6,11 +6,11 @@ import {
   TrainSetOrderDetail
 } from 'src/app/train-set/train-set';
 
-import {StationDTO} from 'src/app/station/station';
 import {OrderTrainSet} from 'src/app/order/order';
 import {
   transformRoutePoints
 } from 'src/app/commons/route-map/route-map.transformer';
+import { indexById } from 'src/app/commons/index-by-id';
 
 export function transformTrainSetsResponse(
   response: TrainSetOverviewResponseDTO
@@ -22,16 +22,13 @@ export function transformTrainSetsResponse(
   }
 
   // Příprava mapy stanic podle jejich ID
-  const stationsMap = response.extend?.stations?.reduce((acc, station) => {
-    acc[station.id] = station;
-    return acc;
-  }, {} as Record<string, StationDTO>) || {};
+  const stationsMap = indexById(response.extend?.stations);
 
   // Přiřazení stanic k jednotlivým vlakům
   return response.items.map(trainSet => {
 
-    const stationFrom = stationsMap[trainSet.stationFromId] ?? null;
-    const stationTo = stationsMap[trainSet.stationToId] ?? null;
+    const stationFrom = stationsMap.get(trainSet.stationFromId) ?? null;
+    const stationTo = stationsMap.get(trainSet.stationToId) ?? null;
 
     return {
       ...trainSet,
@@ -46,21 +43,10 @@ export function transformTrainSetDetailResponse(
 ): TrainSetDetail {
 
   // Mapa stanic podle ID
-  const stationsMap = response.extend?.stations?.reduce(
-    (acc, station) => {
-      acc[station.id] = station;
-      return acc;
-    },
-    {} as Record<string, StationDTO>
-  ) || {};
+  const stationsMap = indexById(response.extend?.stations);
 
   // Mapa typů zboží podle ID
-  const cargoTypesMap = new Map(
-    response.extend?.cargoTypes?.map(cargoType => [
-      cargoType.id,
-      cargoType
-    ]) ?? []
-  );
+  const cargoTypesMap = indexById(response.extend?.cargoTypes);
 
   // Všechny objednávky v detailu patří k tomuto vlaku – tabulka objednávek
   // pak u nich ukáže skutečné časy vlaku místo preferovaných.
@@ -79,11 +65,11 @@ export function transformTrainSetDetailResponse(
       trainSet,
 
       stationFrom: order.route?.stationFrom
-        ? stationsMap[order.route.stationFrom] ?? null
+        ? stationsMap.get(order.route.stationFrom) ?? null
         : null,
 
       stationTo: order.route?.stationTo
-        ? stationsMap[order.route.stationTo] ?? null
+        ? stationsMap.get(order.route.stationTo) ?? null
         : null,
 
       cargoType: order.cargo
@@ -101,11 +87,11 @@ export function transformTrainSetDetailResponse(
     ...response,
 
     stationFrom: response.stationFromId
-      ? stationsMap[response.stationFromId] ?? null
+      ? stationsMap.get(response.stationFromId) ?? null
       : null,
 
     stationTo: response.stationToId
-      ? stationsMap[response.stationToId] ?? null
+      ? stationsMap.get(response.stationToId) ?? null
       : null,
 
     locomotives: response.extend?.locomotives ?? [],

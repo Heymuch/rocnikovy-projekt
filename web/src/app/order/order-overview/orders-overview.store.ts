@@ -1,48 +1,32 @@
 import { inject } from '@angular/core';
-import { switchMap, tap } from 'rxjs';
-import { pipe } from 'rxjs';
-import {OrderOverview, OrderOverviewResponseDTO} from 'src/app/order/order';
-import {patchState, signalStore, withMethods, withState} from '@ngrx/signals';
+import { pipe, switchMap, tap } from 'rxjs';
+import { OrderOverview, OrderOverviewResponseDTO } from 'src/app/order/order';
+import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
 import { ApiIncludes, OrderPageRequest, OrdersService } from 'src/app/order/order.service';
-import {transformOrdersResponse} from 'src/app/order/order.transformer';
+import { transformOrdersResponse } from 'src/app/order/order.transformer';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
-import {HttpErrorResponse} from '@angular/common/http';
-import {tapResponse} from '@ngrx/operators';
+import { HttpErrorResponse } from '@angular/common/http';
+import { tapResponse } from '@ngrx/operators';
 import { AuthService } from 'src/app/commons/auth/auth.service';
-import { apiErrorKey } from 'src/app/commons/error/api-error';
+import { withPagination } from 'src/app/commons/store/with-pagination.feature';
 
 interface OrdersOverviewState {
   orders: OrderOverview[];
-  isLoading: boolean;
-  /** Překladový klíč chyby načtení, `null` = bez chyby. */
-  error: string | null;
-  page: number;
-  size: number;
-  totalCount: number;
 }
 
 const initialState: OrdersOverviewState = {
   orders: [],
-  isLoading: false,
-  error: null,
-  page: 0,
-  size: 10,
-  totalCount: 0,
 };
 
 export const OrdersOverviewStore = signalStore(
   { providedIn: 'root' },
   withState(initialState),
-  withMethods((state, ordersService = inject(OrdersService), authService = inject(AuthService)) => ({
+  withPagination(),
+  withMethods((store, ordersService = inject(OrdersService), authService = inject(AuthService)) => {
 
-    loadOrders: rxMethod<OrderPageRequest>(
+    const loadOrders = rxMethod<OrderPageRequest>(
       pipe(
-        tap((request) => patchState(state, {
-          isLoading: true,
-          error: null,
-          page: request.pageNumber,
-          size: request.pageSize
-        })),
+        tap((request) => store._startLoading(request)),
 
         switchMap((request) => {
           const includes: ApiIncludes[] = [
@@ -63,34 +47,33 @@ export const OrdersOverviewStore = signalStore(
             .pipe(
               tapResponse({
                 next: (response: OrderOverviewResponseDTO) => {
-                  const transformedOrders = transformOrdersResponse(response);
-
-                  patchState(state, {
-                    orders: transformedOrders,
-                    totalCount: response.totalCount,
-                    isLoading: false,
-                  });
+                  patchState(store, { orders: transformOrdersResponse(response) });
+                  store._setLoaded(response);
                 },
 
                 error: (err: HttpErrorResponse | Error) => {
                   console.error('Chyba při načítání objednávek:', err);
 
-                  patchState(state, {
-                    isLoading: false,
-                    error: apiErrorKey(err, 'common.state.loadError'),
-                  });
+                  patchState(store, { orders: [] });
+                  store._setFailed(err);
                 },
               }),
             );
         }),
       ),
-    ),
+    );
 
-    changePage(pageNumber: number, pageSize: number) {
-      this.loadOrders({
-        pageNumber,
-        pageSize
-      });
-    }
-  }))
+    return {
+      loadOrders,
+
+      changePage(pageNumber: number, pageSize: number): void {
+        loadOrders({ pageNumber, pageSize });
+      },
+
+      /** Znovu načte aktuální stránku (např. po chybě). */
+      reload(): void {
+        loadOrders({ pageNumber: store.page(), pageSize: store.size() });
+      },
+    };
+  })
 )

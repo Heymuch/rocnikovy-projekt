@@ -9,7 +9,8 @@ import {
   OrderDetailResponseDTO,
   OrderOverviewResponseDTO
 } from 'src/app/order/order';
-import { HttpHeaders, HttpParams } from '@angular/common/http';
+import { HttpParams } from '@angular/common/http';
+import { includeHeaders } from 'src/app/commons/include-header';
 
 export type ApiIncludes =
   'trainSet' |
@@ -50,15 +51,9 @@ export class OrdersService extends ApiService {
 
     const includes = request.includes ?? this.overviewIncludes
 
-    let headers = new HttpHeaders()
-
-    if (includes.length > 0) {
-      headers = headers.set('X-Include', includes.join(','))
-    }
-
     return this.http.get<OrderOverviewResponseDTO>(`${this.endpoint}/search`, {
       params,
-      headers
+      headers: includeHeaders(includes)
     })
   }
 
@@ -67,16 +62,9 @@ export class OrdersService extends ApiService {
     includes: ApiIncludes[] =
     ['trainSet', 'cargoType', 'station', 'wagon']
   ): Observable<OrderDetailResponseDTO> {
-
-    let headers = new HttpHeaders()
-
-    if (includes.length > 0) {
-      headers = headers.set('X-Include', includes.join(','))
-    }
-
     return this.http.get<OrderDetailResponseDTO>(
       `${this.endpoint}/${id}`,
-      {headers}
+      {headers: includeHeaders(includes)}
     )
   }
 
@@ -91,16 +79,10 @@ export class OrdersService extends ApiService {
     payload: OrderCalculateRequestDTO,
     includes: ApiIncludes[] = ['railwayNode'],
   ): Observable<OrderCalculateResponseDTO> {
-    let headers = new HttpHeaders();
-
-    if (includes.length > 0) {
-      headers = headers.set('X-Include', includes.join(','));
-    }
-
     return this.http.post<OrderCalculateResponseDTO>(
       `${this.endpoint}/calculate`,
       payload,
-      { headers },
+      { headers: includeHeaders(includes) },
     );
   }
 

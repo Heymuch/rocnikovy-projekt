@@ -5,9 +5,9 @@
     <button
       type="button"
       matButton="filled"
-      [disabled]="isAssembling() || store.isLoading()"
-      (click)="assembleTrains()">
-      @if (isAssembling()) {
+      [disabled]="store.isAssembling() || store.isLoading()"
+      (click)="store.assembleTrains()">
+      @if (store.isAssembling()) {
         <mat-progress-spinner
           matButtonIcon
           mode="indeterminate"
@@ -16,7 +16,7 @@
       } @else {
         <mat-icon aria-hidden="true">sync</mat-icon>
       }
-      {{ (isAssembling()
+      {{ (store.isAssembling()
         ? 'train.overview.assemble.running'
         : 'train.overview.assemble.button') | translate }}
     </button>
@@ -26,7 +26,11 @@
     @if (store.isLoading()) {
       <app-state-message state="loading" />
     } @else if (store.error(); as errorKey) {
-      <app-state-message state="error" [message]="errorKey" />
+      <app-state-message state="error" [message]="errorKey">
+        <button matButton="outlined" type="button" (click)="store.reload()">
+          {{ 'common.actions.retry' | translate }}
+        </button>
+      </app-state-message>
     } @else {
       <app-train-table [trains]="trains()" />
     }
@@ -35,7 +39,7 @@
       [length]="store.totalCount()"
       [pageIndex]="store.page()"
       [pageSize]="store.size()"
-      [disabled]="store.isLoading()"
+      [disabled]="store.isLoading() || store.hasError()"
       [attr.aria-label]="'common.pagination.label' | translate"
       (page)="onPageChange($event)" />
   </div>

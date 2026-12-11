@@ -5,7 +5,11 @@
     @if (store.isLoading()) {
       <app-state-message state="loading" />
     } @else if (store.error(); as errorKey) {
-      <app-state-message state="error" [message]="errorKey" />
+      <app-state-message state="error" [message]="errorKey">
+        <button matButton="outlined" type="button" (click)="store.reload()">
+          {{ 'common.actions.retry' | translate }}
+        </button>
+      </app-state-message>
     } @else {
       <app-orders-table [orders]="orders()" [showUser]="auth.isAdmin()" />
     }
@@ -14,7 +18,7 @@
       [length]="store.totalCount()"
       [pageIndex]="store.page()"
       [pageSize]="store.size()"
-      [disabled]="store.isLoading()"
+      [disabled]="store.isLoading() || store.hasError()"
       [attr.aria-label]="'common.pagination.label' | translate"
       (page)="onPageChange($event)" />
   </div>

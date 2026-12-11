@@ -6,7 +6,8 @@ import {
   TrainSetDetailResponseDTO,
   TrainSetOverviewResponseDTO
 } from 'src/app/train-set/train-set';
-import { HttpHeaders, HttpParams } from '@angular/common/http';
+import { HttpParams } from '@angular/common/http';
+import { includeHeaders } from 'src/app/commons/include-header';
 
 export type TrainSetApiIncludes =
   'station' |
@@ -39,15 +40,9 @@ export class TrainSetsService extends ApiService {
 
     const includes = request.includes ?? this.overviewIncludes
 
-    let headers = new HttpHeaders()
-
-    if (includes.length > 0) {
-      headers = headers.set('X-Include', includes.join(','))
-    }
-
     return this.http.get<TrainSetOverviewResponseDTO>(`${this.endpoint}/search`, {
       params,
-      headers
+      headers: includeHeaders(includes)
     })
   }
 
@@ -56,16 +51,9 @@ export class TrainSetsService extends ApiService {
     includes: TrainSetApiIncludes[] =
     ['locomotive', 'wagon', 'station', 'cargoType', 'railwayNode']
   ): Observable<TrainSetDetailResponseDTO> {
-
-    let headers = new HttpHeaders()
-
-    if (includes.length > 0) {
-      headers = headers.set('X-Include', includes.join(','))
-    }
-
     return this.http.get<TrainSetDetailResponseDTO>(
       `${this.endpoint}/${id}`,
-      {headers}
+      {headers: includeHeaders(includes)}
     )
   }
 
