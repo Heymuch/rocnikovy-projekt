@@ -28,7 +28,7 @@ Server tedy ověřuje podpis (JWKS), `iss` = `http://localhost:8180/realms/feica
 
 ## Uživatelé
 
-Heslo všech uživatelů je `password`. Přihlásit se lze uživatelským jménem i e-mailem.
+Heslo všech uživatelů je `Password123!`. Přihlásit se lze uživatelským jménem i e-mailem.
 
 | Jméno            | E-mail                         | Role       | ID (`sub`)                             |
 |------------------|--------------------------------|------------|----------------------------------------|

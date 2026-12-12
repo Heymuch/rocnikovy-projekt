@@ -10,6 +10,7 @@
     "editUsernameAllowed": false,
     "bruteForceProtected": true,
     "accessTokenLifespan": 300,
+    "passwordPolicy": "length(8) and upperCase(1) and lowerCase(1) and digits(1) and specialChars(1) and notUsername(undefined) and notEmail(undefined)",
     "ssoSessionIdleTimeout": 1800,
     "ssoSessionMaxLifespan": 36000,
     "internationalizationEnabled": true,
@@ -117,7 +118,7 @@
             "firstName": "Albus",
             "lastName": "Dumbledore",
             "enabled": true,
-            "credentials": [{ "type": "password", "value": "password", "temporary": false }],
+            "credentials": [{ "type": "password", "value": "Password123!", "temporary": false }],
             "realmRoles": ["admin"],
             "clientRoles": {
                 "account": ["view-profile", "manage-account"]
@@ -131,7 +132,7 @@
             "firstName": "Harry",
             "lastName": "Potter",
             "enabled": true,
-            "credentials": [{ "type": "password", "value": "password", "temporary": false }],
+            "credentials": [{ "type": "password", "value": "Password123!", "temporary": false }],
             "realmRoles": ["default-roles-feicargo", "customer"]
         },
         {
@@ -142,7 +143,7 @@
             "firstName": "Ron",
             "lastName": "Weasley",
             "enabled": true,
-            "credentials": [{ "type": "password", "value": "password", "temporary": false }],
+            "credentials": [{ "type": "password", "value": "Password123!", "temporary": false }],
             "realmRoles": ["default-roles-feicargo", "customer"]
         },
         {
