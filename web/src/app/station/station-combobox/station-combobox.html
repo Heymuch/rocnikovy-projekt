@@ -2,8 +2,8 @@
   <mat-form-field
     appearance="outline"
     class="field"
-    (click)="$event.preventDefault(); toggleDropdown()">
-
+    (click)="$event.preventDefault(); toggleDropdown()"
+  >
     <mat-label>{{ label() | translate }}</mat-label>
 
     <input
@@ -14,7 +14,8 @@
       [required]="control().hasValidator(requiredValidator)"
       [attr.aria-expanded]="isOpen()"
       (keydown.enter)="$event.preventDefault(); toggleDropdown()"
-      (keydown.escape)="closeDropdown()" />
+      (keydown.escape)="closeDropdown()"
+    />
 
     <mat-icon matSuffix>{{ isOpen() ? 'expand_less' : 'expand_more' }}</mat-icon>
   </mat-form-field>
@@ -32,8 +33,8 @@
   [cdkConnectedOverlayOpen]="isOpen()"
   [cdkConnectedOverlayWidth]="origin.elementRef.nativeElement.offsetWidth"
   (overlayOutsideClick)="onOutsideClick($event, origin.elementRef.nativeElement)"
-  (detach)="closeDropdown()">
-
+  (detach)="closeDropdown()"
+>
   <div class="dropdown" (keydown.escape)="closeDropdown()">
     <div class="search">
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
@@ -43,7 +44,8 @@
           matInput
           [value]="searchQuery()"
           [placeholder]="'station.search' | translate"
-          (input)="onSearchChange($event)" />
+          (input)="onSearchChange($event)"
+        />
       </mat-form-field>
     </div>
 
@@ -54,7 +56,8 @@
           type="button"
           class="option"
           [class.option--selected]="selected"
-          (click)="selectStation(station)">
+          (click)="selectStation(station)"
+        >
           <span>{{ station.name }}</span>
           @if (selected) {
             <mat-icon>check</mat-icon>
@@ -72,7 +75,12 @@
 
       @if (store.hasMore()) {
         <div class="footer">
-          <button type="button" matButton="outlined" [disabled]="store.isLoading()" (click)="loadMore()">
+          <button
+            type="button"
+            matButton="outlined"
+            [disabled]="store.isLoading()"
+            (click)="loadMore()"
+          >
             {{ 'common.actions.loadMore' | translate }}
           </button>
         </div>

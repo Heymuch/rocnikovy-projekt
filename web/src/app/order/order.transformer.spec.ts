@@ -45,7 +45,10 @@ function orderDto(overrides: Partial<OrderDTO> = {}): OrderDTO {
 }
 
 describe('transformOrdersResponse (přehled objednávek)', () => {
-  function response(items: OrderDTO[], extend: OrderOverviewResponseDTO['extend']): OrderOverviewResponseDTO {
+  function response(
+    items: OrderDTO[],
+    extend: OrderOverviewResponseDTO['extend'],
+  ): OrderOverviewResponseDTO {
     return { items, extend, page: 0, size: 10, totalCount: items.length, totalPages: 1 };
   }
 

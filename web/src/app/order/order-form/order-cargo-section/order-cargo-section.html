@@ -1,5 +1,4 @@
 <mat-card class="data-card">
-
   <mat-card-header>
     <mat-card-title>
       <mat-icon>inventory_2</mat-icon>
@@ -8,23 +7,14 @@
   </mat-card-header>
 
   <mat-card-content>
-
     <div class="form-fields">
-
       <!-- Název objednávky -->
-      <mat-form-field
-        appearance="outline"
-        subscriptSizing="dynamic">
-
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
         <mat-label>
           {{ 'order.field.name' | translate }}
         </mat-label>
 
-        <input
-          matInput
-          [formControl]="name()"
-          [maxLength]="validation.name.maxLength"
-        />
+        <input matInput [formControl]="name()" [maxLength]="validation.name.maxLength" />
 
         <mat-hint align="end">
           {{ name().value?.length ?? 0 }}/{{ validation.name.maxLength }}
@@ -35,21 +25,14 @@
             {{ nameErr.key | translate: nameErr.params }}
           </mat-error>
         }
-
       </mat-form-field>
 
       <!-- Typ zboží -->
-      <app-cargo-type-select
-        [control]="cargoTypeId()"
-      />
+      <app-cargo-type-select [control]="cargoTypeId()" />
 
       <div class="form-row">
-
         <!-- Objem nákladu -->
-        <mat-form-field
-          appearance="outline"
-          subscriptSizing="dynamic">
-
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>
             {{ 'order.field.volume' | translate }}
           </mat-label>
@@ -70,14 +53,10 @@
               {{ volErr.key | translate: volErr.params }}
             </mat-error>
           }
-
         </mat-form-field>
 
         <!-- Hmotnost nákladu -->
-        <mat-form-field
-          appearance="outline"
-          subscriptSizing="dynamic">
-
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>
             {{ 'order.field.weight' | translate }}
           </mat-label>
@@ -98,13 +77,8 @@
               {{ weightErr.key | translate: weightErr.params }}
             </mat-error>
           }
-
         </mat-form-field>
-
       </div>
-
     </div>
-
   </mat-card-content>
-
 </mat-card>

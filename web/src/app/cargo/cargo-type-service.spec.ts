@@ -12,13 +12,23 @@ describe('CargoTypeService', () => {
     const backend = TestBed.inject(HttpTestingController);
 
     let result: unknown;
-    TestBed.inject(CargoTypeService).getAll().subscribe((types) => (result = types));
+    TestBed.inject(CargoTypeService)
+      .getAll()
+      .subscribe((types) => (result = types));
 
     const req = backend.expectOne('/api/cargo-types/all');
     expect(req.request.method).toBe('GET');
-    req.flush({ items: [{ id: 1, name: 'WOOD' }, { id: 2, name: 'COAL' }] });
+    req.flush({
+      items: [
+        { id: 1, name: 'WOOD' },
+        { id: 2, name: 'COAL' },
+      ],
+    });
 
-    expect(result).toEqual([{ id: 1, name: 'WOOD' }, { id: 2, name: 'COAL' }]);
+    expect(result).toEqual([
+      { id: 1, name: 'WOOD' },
+      { id: 2, name: 'COAL' },
+    ]);
     backend.verify();
   });
 });

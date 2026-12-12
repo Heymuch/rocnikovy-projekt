@@ -23,17 +23,12 @@ export const OrdersOverviewStore = signalStore(
   withState(initialState),
   withPagination(),
   withMethods((store, ordersService = inject(OrdersService), authService = inject(AuthService)) => {
-
     const loadOrders = rxMethod<OrderPageRequest>(
       pipe(
         tap((request) => store._startLoading(request)),
 
         switchMap((request) => {
-          const includes: ApiIncludes[] = [
-            'trainSet',
-            'cargoType',
-            'station',
-          ];
+          const includes: ApiIncludes[] = ['trainSet', 'cargoType', 'station'];
 
           if (authService.isAdmin()) {
             includes.push('user');
@@ -75,5 +70,5 @@ export const OrdersOverviewStore = signalStore(
         loadOrders({ pageNumber: store.page(), pageSize: store.size() });
       },
     };
-  })
-)
+  }),
+);

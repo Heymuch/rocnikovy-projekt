@@ -15,7 +15,7 @@ export function refreshOnControlEvents(controls: () => readonly AbstractControl[
 
   effect((onCleanup) => {
     const subscription = merge(...controls().map((control) => control.events)).subscribe(() =>
-      changeDetector.markForCheck()
+      changeDetector.markForCheck(),
     );
 
     onCleanup(() => subscription.unsubscribe());

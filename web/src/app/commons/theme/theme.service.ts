@@ -4,10 +4,9 @@ import { DOCUMENT } from '@angular/common';
 export type Theme = 'light' | 'dark';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ThemeService {
-
   readonly #document = inject(DOCUMENT);
 
   readonly #storageKey = 'theme';
@@ -23,9 +22,7 @@ export class ThemeService {
   }
 
   toggle(): void {
-    this.setTheme(
-      this.#theme() === 'light' ? 'dark' : 'light'
-    );
+    this.setTheme(this.#theme() === 'light' ? 'dark' : 'light');
   }
 
   setTheme(theme: Theme): void {

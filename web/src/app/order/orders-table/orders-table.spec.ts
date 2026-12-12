@@ -48,8 +48,7 @@ describe('OrdersTable – časy odjezdu a příjezdu', () => {
     return Array.from(fixture.nativeElement.querySelectorAll('tr.mat-mdc-row'));
   }
 
-  const cell = (row: HTMLElement, col: string) =>
-    row.querySelector(`.mat-column-${col}`)!;
+  const cell = (row: HTMLElement, col: string) => row.querySelector(`.mat-column-${col}`)!;
 
   it('objednávka ve frontě ukazuje preferované časy s popiskem', () => {
     const [row] = render([order({})]);
@@ -60,16 +59,18 @@ describe('OrdersTable – časy odjezdu a příjezdu', () => {
   });
 
   it('potvrzená objednávka ukazuje skutečné časy vlaku bez popisku', () => {
-    const [row] = render([order({
-      status: OrderStatus.CONFIRMED,
-      trainSetId: 't1',
-      trainSet: {
-        id: 't1',
-        code: 'TRAIN-2026-ABC123',
-        departureDate: '2026-12-11T06:00:00Z',
-        arrivalDate: '2026-12-11T20:00:00Z',
-      },
-    })]);
+    const [row] = render([
+      order({
+        status: OrderStatus.CONFIRMED,
+        trainSetId: 't1',
+        trainSet: {
+          id: 't1',
+          code: 'TRAIN-2026-ABC123',
+          departureDate: '2026-12-11T06:00:00Z',
+          arrivalDate: '2026-12-11T20:00:00Z',
+        },
+      }),
+    ]);
 
     expect(cell(row, 'departure').textContent).toContain('11. 12. 2026');
     expect(cell(row, 'departure').textContent).not.toContain('10. 12. 2026');

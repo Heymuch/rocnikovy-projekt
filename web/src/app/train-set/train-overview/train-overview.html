@@ -6,19 +6,19 @@
       type="button"
       matButton="filled"
       [disabled]="store.isAssembling() || store.isLoading()"
-      (click)="store.assembleTrains()">
+      (click)="store.assembleTrains()"
+    >
       @if (store.isAssembling()) {
-        <mat-progress-spinner
-          matButtonIcon
-          mode="indeterminate"
-          diameter="18"
-          aria-hidden="true" />
+        <mat-progress-spinner matButtonIcon mode="indeterminate" diameter="18" aria-hidden="true" />
       } @else {
         <mat-icon aria-hidden="true">sync</mat-icon>
       }
-      {{ (store.isAssembling()
-        ? 'train.overview.assemble.running'
-        : 'train.overview.assemble.button') | translate }}
+      {{
+        (store.isAssembling()
+          ? 'train.overview.assemble.running'
+          : 'train.overview.assemble.button'
+        ) | translate
+      }}
     </button>
   </header>
 
@@ -41,6 +41,7 @@
       [pageSize]="store.size()"
       [disabled]="store.isLoading() || store.hasError()"
       [attr.aria-label]="'common.pagination.label' | translate"
-      (page)="onPageChange($event)" />
+      (page)="onPageChange($event)"
+    />
   </div>
 </div>

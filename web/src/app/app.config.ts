@@ -3,7 +3,7 @@ import {
   inject,
   LOCALE_ID,
   provideAppInitializer,
-  provideBrowserGlobalErrorListeners
+  provideBrowserGlobalErrorListeners,
 } from '@angular/core';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { HttpClient, provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
@@ -15,7 +15,12 @@ import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 
 import { routes } from './app.routes';
 import { apiErrorInterceptor } from 'src/app/commons/error/api-error.interceptor';
-import { authInterceptor, OidcSecurityService, provideAuth, StsConfigLoader } from 'angular-auth-oidc-client';
+import {
+  authInterceptor,
+  OidcSecurityService,
+  provideAuth,
+  StsConfigLoader,
+} from 'angular-auth-oidc-client';
 import { authConfigLoaderFactory } from 'src/app/commons/config/auth-config.loader';
 
 import { MAT_PAGINATOR_DEFAULT_OPTIONS, MatPaginatorIntl } from '@angular/material/paginator';
@@ -23,7 +28,11 @@ import { PaginatorIntl } from 'src/app/commons/paginator-intl';
 import { MAT_DATE_LOCALE, MatDateFormats } from '@angular/material/core';
 import { MAT_TIMEPICKER_CONFIG } from '@angular/material/timepicker';
 
-import { DEFAULT_LANGUAGE, LanguageService, SUPPORTED_LANGUAGES } from 'src/app/commons/i18n/language.service';
+import {
+  DEFAULT_LANGUAGE,
+  LanguageService,
+  SUPPORTED_LANGUAGES,
+} from 'src/app/commons/i18n/language.service';
 import { consumeReturnUrl } from 'src/app/commons/auth/return-url';
 import { map } from 'rxjs';
 import { provideDateFnsAdapter } from '@angular/material-date-fns-adapter';
@@ -58,19 +67,22 @@ export const appConfig: ApplicationConfig = {
     },
     {
       provide: MatPaginatorIntl,
-      useClass: PaginatorIntl
+      useClass: PaginatorIntl,
     },
     {
       provide: MAT_PAGINATOR_DEFAULT_OPTIONS,
       useValue: {
         pageSize: 10,
         pageSizeOptions: [5, 10, 25, 50],
-        showFirstLastButtons: false
-      }
+        showFirstLastButtons: false,
+      },
     },
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes, withComponentInputBinding()),
-    provideHttpClient(withXhr(), withInterceptors([authInterceptor(), apiErrorInterceptor, retryInterceptor])),
+    provideHttpClient(
+      withXhr(),
+      withInterceptors([authInterceptor(), apiErrorInterceptor, retryInterceptor]),
+    ),
     provideAuth({
       loader: {
         provide: StsConfigLoader,
@@ -89,7 +101,7 @@ export const appConfig: ApplicationConfig = {
           if (isAuthenticated && returnUrl) {
             window.history.replaceState(window.history.state, '', returnUrl);
           }
-        })
+        }),
       );
     }),
     provideTranslateService({

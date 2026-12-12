@@ -3,7 +3,9 @@
     @for (item of history(); track item.id; let last = $last) {
       <li class="timeline__item" [class.timeline__item--current]="last">
         <span class="timeline__marker">
-          <mat-icon aria-hidden="true">{{ last ? 'radio_button_checked' : 'check_circle' }}</mat-icon>
+          <mat-icon aria-hidden="true">{{
+            last ? 'radio_button_checked' : 'check_circle'
+          }}</mat-icon>
         </span>
 
         <div class="timeline__content">

@@ -72,10 +72,14 @@ describe('AuthService', () => {
   });
 
   it('jako jméno uživatele zobrazí `name`, jinak e-mail', () => {
-    expect(setup({ userData: { name: 'Harry Potter', email: 'harry@feicargo.cz' } }).username()).toBe('Harry Potter');
+    expect(
+      setup({ userData: { name: 'Harry Potter', email: 'harry@feicargo.cz' } }).username(),
+    ).toBe('Harry Potter');
 
     TestBed.resetTestingModule();
-    expect(setup({ userData: { email: 'harry@feicargo.cz' } }).username()).toBe('harry@feicargo.cz');
+    expect(setup({ userData: { email: 'harry@feicargo.cz' } }).username()).toBe(
+      'harry@feicargo.cz',
+    );
   });
 
   it('odkaz na správu účtu vede do Keycloaku s odkazem zpět do aplikace', () => {

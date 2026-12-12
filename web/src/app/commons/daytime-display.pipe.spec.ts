@@ -24,7 +24,9 @@ describe('DaytimeDisplayPipe', () => {
           provide: LanguageService,
           useValue: {
             locale: computed(() => (language() === 'cs' ? 'cs-CZ' : 'en-GB')),
-            dateTimeFormat: computed(() => (language() === 'cs' ? 'd. M. y H:mm' : 'd MMM y, HH:mm')),
+            dateTimeFormat: computed(() =>
+              language() === 'cs' ? 'd. M. y H:mm' : 'd MMM y, HH:mm',
+            ),
           },
         },
       ],

@@ -1,8 +1,4 @@
-<form
-  [formGroup]="formGroup"
-  (ngSubmit)="calculate()"
-  class="card-grid card-grid--2">
-
+<form [formGroup]="formGroup" (ngSubmit)="calculate()" class="card-grid card-grid--2">
   <!-- Karta 1: Informace o objednávce -->
   <app-order-cargo-section
     [name]="name"
@@ -44,24 +40,15 @@
       type="button"
       matButton="outlined"
       [disabled]="isCalculating()"
-      (click)="cancelRequested.emit()">
+      (click)="cancelRequested.emit()"
+    >
       {{ 'common.actions.cancel' | translate }}
     </button>
 
-    <button
-      type="submit"
-      matButton="filled"
-      [disabled]="formGroup.invalid || isCalculating()">
-      {{
-        (isCalculating()
-          ? 'common.state.loading'
-          : 'order.form.calculate') | translate
-      }}
+    <button type="submit" matButton="filled" [disabled]="formGroup.invalid || isCalculating()">
+      {{ (isCalculating() ? 'common.state.loading' : 'order.form.calculate') | translate }}
 
-      <mat-icon iconPositionEnd aria-hidden="true">
-        arrow_forward
-      </mat-icon>
+      <mat-icon iconPositionEnd aria-hidden="true"> arrow_forward </mat-icon>
     </button>
   </div>
-
 </form>

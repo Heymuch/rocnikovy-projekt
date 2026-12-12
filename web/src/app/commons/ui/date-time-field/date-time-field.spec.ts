@@ -74,7 +74,7 @@ describe('DateTimeField', () => {
     await fixture.whenStable();
 
     expect(element.querySelector('mat-error')?.textContent).toContain(
-      'validation.departureBeforeOriginal'
+      'validation.departureBeforeOriginal',
     );
   });
 });

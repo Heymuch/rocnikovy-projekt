@@ -8,14 +8,12 @@ import {
   ViewChild,
   effect,
   inject,
-  input
+  input,
 } from '@angular/core';
 
 import * as L from 'leaflet';
 
-import {
-  RoutePoint
-} from 'src/app/commons/route-map/route-map.model';
+import { RoutePoint } from 'src/app/commons/route-map/route-map.model';
 
 @Component({
   selector: 'app-route-map',
@@ -25,7 +23,6 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RouteMap implements AfterViewInit, OnDestroy {
-
   readonly routePoints = input<RoutePoint[]>([]);
   readonly stationFrom = input<string>('');
   readonly stationTo = input<string>('');
@@ -42,41 +39,31 @@ export class RouteMap implements AfterViewInit, OnDestroy {
   ngAfterViewInit(): void {
     this.initMap();
 
-    effect(() => {
-      this.drawRoute(
-        this.routePoints(),
-        this.stationFrom(),
-        this.stationTo()
-      );
-    }, {
-      injector: this.injector
-    });
+    effect(
+      () => {
+        this.drawRoute(this.routePoints(), this.stationFrom(), this.stationTo());
+      },
+      {
+        injector: this.injector,
+      },
+    );
   }
 
   private initMap(): void {
-
-    this.map = L.map(
-      this.mapContainer.nativeElement
-    ).setView([49.8, 15.5], 7);
+    this.map = L.map(this.mapContainer.nativeElement).setView([49.8, 15.5], 7);
 
     // Základní mapový podklad
-    L.tileLayer(
-      'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-      {
-        maxZoom: 19,
-        attribution: '© OpenStreetMap contributors'
-      }
-    ).addTo(this.map);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '© OpenStreetMap contributors',
+    }).addTo(this.map);
 
     // Železniční síť
-    L.tileLayer(
-      'https://{s}.tiles.openrailwaymap.org/standard/{z}/{x}/{y}.png',
-      {
-        maxZoom: 19,
-        attribution: '© OpenRailwayMap',
-        opacity: 0.5
-      }
-    ).addTo(this.map);
+    L.tileLayer('https://{s}.tiles.openrailwaymap.org/standard/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '© OpenRailwayMap',
+      opacity: 0.5,
+    }).addTo(this.map);
 
     // Vrstva pro vlastní trasu a stanice
     this.routeLayer = L.layerGroup().addTo(this.map);
@@ -85,17 +72,10 @@ export class RouteMap implements AfterViewInit, OnDestroy {
       this.map?.invalidateSize();
     });
 
-    this.resizeObserver.observe(
-      this.mapContainer.nativeElement
-    );
+    this.resizeObserver.observe(this.mapContainer.nativeElement);
   }
 
-  private drawRoute(
-    routePoints: RoutePoint[],
-    stationFrom: string,
-    stationTo: string
-  ): void {
-
+  private drawRoute(routePoints: RoutePoint[], stationFrom: string, stationTo: string): void {
     if (!this.map || !this.routeLayer) {
       return;
     }
@@ -107,11 +87,10 @@ export class RouteMap implements AfterViewInit, OnDestroy {
       return;
     }
 
-    const coordinates: L.LatLngTuple[] =
-      routePoints.map(point => [
-        point.latitude,
-        point.longitude
-      ]);
+    const coordinates: L.LatLngTuple[] = routePoints.map((point) => [
+      point.latitude,
+      point.longitude,
+    ]);
 
     // Obrys trasy
     L.polyline(coordinates, {
@@ -121,7 +100,7 @@ export class RouteMap implements AfterViewInit, OnDestroy {
       smoothFactor: 1,
       lineCap: 'round',
       lineJoin: 'round',
-      interactive: false
+      interactive: false,
     }).addTo(this.routeLayer);
 
     // Hlavní zvýrazněná trasa
@@ -131,7 +110,7 @@ export class RouteMap implements AfterViewInit, OnDestroy {
       opacity: 1,
       smoothFactor: 1,
       lineCap: 'round',
-      lineJoin: 'round'
+      lineJoin: 'round',
     }).addTo(this.routeLayer);
 
     const start = coordinates[0];
@@ -147,7 +126,7 @@ export class RouteMap implements AfterViewInit, OnDestroy {
 
     this.map.fitBounds(polyline.getBounds(), {
       padding: [50, 50],
-      maxZoom: 15
+      maxZoom: 15,
     });
   }
 
@@ -164,12 +143,7 @@ export class RouteMap implements AfterViewInit, OnDestroy {
     return color;
   }
 
-  private addStationMarker(
-    coordinates: L.LatLngTuple,
-    stationName: string,
-    color: string
-  ): void {
-
+  private addStationMarker(coordinates: L.LatLngTuple, stationName: string, color: string): void {
     if (!this.routeLayer) {
       return;
     }
@@ -179,7 +153,7 @@ export class RouteMap implements AfterViewInit, OnDestroy {
       color: this.themeColor('--mat-sys-surface-container-lowest'),
       weight: 3,
       fillColor: color,
-      fillOpacity: 1
+      fillOpacity: 1,
     }).addTo(this.routeLayer);
 
     if (stationName) {
@@ -190,7 +164,7 @@ export class RouteMap implements AfterViewInit, OnDestroy {
         permanent: true,
         direction: 'top',
         offset: [0, -10],
-        opacity: 1
+        opacity: 1,
       });
     }
   }

@@ -1,5 +1,4 @@
 <div class="card-grid card-grid--2">
-
   <!-- Karta 1: Údaje o objednávce a nákladu -->
   <mat-card class="data-card">
     <mat-card-header>
@@ -23,16 +22,12 @@
 
         <div class="data-list__row">
           <dt>{{ 'order.field.volume' | translate }}</dt>
-          <dd>
-            {{ order().cargo.volume | number: '1.0-2' : language.locale() }} m³
-          </dd>
+          <dd>{{ order().cargo.volume | number: '1.0-2' : language.locale() }} m³</dd>
         </div>
 
         <div class="data-list__row">
           <dt>{{ 'order.field.weight' | translate }}</dt>
-          <dd>
-            {{ order().cargo.weight | number: '1.0-2' : language.locale() }} t
-          </dd>
+          <dd>{{ order().cargo.weight | number: '1.0-2' : language.locale() }} t</dd>
         </div>
 
         <div class="data-list__row">
@@ -48,8 +43,10 @@
         <div class="data-list__row">
           <dt>{{ 'order.field.remainingCapacity' | translate }}</dt>
           <dd>
-            {{ calculation().remainingWagonCapacity.weight | number: '1.0-2' : language.locale() }} t /
-            {{ calculation().remainingWagonCapacity.volume | number: '1.0-2' : language.locale() }} m³
+            {{ calculation().remainingWagonCapacity.weight | number: '1.0-2' : language.locale() }}
+            t /
+            {{ calculation().remainingWagonCapacity.volume | number: '1.0-2' : language.locale() }}
+            m³
           </dd>
         </div>
       </dl>
@@ -66,10 +63,7 @@
     </mat-card-header>
 
     <mat-card-content>
-      <app-route-header
-        [from]="stationFromName()"
-        [to]="stationToName()"
-      />
+      <app-route-header [from]="stationFromName()" [to]="stationToName()" />
 
       <dl class="data-list">
         <div class="data-list__row">
@@ -84,9 +78,7 @@
 
         <div class="data-list__row">
           <dt>{{ 'order.field.distance' | translate }}</dt>
-          <dd>
-            {{ calculation().routeLengthKm | number: '1.0-1' : language.locale() }} km
-          </dd>
+          <dd>{{ calculation().routeLengthKm | number: '1.0-1' : language.locale() }} km</dd>
         </div>
       </dl>
     </mat-card-content>
@@ -106,42 +98,60 @@
         <div class="data-list__row">
           <dt>{{ 'order.price.wagonFixed' | translate }}</dt>
           <dd>
-            {{ calculation().priceBreakdown.wagonFixedPrice | currency: 'CZK' : 'symbol-narrow' : '1.0-2' : language.locale() }}
+            {{
+              calculation().priceBreakdown.wagonFixedPrice
+                | currency: 'CZK' : 'symbol-narrow' : '1.0-2' : language.locale()
+            }}
           </dd>
         </div>
 
         <div class="data-list__row">
           <dt>{{ 'order.price.wagonDistance' | translate }}</dt>
           <dd>
-            {{ calculation().priceBreakdown.wagonDistancePrice | currency: 'CZK' : 'symbol-narrow' : '1.0-2' : language.locale() }}
+            {{
+              calculation().priceBreakdown.wagonDistancePrice
+                | currency: 'CZK' : 'symbol-narrow' : '1.0-2' : language.locale()
+            }}
           </dd>
         </div>
 
         <div class="data-list__row">
           <dt>{{ 'order.price.wagonsTotal' | translate }}</dt>
           <dd>
-            {{ calculation().priceBreakdown.wagonsTotalPrice | currency: 'CZK' : 'symbol-narrow' : '1.0-2' : language.locale() }}
+            {{
+              calculation().priceBreakdown.wagonsTotalPrice
+                | currency: 'CZK' : 'symbol-narrow' : '1.0-2' : language.locale()
+            }}
           </dd>
         </div>
 
         <div class="data-list__row">
           <dt>{{ 'order.price.energy' | translate }}</dt>
           <dd>
-            {{ calculation().priceBreakdown.energyPrice | currency: 'CZK' : 'symbol-narrow' : '1.0-2' : language.locale() }}
+            {{
+              calculation().priceBreakdown.energyPrice
+                | currency: 'CZK' : 'symbol-narrow' : '1.0-2' : language.locale()
+            }}
           </dd>
         </div>
 
         <div class="data-list__row">
           <dt>{{ 'order.price.maxLocomotive' | translate }}</dt>
           <dd>
-            {{ calculation().priceBreakdown.maxLocomotivePrice | currency: 'CZK' : 'symbol-narrow' : '1.0-2' : language.locale() }}
+            {{
+              calculation().priceBreakdown.maxLocomotivePrice
+                | currency: 'CZK' : 'symbol-narrow' : '1.0-2' : language.locale()
+            }}
           </dd>
         </div>
 
         <div class="data-list__row data-list__row--highlight">
           <dt>{{ 'order.price.totalMax' | translate }}</dt>
           <dd>
-            {{ calculation().totalPrice | currency: 'CZK' : 'symbol-narrow' : '1.0-2' : language.locale() }}
+            {{
+              calculation().totalPrice
+                | currency: 'CZK' : 'symbol-narrow' : '1.0-2' : language.locale()
+            }}
           </dd>
         </div>
       </dl>
@@ -173,21 +183,12 @@
   }
 
   <div class="form-actions card-grid__full">
-    <button
-      type="button"
-      matButton="outlined"
-      [disabled]="isSubmitting()"
-      (click)="back.emit()">
+    <button type="button" matButton="outlined" [disabled]="isSubmitting()" (click)="back.emit()">
       {{ 'order.form.backToForm' | translate }}
     </button>
 
-    <button
-      type="button"
-      matButton="filled"
-      [disabled]="isSubmitting()"
-      (click)="confirm.emit()">
+    <button type="button" matButton="filled" [disabled]="isSubmitting()" (click)="confirm.emit()">
       {{ (isSubmitting() ? 'common.state.loading' : submitLabel()) | translate }}
     </button>
   </div>
-
 </div>

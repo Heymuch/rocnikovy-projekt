@@ -59,8 +59,7 @@ export class LanguageService {
 
     try {
       localStorage.setItem(STORAGE_KEY, language);
-    } catch {
-    }
+    } catch {}
 
     return this.#translate.use(language);
   }

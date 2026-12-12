@@ -31,7 +31,9 @@ function toMinutes(date: Date): Date {
  * Při úpravě objednávky: je původní odjezd blíž než N dní?
  * Pak smí zůstat zachovaný (nebo se posunout později), ale ne dřív.
  */
-export function isOriginalDepartureBound(originalDeparture: Date | null): originalDeparture is Date {
+export function isOriginalDepartureBound(
+  originalDeparture: Date | null,
+): originalDeparture is Date {
   return (
     originalDeparture instanceof Date &&
     !Number.isNaN(originalDeparture.getTime()) &&
@@ -168,7 +170,7 @@ export const arrivalAfterDepartureValidator: ValidatorFn = (
 export class ArrivalErrorStateMatcher implements ErrorStateMatcher {
   isErrorState(control: AbstractControl | null, form: FormGroupDirective | NgForm | null): boolean {
     const isSubmitted = !!form?.submitted;
-    const isInteracted = (control?.dirty || control?.touched || isSubmitted);
+    const isInteracted = control?.dirty || control?.touched || isSubmitted;
     const hasControlError = !!(control?.invalid && isInteracted);
     const root = control?.parent?.parent;
     const hasGroupError = !!(

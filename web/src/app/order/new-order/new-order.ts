@@ -11,20 +11,13 @@ import { OrderSummary } from 'src/app/order/order-summary/order-summary';
 
 @Component({
   selector: 'app-new-order',
-  imports: [
-    OrderForm,
-    MatCardModule,
-    MatIconModule,
-    TranslatePipe,
-    OrderSummary
-  ],
+  imports: [OrderForm, MatCardModule, MatIconModule, TranslatePipe, OrderSummary],
   providers: [NewOrderStore],
   templateUrl: './new-order.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './new-order.scss',
 })
 export class NewOrder {
-
   readonly store = inject(NewOrderStore);
   protected readonly language = inject(LanguageService);
   private readonly router = inject(Router);

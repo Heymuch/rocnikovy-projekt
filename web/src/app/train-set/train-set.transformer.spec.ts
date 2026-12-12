@@ -1,5 +1,12 @@
-import { transformTrainSetDetailResponse, transformTrainSetsResponse } from './train-set.transformer';
-import { TrainSetDetailResponseDTO, TrainSetOverviewDTO, TrainSetOverviewResponseDTO } from './train-set';
+import {
+  transformTrainSetDetailResponse,
+  transformTrainSetsResponse,
+} from './train-set.transformer';
+import {
+  TrainSetDetailResponseDTO,
+  TrainSetOverviewDTO,
+  TrainSetOverviewResponseDTO,
+} from './train-set';
 import { OrderDTO } from 'src/app/order/order';
 import { OrderStatus } from 'src/app/order/order-status/order-status';
 
@@ -40,8 +47,18 @@ function orderDto(): OrderDTO {
 }
 
 describe('transformTrainSetsResponse (přehled vlaků)', () => {
-  function response(items: TrainSetOverviewDTO[], stations = [pardubice, brno]): TrainSetOverviewResponseDTO {
-    return { items, extend: { stations }, page: 0, size: 10, totalCount: items.length, totalPages: 1 };
+  function response(
+    items: TrainSetOverviewDTO[],
+    stations = [pardubice, brno],
+  ): TrainSetOverviewResponseDTO {
+    return {
+      items,
+      extend: { stations },
+      page: 0,
+      size: 10,
+      totalCount: items.length,
+      totalPages: 1,
+    };
   }
 
   it('k vlaku připojí výchozí a cílovou stanici', () => {
@@ -64,7 +81,9 @@ describe('transformTrainSetsResponse (přehled vlaků)', () => {
 });
 
 describe('transformTrainSetDetailResponse (detail vlaku)', () => {
-  function detailResponse(overrides: Partial<TrainSetDetailResponseDTO> = {}): TrainSetDetailResponseDTO {
+  function detailResponse(
+    overrides: Partial<TrainSetDetailResponseDTO> = {},
+  ): TrainSetDetailResponseDTO {
     return {
       id: 't1',
       code: 'VL-001',

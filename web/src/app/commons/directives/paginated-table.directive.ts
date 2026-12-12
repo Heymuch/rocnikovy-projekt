@@ -4,8 +4,7 @@ import { Directive } from '@angular/core';
   selector: '[appPaginatedTable]',
   standalone: true,
   host: {
-    'class': 'paginated-table'
-  }
+    class: 'paginated-table',
+  },
 })
-export class PaginatedTableDirective {
-}
+export class PaginatedTableDirective {}

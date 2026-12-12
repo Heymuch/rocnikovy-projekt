@@ -15,7 +15,6 @@
 
   <div class="page page--wide">
     <div class="card-grid card-grid--2">
-
       <!-- Trasa a parametry vlaku -->
       <mat-card class="data-card">
         <mat-card-header>
@@ -25,7 +24,8 @@
         <mat-card-content>
           <app-route-header
             [from]="train.stationFrom?.name ?? train.stationFromId"
-            [to]="train.stationTo?.name ?? train.stationToId" />
+            [to]="train.stationTo?.name ?? train.stationToId"
+          />
 
           <dl class="data-list">
             <div class="data-list__row">
@@ -71,7 +71,11 @@
 
             <div class="data-list__row data-list__row--highlight">
               <dt>{{ 'train.field.totalPrice' | translate }}</dt>
-              <dd>{{ train.totalPrice | currency: 'CZK' : 'symbol-narrow' : '1.0-2' : language.locale() }}</dd>
+              <dd>
+                {{
+                  train.totalPrice | currency: 'CZK' : 'symbol-narrow' : '1.0-2' : language.locale()
+                }}
+              </dd>
             </div>
           </dl>
         </mat-card-content>
@@ -87,7 +91,8 @@
           <app-route-map
             [routePoints]="train.routePoints"
             [stationFrom]="train.stationFrom?.name ?? ''"
-            [stationTo]="train.stationTo?.name ?? ''" />
+            [stationTo]="train.stationTo?.name ?? ''"
+          />
         </mat-card-content>
       </mat-card>
     </div>

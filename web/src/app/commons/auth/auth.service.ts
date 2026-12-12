@@ -12,14 +12,12 @@ export class AuthService {
 
   readonly isAuthenticated = toSignal(
     this.oidc.isAuthenticated$.pipe(map((res) => res.isAuthenticated)),
-    { initialValue: false }
+    { initialValue: false },
   );
 
-  readonly userData = toSignal(
-    this.oidc.userData$.pipe(map((res) => res.userData)),
-    { initialValue: null }
-  );
-
+  readonly userData = toSignal(this.oidc.userData$.pipe(map((res) => res.userData)), {
+    initialValue: null,
+  });
 
   // Payload access tokenu dekóduje knihovna (správně řeší base64url i UTF-8 znaky ve jménech).
   private readonly tokenPayload = toSignal(
@@ -27,14 +25,14 @@ export class AuthService {
       filter(
         (event) =>
           event.type === EventTypes.NewAuthenticationResult ||
-          event.type === EventTypes.UserDataChanged
+          event.type === EventTypes.UserDataChanged,
       ),
       startWith(null),
       switchMap(() => this.oidc.getAccessToken()),
       // Bez tokenu payload nečteme, knihovna by jinak do konzole logovala chybu.
-      switchMap((token) => (token ? this.oidc.getPayloadFromAccessToken() : of(null)))
+      switchMap((token) => (token ? this.oidc.getPayloadFromAccessToken() : of(null))),
     ),
-    { initialValue: null }
+    { initialValue: null },
   );
 
   readonly roles = computed<string[]>(() => {
@@ -57,9 +55,9 @@ export class AuthService {
           referrer_uri: window.location.origin,
         });
         return `${config.authority}/account?${params}`;
-      })
+      }),
     ),
-    { initialValue: null }
+    { initialValue: null },
   );
 
   hasRole(role: string): boolean {

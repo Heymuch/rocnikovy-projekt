@@ -17,14 +17,13 @@ import { ThemeService } from 'src/app/commons/theme/theme.service';
     RouterLink,
     RouterLinkActive,
     TranslatePipe,
-    UpperCasePipe
+    UpperCasePipe,
   ],
   templateUrl: './navbar.html',
   styleUrl: './navbar.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Navbar {
-
   readonly #authService = inject(AuthService);
 
   protected readonly language = inject(LanguageService);

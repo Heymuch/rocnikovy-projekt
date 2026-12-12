@@ -8,27 +8,13 @@ import { UsersSearchResponse } from './users';
 export class UsersService extends ApiService {
   private readonly endpoint = `${this.apiUrl}/users`;
 
-  searchUsers(
-    page: number,
-    size: number
-  ): Observable<UsersSearchResponse> {
-    const params = new HttpParams()
-      .set('page', page)
-      .set('size', size);
+  searchUsers(page: number, size: number): Observable<UsersSearchResponse> {
+    const params = new HttpParams().set('page', page).set('size', size);
 
-    return this.http.get<UsersSearchResponse>(
-      `${this.endpoint}/search`,
-      { params }
-    );
+    return this.http.get<UsersSearchResponse>(`${this.endpoint}/search`, { params });
   }
 
-  setBlocked(
-    id: string,
-    isBlocked: boolean
-  ): Observable<void> {
-    return this.http.patch<void>(
-      `${this.endpoint}/${encodeURIComponent(id)}/block`,
-      { isBlocked }
-    );
+  setBlocked(id: string, isBlocked: boolean): Observable<void> {
+    return this.http.patch<void>(`${this.endpoint}/${encodeURIComponent(id)}/block`, { isBlocked });
   }
 }

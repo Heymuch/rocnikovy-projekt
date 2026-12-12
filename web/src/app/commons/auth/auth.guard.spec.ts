@@ -1,5 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRouteSnapshot, provideRouter, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
+import {
+  ActivatedRouteSnapshot,
+  provideRouter,
+  Router,
+  RouterStateSnapshot,
+  UrlTree,
+} from '@angular/router';
 import { OidcSecurityService } from 'angular-auth-oidc-client';
 import { firstValueFrom, Observable, of } from 'rxjs';
 
@@ -17,13 +23,18 @@ describe('roleGuard', () => {
       providers: [
         provideRouter([]),
         { provide: OidcSecurityService, useValue: { isAuthenticated$: of({ isAuthenticated }) } },
-        { provide: AuthService, useValue: { login, hasRole: (role: string) => roles.includes(role) } },
+        {
+          provide: AuthService,
+          useValue: { login, hasRole: (role: string) => roles.includes(role) },
+        },
       ],
     });
   }
 
   function runGuard(requiredRoles: string[] | undefined, url = '/order-overview') {
-    const route = { data: requiredRoles ? { roles: requiredRoles } : {} } as unknown as ActivatedRouteSnapshot;
+    const route = {
+      data: requiredRoles ? { roles: requiredRoles } : {},
+    } as unknown as ActivatedRouteSnapshot;
     const state = { url } as RouterStateSnapshot;
 
     const result = TestBed.runInInjectionContext(() => roleGuard(route, state));

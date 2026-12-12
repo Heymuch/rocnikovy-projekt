@@ -33,7 +33,9 @@ describe('TrainSetsService', () => {
     service.getTrainSetDetail('t1').subscribe();
 
     const req = backend.expectOne('/api/train-sets/t1');
-    expect(req.request.headers.get('X-Include')).toBe('locomotive,wagon,station,cargoType,railwayNode');
+    expect(req.request.headers.get('X-Include')).toBe(
+      'locomotive,wagon,station,cargoType,railwayNode',
+    );
     req.flush({});
   });
 
@@ -44,7 +46,11 @@ describe('TrainSetsService', () => {
     const req = backend.expectOne('/api/train-sets/assemble');
     expect(req.request.method).toBe('POST');
 
-    const summary = { createdTrainSetsCount: 1, assignedOrdersCount: 2, createdTrainSetCodes: ['VL-001'] };
+    const summary = {
+      createdTrainSetsCount: 1,
+      assignedOrdersCount: 2,
+      createdTrainSetCodes: ['VL-001'],
+    };
     req.flush(summary);
     expect(result).toEqual(summary);
   });

@@ -40,7 +40,9 @@ describe('OrdersService', () => {
   });
 
   it('vyhledání umí filtrovat podle uživatele a vlastní rozšíření', () => {
-    service.searchOrders({ pageNumber: 0, pageSize: 10, userId: 'u1', includes: ['user'] }).subscribe();
+    service
+      .searchOrders({ pageNumber: 0, pageSize: 10, userId: 'u1', includes: ['user'] })
+      .subscribe();
 
     const req = backend.expectOne((r) => r.url === '/api/orders/search');
     expect(req.request.params.get('userId')).toBe('u1');

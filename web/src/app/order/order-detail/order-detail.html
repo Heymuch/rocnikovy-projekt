@@ -17,19 +17,21 @@
         <button
           type="button"
           matButton="filled"
-          [routerLink]="['/order-overview', order.id, 'edit']">
-
+          [routerLink]="['/order-overview', order.id, 'edit']"
+        >
           <mat-icon>edit</mat-icon>
           {{ 'common.actions.edit' | translate }}
-
         </button>
 
         <button
           type="button"
           matButton="outlined"
           [disabled]="store.isCancelling()"
-          (click)="cancelOrder()">
-          {{ (store.isCancelling() ? 'order.cancel.inProgress' : 'order.cancel.action') | translate }}
+          (click)="cancelOrder()"
+        >
+          {{
+            (store.isCancelling() ? 'order.cancel.inProgress' : 'order.cancel.action') | translate
+          }}
         </button>
       </ng-container>
     }
@@ -41,7 +43,6 @@
     }
 
     <div class="card-grid detail-grid">
-
       <!-- Informace o objednávce -->
       <mat-card class="data-card info-card">
         <mat-card-header>
@@ -106,10 +107,15 @@
                 {{
                   (order.status === OrderStatus.IN_QUEUE
                     ? 'order.field.maxPrice'
-                    : 'order.field.finalPrice') | translate
+                    : 'order.field.finalPrice'
+                  ) | translate
                 }}
               </dt>
-              <dd>{{ order.totalPrice | currency: 'CZK' : 'symbol-narrow' : '1.0-2' : language.locale() }}</dd>
+              <dd>
+                {{
+                  order.totalPrice | currency: 'CZK' : 'symbol-narrow' : '1.0-2' : language.locale()
+                }}
+              </dd>
             </div>
           </dl>
         </mat-card-content>
@@ -220,7 +226,8 @@
           <app-route-map
             [routePoints]="order.routePoints"
             [stationFrom]="order.stationFrom?.name ?? ''"
-            [stationTo]="order.stationTo?.name ?? ''" />
+            [stationTo]="order.stationTo?.name ?? ''"
+          />
         </mat-card-content>
       </mat-card>
     </div>

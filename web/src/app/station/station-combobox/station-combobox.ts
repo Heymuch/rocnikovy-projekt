@@ -6,7 +6,8 @@ import {
   input,
   signal,
   viewChild,
-  ChangeDetectionStrategy, model
+  ChangeDetectionStrategy,
+  model,
 } from '@angular/core';
 
 import { FormControl, Validators } from '@angular/forms';
@@ -32,7 +33,7 @@ import { StationComboboxStore } from 'src/app/station/station-combobox.store';
     MatFormFieldModule,
     MatInputModule,
     TranslatePipe,
-    ValidationErrorPipe
+    ValidationErrorPipe,
   ],
   providers: [StationComboboxStore],
   templateUrl: './station-combobox.html',
@@ -40,7 +41,6 @@ import { StationComboboxStore } from 'src/app/station/station-combobox.store';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StationCombobox {
-
   protected readonly store = inject(StationComboboxStore);
 
   readonly control = input.required<FormControl<string | null>>();
@@ -64,17 +64,14 @@ export class StationCombobox {
   }
 
   protected toggleDropdown(): void {
-
     if (this.isOpen()) {
       this.closeDropdown();
     } else {
       this.openDropdown();
     }
-
   }
 
   protected openDropdown(): void {
-
     if (this.control().disabled || this.isOpen()) {
       return;
     }
@@ -83,56 +80,38 @@ export class StationCombobox {
     this.isOpen.set(true);
 
     this.store.searchStations('');
-
   }
 
   protected closeDropdown(): void {
-
     this.isOpen.set(false);
     this.control().markAsTouched();
-
   }
 
-  protected onOutsideClick(
-    event: MouseEvent,
-    origin: HTMLElement
-  ): void {
-
-    if (
-      event.target instanceof Node &&
-      origin.contains(event.target)
-    ) {
+  protected onOutsideClick(event: MouseEvent, origin: HTMLElement): void {
+    if (event.target instanceof Node && origin.contains(event.target)) {
       return;
     }
 
     this.closeDropdown();
-
   }
 
   protected onSearchChange(event: Event): void {
-
     const query = (event.target as HTMLInputElement).value;
 
     this.searchQuery.set(query);
     this.store.searchStations(query);
-
   }
 
   protected selectStation(station: StationDTO): void {
-
     this.selectedStation.set(station);
 
     this.control().setValue(station.id);
     this.control().markAsDirty();
 
     this.closeDropdown();
-
   }
 
   protected loadMore(): void {
-
     this.store.loadMore();
-
   }
-
 }

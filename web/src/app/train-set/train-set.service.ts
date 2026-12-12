@@ -4,57 +4,51 @@ import { Observable } from 'rxjs';
 import {
   AssembleTrainSetsResponseDTO,
   TrainSetDetailResponseDTO,
-  TrainSetOverviewResponseDTO
+  TrainSetOverviewResponseDTO,
 } from 'src/app/train-set/train-set';
 import { HttpParams } from '@angular/common/http';
 import { includeHeaders } from 'src/app/commons/include-header';
 
-export type TrainSetApiIncludes =
-  'station' |
-  'locomotive' |
-  'wagon' |
-  'railwayNode' |
-  'cargoType'
+export type TrainSetApiIncludes = 'station' | 'locomotive' | 'wagon' | 'railwayNode' | 'cargoType';
 
 export interface TrainSetPageRequest {
-  pageNumber: number
-  pageSize: number
-  includes?: TrainSetApiIncludes[]
+  pageNumber: number;
+  pageSize: number;
+  includes?: TrainSetApiIncludes[];
 }
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class TrainSetsService extends ApiService {
-  private readonly endpoint = `${this.apiUrl}/train-sets`
+  private readonly endpoint = `${this.apiUrl}/train-sets`;
 
-  private readonly overviewIncludes: TrainSetApiIncludes[] = [
-    'station'
-  ]
+  private readonly overviewIncludes: TrainSetApiIncludes[] = ['station'];
 
   searchTrainSets(request: TrainSetPageRequest): Observable<TrainSetOverviewResponseDTO> {
+    const params = new HttpParams().set('page', request.pageNumber).set('size', request.pageSize);
 
-    const params = new HttpParams()
-      .set('page', request.pageNumber)
-      .set('size', request.pageSize)
-
-    const includes = request.includes ?? this.overviewIncludes
+    const includes = request.includes ?? this.overviewIncludes;
 
     return this.http.get<TrainSetOverviewResponseDTO>(`${this.endpoint}/search`, {
       params,
-      headers: includeHeaders(includes)
-    })
+      headers: includeHeaders(includes),
+    });
   }
 
   getTrainSetDetail(
     id: string,
-    includes: TrainSetApiIncludes[] =
-    ['locomotive', 'wagon', 'station', 'cargoType', 'railwayNode']
+    includes: TrainSetApiIncludes[] = [
+      'locomotive',
+      'wagon',
+      'station',
+      'cargoType',
+      'railwayNode',
+    ],
   ): Observable<TrainSetDetailResponseDTO> {
-    return this.http.get<TrainSetDetailResponseDTO>(
-      `${this.endpoint}/${id}`,
-      {headers: includeHeaders(includes)}
-    )
+    return this.http.get<TrainSetDetailResponseDTO>(`${this.endpoint}/${id}`, {
+      headers: includeHeaders(includes),
+    });
   }
 
   /**
@@ -62,9 +56,6 @@ export class TrainSetsService extends ApiService {
    * Bez `retry` – POST není idempotentní, opakování by mohlo sestavit vlaky znovu.
    */
   assembleTrainSets(): Observable<AssembleTrainSetsResponseDTO> {
-    return this.http.post<AssembleTrainSetsResponseDTO>(
-      `${this.endpoint}/assemble`,
-      {}
-    )
+    return this.http.post<AssembleTrainSetsResponseDTO>(`${this.endpoint}/assemble`, {});
   }
 }

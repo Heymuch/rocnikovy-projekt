@@ -1,5 +1,4 @@
 <div class="page">
-
   <header class="page-header">
     <h1>{{ 'order.form.title' | translate }}</h1>
     <p>{{ 'order.form.description' | translate }}</p>
@@ -7,14 +6,12 @@
 
   <!-- Krok 1: Formulář objednávky -->
   <div [hidden]="store.step() !== 'form'">
-
     <app-order-form
       [isCalculating]="store.isCalculating()"
       [error]="store.error()"
       (calculateRequested)="calculate($event)"
       (cancelRequested)="cancel()"
     />
-
   </div>
 
   <!-- Krok 2: Souhrn a potvrzení objednávky -->

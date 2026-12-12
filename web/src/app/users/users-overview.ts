@@ -1,10 +1,5 @@
 import { DecimalPipe } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  inject,
-  OnInit
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
 
 import { MatButtonModule } from '@angular/material/button';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
@@ -30,14 +25,13 @@ import { UsersOverviewStore } from './users-overview.store';
     TranslatePipe,
     DaytimeDisplayPipe,
     PaginatedTableDirective,
-    StateMessage
+    StateMessage,
   ],
   templateUrl: './users-overview.html',
   styleUrl: './users-overview.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UsersOverview implements OnInit {
-
   readonly store = inject(UsersOverviewStore);
 
   readonly columns = [
@@ -47,7 +41,7 @@ export class UsersOverview implements OnInit {
     'totalSpent',
     'lastActivityAt',
     'status',
-    'actions'
+    'actions',
   ];
 
   ngOnInit(): void {
@@ -55,9 +49,6 @@ export class UsersOverview implements OnInit {
   }
 
   onPageChange(event: PageEvent): void {
-    this.store.changePage(
-      event.pageIndex,
-      event.pageSize
-    );
+    this.store.changePage(event.pageIndex, event.pageSize);
   }
 }

@@ -11,12 +11,7 @@ import { StationCombobox } from 'src/app/station/station-combobox/station-combob
 /** Karta formuláře objednávky: výchozí a cílová stanice. */
 @Component({
   selector: 'app-order-route-section',
-  imports: [
-    MatCardModule,
-    MatIconModule,
-    TranslatePipe,
-    StationCombobox,
-  ],
+  imports: [MatCardModule, MatIconModule, TranslatePipe, StationCombobox],
   templateUrl: './order-route-section.html',
   styleUrl: './order-route-section.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

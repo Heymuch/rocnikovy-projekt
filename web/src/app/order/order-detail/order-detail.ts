@@ -8,10 +8,10 @@ import { MatCardModule } from '@angular/material/card';
 
 import { OrderStatus } from 'src/app/order/order-status/order-status';
 import { DaytimeDisplayPipe } from 'src/app/commons/daytime-display.pipe';
-import {TranslatePipe, TranslateService} from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { OrderDetailStore } from 'src/app/order/order-detail/order-detail.store';
-import {RouteMap} from 'src/app/commons/route-map/route-map';
+import { RouteMap } from 'src/app/commons/route-map/route-map';
 import { OrderStatusHistory } from 'src/app/order/order-status-history/order-status-history';
 import { LanguageService } from 'src/app/commons/i18n/language.service';
 import { DetailToolbar } from 'src/app/commons/ui/detail-toolbar/detail-toolbar';
@@ -60,9 +60,11 @@ export class OrderDetail {
   readonly showTransportDetails = computed(() => {
     const status = this.order()?.status;
 
-    return status === OrderStatus.CONFIRMED ||
+    return (
+      status === OrderStatus.CONFIRMED ||
       status === OrderStatus.IN_TRANSIT ||
-      status === OrderStatus.DELIVERED;
+      status === OrderStatus.DELIVERED
+    );
   });
 
   constructor() {
@@ -71,7 +73,7 @@ export class OrderDetail {
       computed(() => ({
         id: this.id(),
         isAdmin: this.auth.isAdmin(),
-      }))
+      })),
     );
   }
 
@@ -83,17 +85,11 @@ export class OrderDetail {
   cancelOrder(): void {
     const order = this.order();
 
-    if (
-      !order ||
-      order.status !== OrderStatus.IN_QUEUE ||
-      this.store.isCancelling()
-    ) {
+    if (!order || order.status !== OrderStatus.IN_QUEUE || this.store.isCancelling()) {
       return;
     }
 
-    const confirmed = window.confirm(
-      this.translate.instant('order.cancel.confirm')
-    );
+    const confirmed = window.confirm(this.translate.instant('order.cancel.confirm'));
 
     if (confirmed) {
       this.store.cancelOrder(order.id);

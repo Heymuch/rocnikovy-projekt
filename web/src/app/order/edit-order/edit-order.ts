@@ -19,11 +19,9 @@ import { OrderSummary } from 'src/app/order/order-summary/order-summary';
     MatIconModule,
     MatButton,
     TranslatePipe,
-    OrderSummary
+    OrderSummary,
   ],
-  providers: [
-    EditOrderStore
-  ],
+  providers: [EditOrderStore],
   templateUrl: './edit-order.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './edit-order.scss',
@@ -55,7 +53,7 @@ export class EditOrder {
     if (order && !this.store.isSubmitting()) {
       this.store.updateOrder({
         id: this.id(),
-        payload: order
+        payload: order,
       });
     }
   }

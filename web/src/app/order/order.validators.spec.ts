@@ -55,16 +55,20 @@ describe('pravidlo odjezdu při vytváření a úpravě objednávky', () => {
 
   describe('čas ve stejný den jako původní odjezd', () => {
     const groupErrors = (date: Date, time: Date, original: Date | null) =>
-      departureNotBeforeOriginalValidator(() => original)(new FormGroup({
-        preferredDeparture: new FormGroup({
-          date: new FormControl(date),
-          time: new FormControl(time),
+      departureNotBeforeOriginalValidator(() => original)(
+        new FormGroup({
+          preferredDeparture: new FormGroup({
+            date: new FormControl(date),
+            time: new FormControl(time),
+          }),
         }),
-      }));
+      );
 
     it('dřívější čas než původní je chyba, stejný nebo pozdější ne', () => {
       const original = day(9, 8, 0);
-      expect(groupErrors(day(9), day(9, 6, 0), original)).toEqual({ departureBeforeOriginal: true });
+      expect(groupErrors(day(9), day(9, 6, 0), original)).toEqual({
+        departureBeforeOriginal: true,
+      });
       expect(groupErrors(day(9), day(9, 8, 0), original)).toBeNull();
       expect(groupErrors(day(9), day(9, 10, 30), original)).toBeNull();
     });

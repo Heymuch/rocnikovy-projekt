@@ -6,16 +6,11 @@ import {
   inject,
   input,
   output,
-  signal
+  signal,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 
-import {
-  FormBuilder,
-  FormControl,
-  ReactiveFormsModule,
-  Validators
-} from '@angular/forms';
+import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { ORDER_VALIDATION } from 'src/app/order/order.validation';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -31,17 +26,13 @@ import {
   getMinDepartureDay,
   isOriginalDepartureBound,
   minDepartureDateValidator,
-  notBlank
+  notBlank,
 } from 'src/app/order/order.validators';
 
 import { MatIconModule } from '@angular/material/icon';
 import { MatButton } from '@angular/material/button';
 
-import {
-  OrderCalculateRequestDTO,
-  OrderCreateRequestDTO,
-  OrderDetail
-} from 'src/app/order/order';
+import { OrderCalculateRequestDTO, OrderCreateRequestDTO, OrderDetail } from 'src/app/order/order';
 
 import { StationDTO } from 'src/app/station/station';
 
@@ -88,71 +79,64 @@ export class OrderForm {
    * ale ne dřív (stejné pravidlo hlídá backend v UpdateOrderUseCase).
    */
   protected readonly keepsOriginalDeparture = computed(() =>
-    isOriginalDepartureBound(this.originalDeparture())
+    isOriginalDepartureBound(this.originalDeparture()),
   );
 
   /** Nejbližší povolený den odjezdu pro datepicker i validaci. */
   protected readonly minDate = computed(() => getMinDepartureDay(this.originalDeparture()));
 
-  readonly formGroup = this.#fb.group({
-    name: this.#fb.control<string | null>(null, [
-      Validators.required,
-      notBlank,
-      Validators.maxLength(this.validation.name.maxLength),
-    ]),
-
-    preferredDeparture: this.#fb.group({
-      date: this.#fb.control<Date | null>(null, [
+  readonly formGroup = this.#fb.group(
+    {
+      name: this.#fb.control<string | null>(null, [
         Validators.required,
-        minDepartureDateValidator(() => this.originalDeparture()),
-      ]),
-      time: this.#fb.control<Date | null>(null, [
-        Validators.required
-      ]),
-    }),
-
-    preferredArrival: this.#fb.group({
-      date: this.#fb.control<Date | null>(null, [
-        Validators.required,
-        minDepartureDateValidator(() => this.originalDeparture()),
-      ]),
-      time: this.#fb.control<Date | null>(null, [
-        Validators.required
-      ]),
-    }),
-
-    cargo: this.#fb.group({
-      cargoTypeId: this.#fb.control<number | null>(null, [
-        Validators.required
+        notBlank,
+        Validators.maxLength(this.validation.name.maxLength),
       ]),
 
-      volume: this.#fb.control<number | null>(null, [
-        Validators.required,
-        Validators.min(this.validation.cargo.volume.min),
-        Validators.max(this.validation.cargo.volume.max),
-      ]),
+      preferredDeparture: this.#fb.group({
+        date: this.#fb.control<Date | null>(null, [
+          Validators.required,
+          minDepartureDateValidator(() => this.originalDeparture()),
+        ]),
+        time: this.#fb.control<Date | null>(null, [Validators.required]),
+      }),
 
-      weight: this.#fb.control<number | null>(null, [
-        Validators.required,
-        Validators.min(this.validation.cargo.weight.min),
-        Validators.max(this.validation.cargo.weight.max),
-      ]),
-    }),
+      preferredArrival: this.#fb.group({
+        date: this.#fb.control<Date | null>(null, [
+          Validators.required,
+          minDepartureDateValidator(() => this.originalDeparture()),
+        ]),
+        time: this.#fb.control<Date | null>(null, [Validators.required]),
+      }),
 
-    stationFrom: this.#fb.control<string | null>(null, [
-      Validators.required
-    ]),
+      cargo: this.#fb.group({
+        cargoTypeId: this.#fb.control<number | null>(null, [Validators.required]),
 
-    stationTo: this.#fb.control<string | null>(null, [
-      Validators.required
-    ]),
-  }, {
-    validators: [
-      arrivalAfterDepartureValidator,
-      departureNotBeforeOriginalValidator(() => this.originalDeparture()),
-      differentStationsValidator
-    ]
-  });
+        volume: this.#fb.control<number | null>(null, [
+          Validators.required,
+          Validators.min(this.validation.cargo.volume.min),
+          Validators.max(this.validation.cargo.volume.max),
+        ]),
+
+        weight: this.#fb.control<number | null>(null, [
+          Validators.required,
+          Validators.min(this.validation.cargo.weight.min),
+          Validators.max(this.validation.cargo.weight.max),
+        ]),
+      }),
+
+      stationFrom: this.#fb.control<string | null>(null, [Validators.required]),
+
+      stationTo: this.#fb.control<string | null>(null, [Validators.required]),
+    },
+    {
+      validators: [
+        arrivalAfterDepartureValidator,
+        departureNotBeforeOriginalValidator(() => this.originalDeparture()),
+        differentStationsValidator,
+      ],
+    },
+  );
 
   constructor() {
     effect(() => {
@@ -168,11 +152,11 @@ export class OrderForm {
         name: order.name,
         preferredDeparture: {
           date: departure,
-          time: departure
+          time: departure,
         },
         preferredArrival: {
           date: arrival,
-          time: arrival
+          time: arrival,
         },
         cargo: {
           cargoTypeId: order.cargo?.cargoTypeId ?? null,
@@ -245,15 +229,10 @@ export class OrderForm {
     const minDate = this.minDate();
 
     const base =
-      departure instanceof Date &&
-      departure.getTime() > minDate.getTime()
-        ? departure
-        : minDate;
+      departure instanceof Date && departure.getTime() > minDate.getTime() ? departure : minDate;
 
     const minArrival = new Date(base);
-    minArrival.setDate(
-      minArrival.getDate() + this.validation.dates.minTimeWindowDays
-    );
+    minArrival.setDate(minArrival.getDate() + this.validation.dates.minTimeWindowDays);
 
     return minArrival;
   });
@@ -266,12 +245,12 @@ export class OrderForm {
 
     const departure = combineDateAndTime(
       this.preferredDepartureDate.value,
-      this.preferredDepartureTime.value
+      this.preferredDepartureTime.value,
     );
 
     const arrival = combineDateAndTime(
       this.preferredArrivalDate.value,
-      this.preferredArrivalTime.value
+      this.preferredArrivalTime.value,
     );
 
     if (!departure || !arrival) {
@@ -299,15 +278,12 @@ export class OrderForm {
         stationTo: order.route.stationTo,
         cargoTypeId: order.cargo.cargoTypeId,
         volume: order.cargo.volume,
-        weight: order.cargo.weight
+        weight: order.cargo.weight,
       },
       order,
       stationFromName:
-        this.selectedStationFrom()?.name ??
-        this.initialOrder()?.stationFrom?.name ?? '',
-      stationToName:
-        this.selectedStationTo()?.name ??
-        this.initialOrder()?.stationTo?.name ?? '',
+        this.selectedStationFrom()?.name ?? this.initialOrder()?.stationFrom?.name ?? '',
+      stationToName: this.selectedStationTo()?.name ?? this.initialOrder()?.stationTo?.name ?? '',
     });
   }
 }

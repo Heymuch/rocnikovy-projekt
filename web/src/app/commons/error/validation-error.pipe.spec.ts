@@ -35,6 +35,8 @@ describe('ValidationErrorPipe', () => {
   });
 
   it('při více chybách zobrazí první', () => {
-    expect(pipe.transform({ required: true, notBlank: true })).toEqual({ key: 'validation.required' });
+    expect(pipe.transform({ required: true, notBlank: true })).toEqual({
+      key: 'validation.required',
+    });
   });
 });

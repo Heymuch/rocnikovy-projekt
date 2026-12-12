@@ -28,6 +28,6 @@ export const roleGuard: CanActivateFn = (route, state) => {
 
       const hasAccess = requiredRoles.some((role) => auth.hasRole(role));
       return hasAccess ? true : router.createUrlTree(['/']);
-    })
+    }),
   );
 };

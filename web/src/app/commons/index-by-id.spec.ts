@@ -2,7 +2,10 @@ import { indexById } from './index-by-id';
 
 describe('indexById', () => {
   it('dohledá záznam podle id (řetězcové i číselné)', () => {
-    const stations = indexById([{ id: 's1', name: 'A' }, { id: 's2', name: 'B' }]);
+    const stations = indexById([
+      { id: 's1', name: 'A' },
+      { id: 's2', name: 'B' },
+    ]);
     const cargoTypes = indexById([{ id: 1, name: 'Dřevo' }]);
 
     expect(stations.get('s2')?.name).toBe('B');

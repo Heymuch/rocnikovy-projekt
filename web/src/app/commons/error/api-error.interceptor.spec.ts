@@ -55,18 +55,30 @@ describe('apiErrorInterceptor', () => {
   it('401 zobrazí hlášku s akcí „Přihlásit se“, která spustí login', () => {
     fail('/api/orders/search', 401);
 
-    expect(open).toHaveBeenCalledWith('common.errors.unauthorized', 'common.errors.login', expect.anything());
+    expect(open).toHaveBeenCalledWith(
+      'common.errors.unauthorized',
+      'common.errors.login',
+      expect.anything(),
+    );
     expect(login).toHaveBeenCalled();
   });
 
   it('403 zablokovaného účtu zobrazí hlášku o blokaci', () => {
     fail('/api/orders/search', 403, 'Your account has been blocked.');
-    expect(open).toHaveBeenCalledWith('common.errors.blocked', 'common.errors.close', expect.anything());
+    expect(open).toHaveBeenCalledWith(
+      'common.errors.blocked',
+      'common.errors.close',
+      expect.anything(),
+    );
   });
 
   it('5xx zobrazí hlášku o nedostupném serveru a chybu pustí dál', () => {
     const error = fail('/api/train-sets/search', 500);
-    expect(open).toHaveBeenCalledWith('common.errors.server', 'common.errors.close', expect.anything());
+    expect(open).toHaveBeenCalledWith(
+      'common.errors.server',
+      'common.errors.close',
+      expect.anything(),
+    );
     expect(error).toBeTruthy();
   });
 

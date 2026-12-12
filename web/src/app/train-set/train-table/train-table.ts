@@ -17,7 +17,14 @@ import { StatusChip } from 'src/app/commons/ui/status-chip/status-chip';
 export class TrainTable {
   readonly trains = input.required<TrainSetOverview[]>();
 
-  readonly displayedColumns = ['code', 'status', 'route', 'departureDate', 'arrivalDate', 'expirationDate'];
+  readonly displayedColumns = [
+    'code',
+    'status',
+    'route',
+    'departureDate',
+    'arrivalDate',
+    'expirationDate',
+  ];
 
   protected readonly trainStatus = getTrainStatus;
 }

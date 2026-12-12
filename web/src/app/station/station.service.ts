@@ -12,27 +12,18 @@ export interface StationPageRequest {
 }
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class StationService extends ApiService {
-
   private readonly endpoint = `${this.apiUrl}/stations`;
 
-  searchStations(
-    request: StationPageRequest
-  ): Observable<PaginatedStationResponseDTO> {
-
-    let params = new HttpParams()
-      .set('page', request.pageNumber)
-      .set('size', request.pageSize);
+  searchStations(request: StationPageRequest): Observable<PaginatedStationResponseDTO> {
+    let params = new HttpParams().set('page', request.pageNumber).set('size', request.pageSize);
 
     if (request.query?.trim()) {
       params = params.set('query', request.query.trim());
     }
 
-    return this.http.get<PaginatedStationResponseDTO>(
-      `${this.endpoint}/search`,
-      { params }
-    )
+    return this.http.get<PaginatedStationResponseDTO>(`${this.endpoint}/search`, { params });
   }
 }

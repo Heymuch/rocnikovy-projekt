@@ -1,12 +1,23 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ErrorStateMatcher } from '@angular/material/core';
-import { MatDatepicker, MatDatepickerInput, MatDatepickerToggle } from '@angular/material/datepicker';
+import {
+  MatDatepicker,
+  MatDatepickerInput,
+  MatDatepickerToggle,
+} from '@angular/material/datepicker';
 import { MatError, MatFormField, MatInput, MatLabel, MatSuffix } from '@angular/material/input';
-import { MatTimepicker, MatTimepickerInput, MatTimepickerToggle } from '@angular/material/timepicker';
+import {
+  MatTimepicker,
+  MatTimepickerInput,
+  MatTimepickerToggle,
+} from '@angular/material/timepicker';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { ValidationErrorPipe, ValidationErrorResult } from 'src/app/commons/error/validation-error.pipe';
+import {
+  ValidationErrorPipe,
+  ValidationErrorResult,
+} from 'src/app/commons/error/validation-error.pipe';
 import { refreshOnControlEvents } from 'src/app/commons/form/refresh-on-control-events';
 
 export interface DateTimeControls {

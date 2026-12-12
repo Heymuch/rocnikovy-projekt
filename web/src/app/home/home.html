@@ -14,7 +14,9 @@
       <article class="app-card app-card--interactive">
         <mat-icon class="feature-icon" aria-hidden="true">{{ feature.icon }}</mat-icon>
         <h3 class="app-card__title">{{ 'home.features.' + feature.key + '.title' | translate }}</h3>
-        <p class="app-card__text">{{ 'home.features.' + feature.key + '.description' | translate }}</p>
+        <p class="app-card__text">
+          {{ 'home.features.' + feature.key + '.description' | translate }}
+        </p>
       </article>
     }
   </section>

@@ -6,20 +6,20 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { DaytimeDisplayPipe } from 'src/app/commons/daytime-display.pipe';
 import { ValidationErrorResult } from 'src/app/commons/error/validation-error.pipe';
-import { DateTimeControls, DateTimeField } from 'src/app/commons/ui/date-time-field/date-time-field';
+import {
+  DateTimeControls,
+  DateTimeField,
+} from 'src/app/commons/ui/date-time-field/date-time-field';
 import { ORDER_VALIDATION } from 'src/app/order/order.validation';
-import { ArrivalErrorStateMatcher, DepartureTimeErrorStateMatcher } from 'src/app/order/order.validators';
+import {
+  ArrivalErrorStateMatcher,
+  DepartureTimeErrorStateMatcher,
+} from 'src/app/order/order.validators';
 
 /** Karta formuláře objednávky: preferovaný odjezd a příjezd. */
 @Component({
   selector: 'app-order-dates-section',
-  imports: [
-    MatCardModule,
-    MatIconModule,
-    TranslatePipe,
-    DaytimeDisplayPipe,
-    DateTimeField,
-  ],
+  imports: [MatCardModule, MatIconModule, TranslatePipe, DaytimeDisplayPipe, DateTimeField],
   templateUrl: './order-dates-section.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   // Karta se v mřížce formuláře chová jako přímý potomek.
@@ -48,7 +48,7 @@ export class OrderDatesSection {
   protected readonly departureTimeError = computed<ValidationErrorResult | null>(() =>
     this.groupErrors()?.['departureBeforeOriginal']
       ? { key: 'validation.departureBeforeOriginal' }
-      : null
+      : null,
   );
 
   protected readonly arrivalDateError = computed<ValidationErrorResult | null>(() => {

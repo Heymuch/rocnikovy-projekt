@@ -23,7 +23,7 @@ import { RouteHeader } from 'src/app/commons/ui/route-header/route-header';
     CurrencyPipe,
     RouteMap,
     MatButton,
-    RouteHeader
+    RouteHeader,
   ],
   selector: 'app-order-summary',
   styleUrl: './order-summary.scss',

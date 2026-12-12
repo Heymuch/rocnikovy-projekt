@@ -1,5 +1,4 @@
 <div class="page">
-
   <header class="page-header">
     <h1>{{ 'order.form.editTitle' | translate }}</h1>
   </header>
@@ -8,19 +7,13 @@
   @if (store.isLoading()) {
     <app-state-message state="loading" />
   } @else if (store.loadError(); as loadErrorKey) {
-
     <!-- Chyba načtení nebo objednávka není ve frontě -->
     <app-state-message state="error" [message]="loadErrorKey">
-      <button
-        type="button"
-        matButton="outlined"
-        (click)="cancel()">
+      <button type="button" matButton="outlined" (click)="cancel()">
         {{ 'common.actions.cancel' | translate }}
       </button>
     </app-state-message>
-
   } @else if (store.order(); as existingOrder) {
-
     <!-- Krok 1: Předvyplněný formulář -->
     <div [hidden]="store.step() !== 'form'">
       <app-order-form
