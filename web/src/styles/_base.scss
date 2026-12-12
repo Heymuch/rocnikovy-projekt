@@ -26,6 +26,12 @@ svg {
   max-width: 100%;
 }
 
+// Material spinner skládá kruh ze dvou půlkruhů: SVG je v každé polovině
+// široké 200 %. Reset `max-width: 100%` by ho zúžil a kruh by se zdeformoval.
+.mat-mdc-progress-spinner svg {
+  max-width: none;
+}
+
 a {
   color: var(--mat-sys-primary);
 }
