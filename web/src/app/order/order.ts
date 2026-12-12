@@ -1,5 +1,5 @@
 import { OrderStatus } from 'src/app/order/order-status/order-status';
-import { TrainSetDTO, WagonDTO, UserDTO } from 'src/app/train-set/train-set';
+import { TrainSetDTO, UserDTO, WagonDTO } from 'src/app/train-set/train-set';
 import { StationDTO } from 'src/app/station/station';
 import { CargoDTO, CargoTypeDTO } from 'src/app/cargo/cargo';
 import { RailwayNodeDTO, RoutePoint } from 'src/app/commons/route-map/route-map.model';

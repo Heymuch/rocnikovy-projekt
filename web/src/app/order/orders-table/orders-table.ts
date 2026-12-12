@@ -1,4 +1,4 @@
-import { Component, input, ChangeDetectionStrategy, computed } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
 import {
   MatCell,
@@ -11,7 +11,7 @@ import {
   MatNoDataRow,
   MatRow,
   MatRowDef,
-  MatTable,
+  MatTable
 } from '@angular/material/table';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DaytimeDisplayPipe } from 'src/app/commons/daytime-display.pipe';

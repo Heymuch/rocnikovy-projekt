@@ -1,14 +1,9 @@
 import {
   transformOrderCalculationResponse,
   transformOrderDetailResponse,
-  transformOrdersResponse,
+  transformOrdersResponse
 } from './order.transformer';
-import {
-  OrderCalculateResponseDTO,
-  OrderDetailResponseDTO,
-  OrderDTO,
-  OrderOverviewResponseDTO,
-} from './order';
+import { OrderCalculateResponseDTO, OrderDetailResponseDTO, OrderDTO, OrderOverviewResponseDTO } from './order';
 import { OrderStatus } from './order-status/order-status';
 
 const stationFrom = { id: 's1', name: 'Pardubice hl. n.' };

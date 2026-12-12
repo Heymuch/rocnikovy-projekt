@@ -4,7 +4,7 @@ import {
   departureNotBeforeOriginalValidator,
   getMinDepartureDay,
   minDepartureDateValidator,
-  notBlank,
+  notBlank
 } from './order.validators';
 
 /** „Dnes“ = 8. 12. 2026 14:00 → hranice 7 dní = 15. 12. 2026 00:00 */

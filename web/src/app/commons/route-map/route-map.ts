@@ -2,13 +2,13 @@ import {
   AfterViewInit,
   ChangeDetectionStrategy,
   Component,
-  ElementRef,
-  Injector,
-  OnDestroy,
-  ViewChild,
   effect,
+  ElementRef,
   inject,
+  Injector,
   input,
+  OnDestroy,
+  ViewChild
 } from '@angular/core';
 
 import * as L from 'leaflet';

@@ -1,9 +1,9 @@
 import {
-  TrainSetOverview,
-  TrainSetOverviewResponseDTO,
   TrainSetDetail,
   TrainSetDetailResponseDTO,
   TrainSetOrderDetail,
+  TrainSetOverview,
+  TrainSetOverviewResponseDTO
 } from 'src/app/train-set/train-set';
 
 import { OrderTrainSet } from 'src/app/order/order';

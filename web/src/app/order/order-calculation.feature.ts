@@ -5,11 +5,7 @@ import { patchState, signalStoreFeature, withMethods, withState } from '@ngrx/si
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { tapResponse } from '@ngrx/operators';
 
-import {
-  OrderCalculateRequestDTO,
-  OrderCalculateResponseDTO,
-  OrderCalculation,
-} from 'src/app/order/order';
+import { OrderCalculateRequestDTO, OrderCalculateResponseDTO, OrderCalculation } from 'src/app/order/order';
 import { OrdersService } from 'src/app/order/order.service';
 import { transformOrderCalculationResponse } from 'src/app/order/order.transformer';
 import { apiErrorKey } from 'src/app/commons/error/api-error';

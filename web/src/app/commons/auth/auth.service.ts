@@ -1,4 +1,4 @@
-import { Injectable, inject, computed } from '@angular/core';
+import { computed, inject, Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map, of, startWith, switchMap } from 'rxjs';
 import { EventTypes, OidcSecurityService, PublicEventsService } from 'angular-auth-oidc-client';

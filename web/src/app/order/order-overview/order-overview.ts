@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
 
 import { OrdersTable } from 'src/app/order/orders-table/orders-table';
 import { TranslatePipe } from '@ngx-translate/core';

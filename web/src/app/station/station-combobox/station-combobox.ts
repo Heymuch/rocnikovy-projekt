@@ -1,13 +1,13 @@
 import {
+  ChangeDetectionStrategy,
   Component,
-  ElementRef,
   effect,
+  ElementRef,
   inject,
   input,
-  signal,
-  viewChild,
-  ChangeDetectionStrategy,
   model,
+  signal,
+  viewChild
 } from '@angular/core';
 
 import { FormControl, Validators } from '@angular/forms';

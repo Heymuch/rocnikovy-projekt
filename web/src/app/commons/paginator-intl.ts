@@ -1,4 +1,4 @@
-import { Injectable, DestroyRef, inject } from '@angular/core';
+import { DestroyRef, inject, Injectable } from '@angular/core';
 
 import { MatPaginatorIntl } from '@angular/material/paginator';
 import { TranslateService } from '@ngx-translate/core';

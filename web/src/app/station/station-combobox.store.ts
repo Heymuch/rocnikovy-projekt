@@ -1,17 +1,15 @@
-import { inject } from '@angular/core';
+import { computed, inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 
 import { pipe, switchMap, tap } from 'rxjs';
 
-import { patchState, signalStore, withState, withComputed, withMethods } from '@ngrx/signals';
-
-import { computed } from '@angular/core';
+import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { tapResponse } from '@ngrx/operators';
 
-import { StationDTO, PaginatedStationResponseDTO } from 'src/app/station/station';
+import { PaginatedStationResponseDTO, StationDTO } from 'src/app/station/station';
 
-import { StationService, StationPageRequest } from 'src/app/station/station.service';
+import { StationPageRequest, StationService } from 'src/app/station/station.service';
 
 interface StationComboboxState {
   stations: StationDTO[];

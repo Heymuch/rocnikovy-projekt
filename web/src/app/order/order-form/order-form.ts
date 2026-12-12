@@ -1,13 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  effect,
-  inject,
-  input,
-  output,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 
 import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -26,7 +17,7 @@ import {
   getMinDepartureDay,
   isOriginalDepartureBound,
   minDepartureDateValidator,
-  notBlank,
+  notBlank
 } from 'src/app/order/order.validators';
 
 import { MatIconModule } from '@angular/material/icon';
