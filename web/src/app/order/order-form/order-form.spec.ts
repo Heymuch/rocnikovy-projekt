@@ -1,9 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { MatDateFormats } from '@angular/material/core';
+import { MAT_DATE_LOCALE, MatDateFormats } from '@angular/material/core';
 import { provideDateFnsAdapter } from '@angular/material-date-fns-adapter';
 import { provideTranslateService } from '@ngx-translate/core';
+import { cs } from 'date-fns/locale';
 
 import { OrderForm } from './order-form';
 
@@ -37,6 +38,7 @@ describe('OrderForm', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideTranslateService(),
+        { provide: MAT_DATE_LOCALE, useValue: cs },
         provideDateFnsAdapter(DATE_FORMATS),
       ],
     });
