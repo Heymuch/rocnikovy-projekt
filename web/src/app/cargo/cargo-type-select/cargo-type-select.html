@@ -1,7 +1,7 @@
 <mat-form-field appearance="outline" subscriptSizing="dynamic">
   <mat-label>{{ 'order.field.cargoType' | translate }}</mat-label>
 
-  <mat-select [formControl]="control()">
+  <mat-select #select="matSelect" [formControl]="control()">
     @for (type of store.cargoTypes(); track type.id) {
       <mat-option [value]="type.id">
         {{ 'cargoType.' + type.name | translate }}
@@ -9,15 +9,17 @@
     }
   </mat-select>
 
+  <mat-icon matSuffix (click)="select.open()">
+    {{ select.panelOpen ? 'expand_less' : 'expand_more' }}
+  </mat-icon>
+
   @if (store.error()) {
     <mat-hint>{{ 'common.state.loadError' | translate }}</mat-hint>
   }
 
-  @if (control().invalid && (control().touched || control().dirty)) {
-    @if (control().errors | validationError; as err) {
-      <mat-error>
-        {{ err.key | translate: err.params }}
-      </mat-error>
-    }
+  @if (control().errors | validationError; as err) {
+    <mat-error>
+      {{ err.key | translate: err.params }}
+    </mat-error>
   }
 </mat-form-field>

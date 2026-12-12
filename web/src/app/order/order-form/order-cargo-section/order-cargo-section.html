@@ -1,0 +1,110 @@
+<mat-card class="data-card">
+
+  <mat-card-header>
+    <mat-card-title>
+      <mat-icon>inventory_2</mat-icon>
+      {{ 'order.form.cargoTitle' | translate }}
+    </mat-card-title>
+  </mat-card-header>
+
+  <mat-card-content>
+
+    <div class="form-fields">
+
+      <!-- Název objednávky -->
+      <mat-form-field
+        appearance="outline"
+        subscriptSizing="dynamic">
+
+        <mat-label>
+          {{ 'order.field.name' | translate }}
+        </mat-label>
+
+        <input
+          matInput
+          [formControl]="name()"
+          [maxLength]="validation.name.maxLength"
+        />
+
+        <mat-hint align="end">
+          {{ name().value?.length ?? 0 }}/{{ validation.name.maxLength }}
+        </mat-hint>
+
+        @if (name().errors | validationError; as nameErr) {
+          <mat-error>
+            {{ nameErr.key | translate: nameErr.params }}
+          </mat-error>
+        }
+
+      </mat-form-field>
+
+      <!-- Typ zboží -->
+      <app-cargo-type-select
+        [control]="cargoTypeId()"
+      />
+
+      <div class="form-row">
+
+        <!-- Objem nákladu -->
+        <mat-form-field
+          appearance="outline"
+          subscriptSizing="dynamic">
+
+          <mat-label>
+            {{ 'order.field.volume' | translate }}
+          </mat-label>
+
+          <input
+            matInput
+            type="number"
+            [formControl]="volume()"
+            [min]="validation.cargo.volume.min"
+            [max]="validation.cargo.volume.max"
+            [step]="validation.cargo.volume.step"
+          />
+
+          <span matTextSuffix>m³</span>
+
+          @if (volume().errors | validationError; as volErr) {
+            <mat-error>
+              {{ volErr.key | translate: volErr.params }}
+            </mat-error>
+          }
+
+        </mat-form-field>
+
+        <!-- Hmotnost nákladu -->
+        <mat-form-field
+          appearance="outline"
+          subscriptSizing="dynamic">
+
+          <mat-label>
+            {{ 'order.field.weight' | translate }}
+          </mat-label>
+
+          <input
+            matInput
+            type="number"
+            [formControl]="weight()"
+            [min]="validation.cargo.weight.min"
+            [max]="validation.cargo.weight.max"
+            [step]="validation.cargo.weight.step"
+          />
+
+          <span matTextSuffix>t</span>
+
+          @if (weight().errors | validationError; as weightErr) {
+            <mat-error>
+              {{ weightErr.key | translate: weightErr.params }}
+            </mat-error>
+          }
+
+        </mat-form-field>
+
+      </div>
+
+    </div>
+
+  </mat-card-content>
+
+</mat-card>

@@ -1,0 +1,86 @@
+<h3 class="form-group-title">
+  {{ heading() | translate }}
+</h3>
+
+<div class="form-row form-row--date-time">
+
+  <!-- Datum -->
+  <mat-form-field
+    appearance="outline"
+    subscriptSizing="dynamic">
+
+    <mat-label>
+      {{ dateLabel() | translate }}
+    </mat-label>
+
+    <input
+      matInput
+      [matDatepicker]="datePicker"
+      [formControl]="group().controls.date"
+      [min]="minDate()"
+      [errorStateMatcher]="dateErrorMatcher()"
+    />
+
+    <mat-datepicker-toggle
+      matIconSuffix
+      [for]="datePicker"
+    />
+
+    <mat-datepicker #datePicker />
+
+    @if (group().controls.date.errors | validationError; as dateError) {
+
+      <mat-error>
+        {{ dateError.key | translate: dateError.params }}
+      </mat-error>
+
+    } @else if (dateExtraError(); as extraError) {
+
+      <mat-error>
+        {{ extraError.key | translate: extraError.params }}
+      </mat-error>
+
+    }
+
+  </mat-form-field>
+
+  <!-- Čas -->
+  <mat-form-field
+    appearance="outline"
+    subscriptSizing="dynamic">
+
+    <mat-label>
+      {{ timeLabel() | translate }}
+    </mat-label>
+
+    <input
+      matInput
+      [matTimepicker]="timePicker"
+      [formControl]="group().controls.time"
+      [errorStateMatcher]="timeErrorMatcher()"
+    />
+
+    <mat-timepicker-toggle
+      matIconSuffix
+      [for]="timePicker"
+    />
+
+    <mat-timepicker #timePicker />
+
+    @if (group().controls.time.errors | validationError; as timeError) {
+
+      <mat-error>
+        {{ timeError.key | translate: timeError.params }}
+      </mat-error>
+
+    } @else if (timeExtraError(); as extraError) {
+
+      <mat-error>
+        {{ extraError.key | translate: extraError.params }}
+      </mat-error>
+
+    }
+
+  </mat-form-field>
+
+</div>

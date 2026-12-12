@@ -1,0 +1,65 @@
+<mat-card class="data-card card-grid__full">
+
+  <mat-card-header>
+
+    <mat-card-title>
+      <mat-icon>calendar_month</mat-icon>
+      {{ 'order.form.datesTitle' | translate }}
+    </mat-card-title>
+
+  </mat-card-header>
+
+  <mat-card-content>
+
+    <div class="form-row">
+
+      <!-- Preferovaný odjezd -->
+      <app-date-time-field
+        heading="order.field.preferredDeparture"
+        [group]="departure()"
+        [minDate]="minDate()"
+        [timeErrorMatcher]="departureTimeErrorMatcher"
+        [timeExtraError]="departureTimeError()"
+      />
+
+      <!-- Preferovaný příjezd -->
+      <app-date-time-field
+        heading="order.field.preferredArrival"
+        [group]="arrival()"
+        [minDate]="minArrivalDate()"
+        [dateErrorMatcher]="arrivalErrorMatcher"
+        [timeErrorMatcher]="arrivalErrorMatcher"
+        [dateExtraError]="arrivalDateError()"
+      />
+
+    </div>
+
+    <!-- Informace o nejbližším možném termínu -->
+    <div class="form-info">
+
+      <mat-icon aria-hidden="true">
+        info_outline
+      </mat-icon>
+
+      <span>
+        @if (keepsOriginalDeparture()) {
+          <!-- Úprava objednávky s odjezdem blíž než 7 dní -->
+          {{
+            'order.form.departureInfoKeepOriginal' | translate: {
+              date: (originalDeparture() | daytimeDisplay)
+            }
+          }}
+        } @else {
+          {{
+            'order.form.departureInfo' | translate: {
+              days: validation.dates.minDaysBeforeDeparture
+            }
+          }}
+        }
+      </span>
+
+    </div>
+
+  </mat-card-content>
+
+</mat-card>

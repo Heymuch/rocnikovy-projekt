@@ -11,15 +11,6 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 
 import {
-  MatError,
-  MatFormField,
-  MatHint,
-  MatInput,
-  MatLabel,
-  MatSuffix
-} from '@angular/material/input';
-
-import {
   FormBuilder,
   FormControl,
   ReactiveFormsModule,
@@ -27,29 +18,14 @@ import {
 } from '@angular/forms';
 
 import { ORDER_VALIDATION } from 'src/app/order/order.validation';
-import { ValidationErrorPipe } from 'src/app/commons/error/validation-error.pipe';
-import { DaytimeDisplayPipe } from 'src/app/commons/daytime-display.pipe';
 import { TranslatePipe } from '@ngx-translate/core';
-import { CargoTypeSelect } from 'src/app/cargo/cargo-type-select/cargo-type-select';
-import { StationCombobox } from 'src/app/station/station-combobox/station-combobox';
-
-import {
-  MatDatepicker,
-  MatDatepickerInput,
-  MatDatepickerToggle
-} from '@angular/material/datepicker';
-
-import {
-  MatTimepicker,
-  MatTimepickerInput,
-  MatTimepickerToggle
-} from '@angular/material/timepicker';
+import { OrderCargoSection } from 'src/app/order/order-form/order-cargo-section/order-cargo-section';
+import { OrderRouteSection } from 'src/app/order/order-form/order-route-section/order-route-section';
+import { OrderDatesSection } from 'src/app/order/order-form/order-dates-section/order-dates-section';
 
 import {
   arrivalAfterDepartureValidator,
-  ArrivalErrorStateMatcher,
   combineDateAndTime,
-  DepartureTimeErrorStateMatcher,
   departureNotBeforeOriginalValidator,
   differentStationsValidator,
   getMinDepartureDay,
@@ -58,7 +34,6 @@ import {
   notBlank
 } from 'src/app/order/order.validators';
 
-import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButton } from '@angular/material/button';
 
@@ -80,37 +55,20 @@ export interface OrderFormCalculation {
 @Component({
   selector: 'app-order-form',
   imports: [
-    MatFormField,
-    MatLabel,
-    MatInput,
     ReactiveFormsModule,
-    MatHint,
-    MatError,
-    MatSuffix,
-    ValidationErrorPipe,
-    DaytimeDisplayPipe,
     TranslatePipe,
-    CargoTypeSelect,
-    StationCombobox,
-    MatDatepickerInput,
-    MatDatepickerToggle,
-    MatDatepicker,
-    MatTimepickerInput,
-    MatTimepickerToggle,
-    MatTimepicker,
-    MatCardModule,
+    OrderCargoSection,
+    OrderRouteSection,
+    OrderDatesSection,
     MatIconModule,
     MatButton,
   ],
   templateUrl: './order-form.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrl: './order-form.scss',
 })
 export class OrderForm {
   readonly #fb = inject(FormBuilder);
   protected readonly validation = ORDER_VALIDATION;
-  protected readonly arrivalErrorMatcher = new ArrivalErrorStateMatcher();
-  protected readonly departureTimeErrorMatcher = new DepartureTimeErrorStateMatcher();
   readonly selectedStationFrom = signal<StationDTO | null>(null);
   readonly selectedStationTo = signal<StationDTO | null>(null);
   readonly initialOrder = input<OrderDetail | null>(null);

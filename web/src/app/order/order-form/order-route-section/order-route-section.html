@@ -1,0 +1,71 @@
+<mat-card class="data-card">
+
+  <mat-card-header>
+    <mat-card-title>
+      <mat-icon>route</mat-icon>
+      {{ 'order.form.routeTitle' | translate }}
+    </mat-card-title>
+  </mat-card-header>
+
+  <mat-card-content>
+
+    <div class="station-route">
+
+      <!-- Výchozí stanice -->
+      <div class="station-route-row">
+
+        <div class="station-route-marker departure-marker">
+
+          <mat-icon aria-hidden="true">
+            radio_button_checked
+          </mat-icon>
+
+        </div>
+
+        <app-station-combobox
+          [control]="stationFrom()"
+          [(selectedStation)]="selectedStationFrom"
+          label="order.field.stationFrom"
+        />
+
+      </div>
+
+      <!-- Propojení stanic -->
+      <div
+        class="station-route-connector"
+        aria-hidden="true">
+      </div>
+
+      <!-- Cílová stanice -->
+      <div class="station-route-row">
+
+        <div class="station-route-marker arrival-marker">
+
+          <mat-icon aria-hidden="true">
+            location_on
+          </mat-icon>
+
+        </div>
+
+        <app-station-combobox
+          [control]="stationTo()"
+          [(selectedStation)]="selectedStationTo"
+          label="order.field.stationTo"
+        />
+
+      </div>
+
+    </div>
+
+    <!-- Kontrola rozdílných stanic -->
+    @if (sameStations() && (stationFrom().touched || stationTo().touched)) {
+
+      <p class="form-error" role="alert">
+        {{ 'validation.sameStations' | translate }}
+      </p>
+
+    }
+
+  </mat-card-content>
+
+</mat-card>

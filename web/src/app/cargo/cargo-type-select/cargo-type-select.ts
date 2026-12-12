@@ -1,9 +1,11 @@
 import { Component, inject, input, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { MatError, MatFormField, MatHint, MatLabel } from '@angular/material/input';
+import { MatIcon } from '@angular/material/icon';
+import { MatError, MatFormField, MatHint, MatLabel, MatSuffix } from '@angular/material/input';
 import { MatOption, MatSelect } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ValidationErrorPipe } from 'src/app/commons/error/validation-error.pipe';
+import { refreshOnControlEvents } from 'src/app/commons/form/refresh-on-control-events';
 import { CargoTypesStore } from 'src/app/cargo/cargo-types.store';
 
 @Component({
@@ -12,6 +14,8 @@ import { CargoTypesStore } from 'src/app/cargo/cargo-types.store';
     MatLabel,
     MatSelect,
     MatFormField,
+    MatIcon,
+    MatSuffix,
     MatError,
     MatHint,
     MatOption,
@@ -20,6 +24,7 @@ import { CargoTypesStore } from 'src/app/cargo/cargo-types.store';
     ReactiveFormsModule,
   ],
   templateUrl: './cargo-type-select.html',
+  styleUrl: './cargo-type-select.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CargoTypeSelect {
@@ -30,5 +35,6 @@ export class CargoTypeSelect {
 
   constructor() {
     this.store.load();
+    refreshOnControlEvents(() => [this.control()]);
   }
 }

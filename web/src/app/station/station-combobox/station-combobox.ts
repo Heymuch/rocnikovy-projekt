@@ -18,6 +18,7 @@ import { MatInputModule } from '@angular/material/input';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { ValidationErrorPipe } from 'src/app/commons/error/validation-error.pipe';
+import { refreshOnControlEvents } from 'src/app/commons/form/refresh-on-control-events';
 
 import { StationDTO } from 'src/app/station/station';
 import { StationComboboxStore } from 'src/app/station/station-combobox.store';
@@ -54,6 +55,8 @@ export class StationCombobox {
   private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
 
   constructor() {
+    refreshOnControlEvents(() => [this.control()]);
+
     // Po otevření nabídky dát kurzor rovnou do vyhledávání, aby šlo hned psát.
     effect(() => {
       this.searchInput()?.nativeElement.focus();

@@ -15,6 +15,10 @@
       "loadError": "Failed to load data.",
       "noData": "No data found."
     },
+    "field": {
+      "date": "Date",
+      "time": "Time"
+    },
     "pagination": {
       "label": "Table pagination",
       "itemsPerPage": "Items per page:",

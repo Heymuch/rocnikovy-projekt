@@ -15,6 +15,10 @@
       "loadError": "Nepodařilo se načíst data.",
       "noData": "Nebyla nalezena žádná data."
     },
+    "field": {
+      "date": "Datum",
+      "time": "Čas"
+    },
     "pagination": {
       "label": "Stránkování tabulky",
       "itemsPerPage": "Záznamů na stránku:",
