@@ -20,13 +20,16 @@ fun Application.routingModule() {
     install(Resources)
 
     routing {
-        swaggerUI("/docs/swagger") {
-            info = OpenApiInfo(title = "FEICargo", version = "1.0.0")
-            source =
-                OpenApiDocSource.Routing(
-                    contentType = ContentType.Application.Yaml,
-                )
+        authenticate("swagger") {
+            swaggerUI("/docs/swagger") {
+                info = OpenApiInfo(title = "FEICargo", version = "1.0.0")
+                source =
+                    OpenApiDocSource.Routing(
+                        contentType = ContentType.Application.Yaml,
+                    )
+            }
         }
+        
         authenticate(AUTH_JWT) {
             install(UserAccessPlugin)
             route("/api") {
