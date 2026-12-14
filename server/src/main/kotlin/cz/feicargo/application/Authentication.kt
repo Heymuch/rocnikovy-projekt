@@ -1,5 +1,6 @@
 package cz.feicargo.application
 
+import com.auth0.jwk.JwkProvider
 import com.auth0.jwk.JwkProviderBuilder
 import cz.feicargo.user.usecase.SyncAuthenticatedUserUseCase
 import io.ktor.http.HttpStatusCode
@@ -9,6 +10,9 @@ import io.ktor.server.application.createRouteScopedPlugin
 import io.ktor.server.application.install
 import io.ktor.server.auth.Authentication
 import io.ktor.server.auth.AuthenticationChecked
+import io.ktor.server.auth.AuthenticationConfig
+import io.ktor.server.auth.UserIdPrincipal
+import io.ktor.server.auth.basic
 import io.ktor.server.auth.jwt.JWTPrincipal
 import io.ktor.server.auth.jwt.jwt
 import io.ktor.server.auth.principal
@@ -75,6 +79,8 @@ fun Application.authenticationModule() {
     val issuer = environment.config.property("keycloak.issuer").getString()
     val jwksUrl = environment.config.property("keycloak.jwksUrl").getString()
     val audience = environment.config.property("keycloak.audience").getString()
+    val swaggerUsername = environment.config.property("swagger.username").getString()
+    val swaggerPassword = environment.config.property("swagger.password").getString()
 
     val jwkProvider =
         JwkProviderBuilder(URI(jwksUrl).toURL())
@@ -83,24 +89,45 @@ fun Application.authenticationModule() {
             .build()
 
     install(Authentication) {
-        jwt(AUTH_JWT) {
-            realm = "feicargo"
-            verifier(jwkProvider, issuer) {
-                acceptLeeway(3)
-                withAudience(audience)
-            }
-            validate { credential ->
-                val subject = credential.payload.subject ?: return@validate null
-                // Ověříme, že sub je platné UUID
-                if (runCatching { Uuid.parse(subject) }.isFailure) return@validate null
-                JWTPrincipal(credential.payload)
-            }
-            challenge { _, _ ->
-                call.respond(HttpStatusCode.Unauthorized, "Token is not valid or has expired.")
-            }
+        keycloakConfiguration(jwkProvider, issuer, audience)
+        swaggerConfiguration(swaggerUsername, swaggerPassword)
+    }
+}
+
+private fun AuthenticationConfig.keycloakConfiguration(
+    jwkProvider: JwkProvider,
+    issuer: String,
+    audience: String,
+) = jwt(AUTH_JWT) {
+    realm = "feicargo"
+    verifier(jwkProvider, issuer) {
+        acceptLeeway(3)
+        withAudience(audience)
+    }
+    validate { credential ->
+        val subject = credential.payload.subject ?: return@validate null
+        // Ověříme, že sub je platné UUID
+        if (runCatching { Uuid.parse(subject) }.isFailure) return@validate null
+        JWTPrincipal(credential.payload)
+    }
+    challenge { _, _ ->
+        call.respond(HttpStatusCode.Unauthorized, "Token is not valid or has expired.")
+    }
+}
+
+fun AuthenticationConfig.swaggerConfiguration(username: String, password: String) = basic("swagger") {
+    realm = "feicargo"
+    validate { credentials ->
+        val isValid = credentials.name == username &&
+            credentials.password == password
+        if (isValid) {
+            UserIdPrincipal(credentials.name)
+        } else {
+            null
         }
     }
 }
+
 
 /**
  * Po ověření tokenu zajistí, že uživatel existuje v databázi (uživatelé registrovaní

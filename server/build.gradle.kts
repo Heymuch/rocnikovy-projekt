@@ -34,6 +34,7 @@ dependencies {
     implementation(ktorLibs.server.config.yaml)
     implementation(ktorLibs.server.swagger)
     implementation(ktorLibs.server.openapi)
+    implementation(ktorLibs.server.auth)
 
     implementation(libs.logback.classic)
 

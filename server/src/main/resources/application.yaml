@@ -21,6 +21,10 @@ keycloak:
     clientId: "$KEYCLOAK_CLIENT_ID:feicargo-server"
     clientSecret: "$KEYCLOAK_CLIENT_SECRET:feicargo-server-secret"
 
+swagger:
+    username: "$SWAGGER_USERNAME:swagger"
+    password: "$SWAGGER_PASSWORD:password"
+
 postgresql:
     server: localhost
     port: 5432
