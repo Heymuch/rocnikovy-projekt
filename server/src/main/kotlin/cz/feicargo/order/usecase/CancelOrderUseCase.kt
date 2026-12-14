@@ -6,9 +6,8 @@ import cz.feicargo.notification.service.EmailNotificationService
 import cz.feicargo.order.entity.Order
 import cz.feicargo.order.entity.OrderStatus
 import cz.feicargo.order.persistence.OrderRepository
-import cz.feicargo.station.entity.StationNames
+import cz.feicargo.station.entity.Station
 import cz.feicargo.station.persistence.StationRepository
-import cz.feicargo.station.persistence.selectNames
 import cz.feicargo.user.entity.User
 import cz.feicargo.user.persistence.UserRepository
 import java.time.Instant
@@ -53,8 +52,11 @@ class CancelOrderUseCase(
         data class Cancelled(
             val order: Order,
             val user: User?,
-            val stationNames: StationNames,
-        ) : Outcome
+            val stations: Map<Station.Id, Station>,
+        ) : Outcome {
+            // U neznámé stanice se místo názvu použije její ID
+            fun stationName(id: Station.Id): String = stations[id]?.name?.value ?: id.value.toString()
+        }
     }
 
     override suspend fun invoke(context: Context): Result {
@@ -76,10 +78,10 @@ class CancelOrderUseCase(
                 Outcome.Cancelled(
                     order = order.copy(status = OrderStatus.CANCELLED),
                     user = userRepository.select(listOf(User.Id(order.userId))).firstOrNull(),
-                    stationNames =
-                        stationRepository.selectNames(
-                            listOfNotNull(order.route?.stationFrom, order.route?.stationTo),
-                        ),
+                    stations =
+                        stationRepository
+                            .selectByIds(listOfNotNull(order.route?.stationFrom, order.route?.stationTo))
+                            .associateBy { it.id },
                 )
             }
 
@@ -91,8 +93,8 @@ class CancelOrderUseCase(
                     emailNotificationService.sendOrderCancelled(
                         user = user,
                         order = outcome.order,
-                        stationFromName = route?.let { outcome.stationNames[it.stationFrom] },
-                        stationToName = route?.let { outcome.stationNames[it.stationTo] },
+                        stationFromName = route?.let { outcome.stationName(it.stationFrom) },
+                        stationToName = route?.let { outcome.stationName(it.stationTo) },
                     )
                 }
                 Result.Success(outcome.order)

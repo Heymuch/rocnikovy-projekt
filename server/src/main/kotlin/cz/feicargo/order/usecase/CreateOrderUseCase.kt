@@ -7,8 +7,8 @@ import cz.feicargo.order.entity.Order
 import cz.feicargo.order.entity.OrderStatus
 import cz.feicargo.order.persistence.OrderRepository
 import cz.feicargo.order.service.OrderCalculationService
+import cz.feicargo.station.entity.Station
 import cz.feicargo.station.persistence.StationRepository
-import cz.feicargo.station.persistence.selectNames
 import cz.feicargo.user.entity.User
 import cz.feicargo.user.persistence.UserRepository
 import java.math.BigDecimal
@@ -56,12 +56,15 @@ class CreateOrderUseCase(
                 cargo = null,
             ).withInput(input, calculation)
 
-        val (createdOrder, user, stationNames) =
+        val stationFrom = Station.Id(input.stationFrom)
+        val stationTo = Station.Id(input.stationTo)
+
+        val (createdOrder, user, stations) =
             transactionManager.newTransaction {
                 Triple(
                     orderRepository.create(newOrder),
                     userRepository.select(listOf(User.Id(context.userId))).firstOrNull(),
-                    stationRepository.selectNames(listOf(input.stationFrom, input.stationTo)),
+                    stationRepository.selectByIds(listOf(stationFrom, stationTo)).associateBy { it.id },
                 )
             }
 
@@ -69,8 +72,8 @@ class CreateOrderUseCase(
             emailNotificationService.sendOrderCreated(
                 user = it,
                 order = createdOrder,
-                stationFromName = stationNames[input.stationFrom],
-                stationToName = stationNames[input.stationTo],
+                stationFromName = stations[stationFrom]?.name?.value ?: input.stationFrom.toString(),
+                stationToName = stations[stationTo]?.name?.value ?: input.stationTo.toString(),
                 routeLengthKm = calculation.routeLengthKm,
             )
         }

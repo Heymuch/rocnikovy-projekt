@@ -7,6 +7,7 @@ import cz.feicargo.order.entity.OrderRoute
 import cz.feicargo.order.service.OrderCalculationResult
 import cz.feicargo.order.service.OrderCalculationService
 import cz.feicargo.order.validation.OrderValidator
+import cz.feicargo.station.entity.Station
 import java.time.Instant
 import kotlin.uuid.Uuid
 
@@ -62,8 +63,8 @@ internal fun Order.withInput(
             OrderRoute(
                 id = route?.id ?: OrderRoute.Id(Uuid.random()),
                 orderId = id.value,
-                stationFrom = input.stationFrom,
-                stationTo = input.stationTo,
+                stationFrom = Station.Id(input.stationFrom),
+                stationTo = Station.Id(input.stationTo),
                 route = calculation.routeNodes,
             ),
         cargo =

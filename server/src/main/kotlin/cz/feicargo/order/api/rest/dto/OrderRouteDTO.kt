@@ -14,7 +14,7 @@ data class OrderRouteDTO(
 fun OrderRoute.toDTO() =
     OrderRouteDTO(
         id = this.id.value.toString(),
-        stationFrom = this.stationFrom.toString(),
-        stationTo = this.stationTo.toString(),
+        stationFrom = this.stationFrom.value.toString(),
+        stationTo = this.stationTo.value.toString(),
         route = this.route.map { it.toString() },
     )
