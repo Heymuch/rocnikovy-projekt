@@ -14,7 +14,7 @@ import io.ktor.utils.io.ExperimentalKtorApi
 @OptIn(ExperimentalKtorApi::class)
 object StationsRoutes {
     object Search {
-        fun Route.get() =
+        fun Route.route() =
             get<Stations.Search> { request ->
                 with(application.dependencies.resolve<SearchForStationsRestController>()) {
                     SearchForStationsRestController
@@ -35,6 +35,6 @@ object StationsRoutes {
     }
 
     object Get {
-        fun Route.get() = get<Stations.Get> {}
+        fun Route.route() = get<Stations.Get> {}
     }
 }

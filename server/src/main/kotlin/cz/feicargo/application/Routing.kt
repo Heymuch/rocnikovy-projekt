@@ -33,8 +33,8 @@ fun Application.routingModule() {
         authenticate(AUTH_JWT) {
             install(UserAccessPlugin)
             route("/api") {
-                with(StationsRoutes.Search) { get() }
-                with(StationsRoutes.Get) { get() }
+                with(StationsRoutes.Search) { route() }
+                with(StationsRoutes.Get) { route() }
                 with(CargoTypeRoutes.GetAll) { get() }
                 with(TrainSetRoutes.Search) { get() }
                 with(TrainSetRoutes.GetDetail) { get() }
