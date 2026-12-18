@@ -19,12 +19,47 @@ object TestDatabase {
     const val FLYWAY_USER = "flyway"
     const val FLYWAY_PASSWORD = "password"
 
-    val container: PostgreSQLContainer by lazy { startContainer() }
+    // Tabulky, které aplikace mění (ostatní obsahují jen neměnná data z migrací)
+    private val mutableTables =
+        listOf("users", "train_sets", "orders", "order_routes", "order_cargoes", "order_status_history")
 
-    val database: R2dbcDatabase by lazy {
-        migrate(container)
-        connect(container)
+    /** Databáze s provedenými migracemi. */
+    val container: PostgreSQLContainer by lazy {
+        startContainer().also {
+            migrate(it)
+            backupData(it)
+        }
     }
+
+    val database: R2dbcDatabase by lazy { connect(container) }
+
+    /** Vrátí data do stavu po migracích. */
+    fun restoreData() =
+        execute(
+            "truncate ${mutableTables.joinToString { "\"$it\"" }}",
+            *mutableTables.map { """insert into "$it" select * from "backup"."$it"""" }.toTypedArray(),
+        )
+
+    /** Provede SQL příkazy v jedné transakci – pro stavy, které přes API navodit nejde. */
+    fun execute(vararg statements: String) = execute(container, statements.asList())
+
+    private fun execute(
+        container: PostgreSQLContainer,
+        statements: List<String>,
+    ) {
+        container.createConnection("").use { connection ->
+            connection.autoCommit = false
+            connection.createStatement().use { statement -> statements.forEach(statement::execute) }
+            connection.commit()
+        }
+    }
+
+    private fun backupData(container: PostgreSQLContainer) =
+        execute(
+            container,
+            listOf("""create schema "backup"""") +
+                mutableTables.map { """create table "backup"."$it" as table "public"."$it"""" },
+        )
 
     private fun startContainer() =
         PostgreSQLContainer(image)
