@@ -54,7 +54,7 @@ class OrderRelationsLoader(
                 },
             cargoTypes =
                 includes.loadIf(Include.CARGO_TYPE) {
-                    cargoTypeRepository.selectById(cargoes.map { CargoType.Id(it.cargoTypeId) }.distinct())
+                    cargoTypeRepository.select(cargoes.map { CargoType.Id(it.cargoTypeId) }.distinct())
                 },
             stations =
                 includes.loadIf(Include.STATION) {

@@ -6,8 +6,6 @@ import cz.feicargo.cargotype.persistence.exposed.CargoTypeExposedRepository
 import cz.feicargo.util.ExposedRepositoryTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class CargoTypeExposedRepositoryTest : ExposedRepositoryTest() {
@@ -16,7 +14,7 @@ class CargoTypeExposedRepositoryTest : ExposedRepositoryTest() {
     @Test
     fun `select all cargo types`() =
         repositoryTest {
-            repository.selectAll().also { result ->
+            repository.select().also { result ->
                 assertTrue(result.isNotEmpty())
                 assertEquals(5, result.size)
             }
@@ -25,8 +23,7 @@ class CargoTypeExposedRepositoryTest : ExposedRepositoryTest() {
     @Test
     fun `select one cargo type by ID`() =
         repositoryTest {
-            repository.selectById(CargoType.Id(1)).also { result ->
-                assertNotNull(result)
+            repository.select(CargoType.Id(1)).first().also { result ->
                 assertEquals(1, result.id.value)
                 assertEquals("WOOD", result.name.value)
             }
@@ -35,8 +32,8 @@ class CargoTypeExposedRepositoryTest : ExposedRepositoryTest() {
     @Test
     fun `select no cargo type by invalid ID`() =
         repositoryTest {
-            repository.selectById(CargoType.Id(999)).also { result ->
-                assertNull(result)
+            repository.select(CargoType.Id(999)).also { result ->
+                assertTrue(result.isEmpty())
             }
         }
 
@@ -49,7 +46,7 @@ class CargoTypeExposedRepositoryTest : ExposedRepositoryTest() {
                     CargoType.Id(2),
                 )
 
-            repository.selectById(ids).also { result ->
+            repository.select(ids).also { result ->
                 assertTrue(result.isNotEmpty())
                 assertEquals(2, result.size)
             }
@@ -63,7 +60,7 @@ class CargoTypeExposedRepositoryTest : ExposedRepositoryTest() {
                     CargoType.Id(999),
                 )
 
-            repository.selectById(ids).also { result ->
+            repository.select(ids).also { result ->
                 assertTrue(result.isEmpty())
             }
         }

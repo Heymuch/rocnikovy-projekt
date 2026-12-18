@@ -58,7 +58,7 @@ class OrderCalculationServiceImpl(
         val (cargoType, wagon, maxLocomotiveRent) =
             transactionManager.newTransaction {
                 val foundCargoType =
-                    cargoTypeRepository.selectById(cargoTypeId)
+                    cargoTypeRepository.select(cargoTypeId).firstOrNull()
                         ?: throw IllegalArgumentException("Cargo type with ID $cargoTypeId was not found.")
 
                 val wagonName =

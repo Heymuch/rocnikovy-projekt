@@ -18,7 +18,7 @@ class GetCargoTypesUseCase(
     override suspend fun invoke(context: Context): Result {
         val types =
             transactionManager.newTransaction {
-                repository.selectAll()
+                repository.select()
             }
         return Result(types)
     }
