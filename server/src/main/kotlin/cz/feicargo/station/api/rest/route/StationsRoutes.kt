@@ -33,8 +33,4 @@ object StationsRoutes {
                 }
             }
     }
-
-    object Get {
-        fun Route.route() = get<Stations.Get> {}
-    }
 }

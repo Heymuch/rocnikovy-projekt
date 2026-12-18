@@ -64,7 +64,7 @@ class CreateOrderUseCase(
                 Triple(
                     orderRepository.create(newOrder),
                     userRepository.select(listOf(User.Id(context.userId))).firstOrNull(),
-                    stationRepository.selectByIds(listOf(stationFrom, stationTo)).associateBy { it.id },
+                    stationRepository.select(listOf(stationFrom, stationTo)).associateBy { it.id },
                 )
             }
 

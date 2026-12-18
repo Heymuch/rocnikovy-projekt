@@ -146,7 +146,7 @@ class TrainAssemblyServiceImpl(
 
     private suspend fun loadStations(orders: List<Order>): Map<Station.Id, Station> =
         stationRepository
-            .selectByIds(orders.mapNotNull { it.route }.flatMap { listOf(it.stationFrom, it.stationTo) }.distinct())
+            .select(orders.mapNotNull { it.route }.flatMap { listOf(it.stationFrom, it.stationTo) }.distinct())
             .associateBy { it.id }
 
     // Objednávky bez trasy, nákladu nebo známého vagónu se do vlaku zařadit nedají

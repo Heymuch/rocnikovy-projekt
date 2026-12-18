@@ -1,5 +1,7 @@
 package cz.feicargo.station.persistence.exposed
 
+import cz.feicargo.commons.page.Page
+import cz.feicargo.commons.page.PageRequest
 import cz.feicargo.commons.persistence.exposed.toPrefixTsQuery
 import cz.feicargo.commons.persistence.exposed.toTsQuery
 import cz.feicargo.commons.persistence.exposed.tsMatch
@@ -35,6 +37,14 @@ class StationExposedRepository : StationRepository {
             else -> throw NotImplementedError()
         }
 
+    override suspend fun select(value: List<Station.Id>): List<Station> {
+        if (value.isEmpty()) return emptyList()
+        return selectQuery()
+            .where { StationTable.id inList value.map(Station.Id::value) }
+            .map(ResultRow::toStation)
+            .toList()
+    }
+
     private suspend fun selectById(id: Station.Id): List<Station> =
         selectQuery()
             .where { StationTable.id eq id.let(Station.Id::value) }
@@ -53,34 +63,24 @@ class StationExposedRepository : StationRepository {
             .toList()
     }
 
-    override suspend fun selectByIds(ids: List<Station.Id>): List<Station> {
-        if (ids.isEmpty()) return emptyList()
-        val uuidList = ids.map { it.value }
-        return selectQuery()
-            .where { StationTable.id inList uuidList }
-            .map(ResultRow::toStation)
-            .toList()
-    }
-
     override suspend fun search(
         query: String?,
-        page: Int,
-        size: Int,
-    ): Pair<List<Station>, Long> {
+        pageRequest: PageRequest,
+    ): Page<Station> {
         if (query.isNullOrBlank()) {
             val baseQuery = selectQuery()
             val totalCount = baseQuery.count()
             val items =
                 baseQuery
                     .orderBy(StationTable.name to SortOrder.ASC)
-                    .limit(size)
-                    .offset((page * size).toLong())
+                    .limit(pageRequest.size)
+                    .offset((pageRequest.page * pageRequest.size).toLong())
                     .map(ResultRow::toStation)
                     .toList()
-            return items to totalCount
+            return Page(items, pageRequest, totalCount)
         }
 
-        val tsQueryStr = query.toPrefixTsQuery().ifEmpty { return emptyList<Station>() to 0L }
+        val tsQueryStr = query.toPrefixTsQuery().ifEmpty { return Page(emptyList(), pageRequest, 0) }
         val tsQuery = toTsQuery(tsQueryStr)
 
         val baseQuery =
@@ -93,11 +93,11 @@ class StationExposedRepository : StationRepository {
                 .orderBy(
                     tsRank(StationTable.searchVector, tsQuery) to SortOrder.DESC,
                     StationTable.name to SortOrder.ASC,
-                ).limit(size)
-                .offset((page * size).toLong())
+                ).limit(pageRequest.size)
+                .offset((pageRequest.page * pageRequest.size).toLong())
                 .map(ResultRow::toStation)
                 .toList()
 
-        return items to totalCount
+        return Page(items, pageRequest, totalCount)
     }
 }

@@ -87,7 +87,7 @@ class UpdateOrderUseCase(
                     user = userRepository.select(listOf(User.Id(savedOrder.userId))).firstOrNull(),
                     stations =
                         stationRepository
-                            .selectByIds(listOf(Station.Id(input.stationFrom), Station.Id(input.stationTo)))
+                            .select(listOf(Station.Id(input.stationFrom), Station.Id(input.stationTo)))
                             .associateBy { it.id },
                 )
             }

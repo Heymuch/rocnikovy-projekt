@@ -64,7 +64,7 @@ class OrderStatusSyncServiceImpl(
                 val stationIds =
                     allCandidateOrders.mapNotNull { it.route }.flatMap { listOf(it.stationFrom, it.stationTo) } +
                         trainSetsById.values.flatMap { listOf(Station.Id(it.stationFrom), Station.Id(it.stationTo)) }
-                val stationsById = stationRepository.selectByIds(stationIds.distinct()).associateBy { it.id }
+                val stationsById = stationRepository.select(stationIds.distinct()).associateBy { it.id }
 
                 val inTransitEmails = mutableListOf<PendingStatusEmail>()
                 val deliveredEmails = mutableListOf<PendingStatusEmail>()

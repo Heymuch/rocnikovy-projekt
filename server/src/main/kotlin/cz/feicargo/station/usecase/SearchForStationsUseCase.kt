@@ -21,10 +21,10 @@ class SearchForStationsUseCase(
     ) : UseCase.Result
 
     override suspend fun invoke(context: Context): Result {
-        val (stations, totalCount) =
+        val page =
             transactionManager.newTransaction {
-                stationRepository.search(context.fulltextSearchValue, context.pageRequest.page, context.pageRequest.size)
+                stationRepository.search(context.fulltextSearchValue, context.pageRequest)
             }
-        return Result(Page(stations, context.pageRequest, totalCount))
+        return Result(page)
     }
 }

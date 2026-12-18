@@ -80,7 +80,7 @@ class CancelOrderUseCase(
                     user = userRepository.select(listOf(User.Id(order.userId))).firstOrNull(),
                     stations =
                         stationRepository
-                            .selectByIds(listOfNotNull(order.route?.stationFrom, order.route?.stationTo))
+                            .select(listOfNotNull(order.route?.stationFrom, order.route?.stationTo))
                             .associateBy { it.id },
                 )
             }
