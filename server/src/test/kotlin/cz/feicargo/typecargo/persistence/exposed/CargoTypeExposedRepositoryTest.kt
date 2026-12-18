@@ -6,6 +6,7 @@ import cz.feicargo.cargotype.persistence.exposed.CargoTypeExposedRepository
 import cz.feicargo.util.ExposedRepositoryTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 class CargoTypeExposedRepositoryTest : ExposedRepositoryTest() {
@@ -15,7 +16,10 @@ class CargoTypeExposedRepositoryTest : ExposedRepositoryTest() {
     fun `select all cargo types`() =
         repositoryTest {
             repository.select().also { result ->
-                assertTrue(result.isNotEmpty())
+                assertEquals(
+                    setOf(WOOD, COAL, IRON_ORE, BULK_MATERIALS, LIQUID_CHEMICALS),
+                    result.toSet(),
+                )
                 assertEquals(5, result.size)
             }
         }
@@ -23,9 +27,8 @@ class CargoTypeExposedRepositoryTest : ExposedRepositoryTest() {
     @Test
     fun `select one cargo type by ID`() =
         repositoryTest {
-            repository.select(CargoType.Id(1)).first().also { result ->
-                assertEquals(1, result.id.value)
-                assertEquals("WOOD", result.name.value)
+            repository.select(WOOD.id).also { result ->
+                assertEquals(listOf(WOOD), result)
             }
         }
 
@@ -42,13 +45,13 @@ class CargoTypeExposedRepositoryTest : ExposedRepositoryTest() {
         repositoryTest {
             val ids =
                 listOf(
-                    CargoType.Id(1),
-                    CargoType.Id(2),
+                    WOOD.id,
+                    COAL.id,
+                    CargoType.Id(999),
                 )
 
             repository.select(ids).also { result ->
-                assertTrue(result.isNotEmpty())
-                assertEquals(2, result.size)
+                assertEquals(setOf(WOOD, COAL), result.toSet())
             }
         }
 
@@ -64,4 +67,27 @@ class CargoTypeExposedRepositoryTest : ExposedRepositoryTest() {
                 assertTrue(result.isEmpty())
             }
         }
+
+    @Test
+    fun `select no cargo types by empty ID list`() =
+        repositoryTest {
+            repository.select(emptyList<CargoType.Id>()).also { result ->
+                assertTrue(result.isEmpty())
+            }
+        }
+
+    @Test
+    fun `reject select by unsupported value`() =
+        repositoryTest {
+            assertFailsWith<NotImplementedError> { repository.select(1.5) }
+        }
+
+    // Hodnoty z migrace V01_00_40__insert_cargo_types.sql
+    private companion object {
+        val WOOD = CargoType(CargoType.Id(1), CargoType.Name("WOOD"))
+        val COAL = CargoType(CargoType.Id(2), CargoType.Name("COAL"))
+        val IRON_ORE = CargoType(CargoType.Id(3), CargoType.Name("IRON_ORE"))
+        val BULK_MATERIALS = CargoType(CargoType.Id(4), CargoType.Name("BULK_MATERIALS"))
+        val LIQUID_CHEMICALS = CargoType(CargoType.Id(5), CargoType.Name("LIQUID_CHEMICALS"))
+    }
 }
