@@ -6,6 +6,7 @@ import cz.feicargo.station.persistence.StationRepository
 import cz.feicargo.util.ExposedRepositoryTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 import kotlin.uuid.Uuid
 
@@ -155,6 +156,12 @@ class StationExposedRepositoryTest : ExposedRepositoryTest() {
                 assertEquals(0, result.totalCount)
                 assertTrue(result.items.isEmpty())
             }
+        }
+
+    @Test
+    fun `reject select by unsupported value`() =
+        repositoryTest {
+            assertFailsWith<NotImplementedError> { repository.select(1.5) }
         }
 
     private companion object {
