@@ -44,6 +44,16 @@ To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use th
 ng test
 ```
 
+## Integrační testy
+
+Testy v `src/integration/` spustí celou aplikaci se skutečnou konfigurací (router, guardy,
+interceptory, stores, překlady) a ovládají ji jako uživatel. Nahrazený je jen HTTP backend
+a klient Keycloaku, takže nepotřebují běžící server. Spouští se i v rámci `npm test`, samostatně:
+
+```bash
+npm run test:integration
+```
+
 ## Running end-to-end tests
 
 For end-to-end (e2e) testing, run:
