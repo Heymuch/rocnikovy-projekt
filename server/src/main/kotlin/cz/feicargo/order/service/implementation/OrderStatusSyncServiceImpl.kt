@@ -7,9 +7,8 @@ import cz.feicargo.order.entity.OrderStatus
 import cz.feicargo.order.persistence.OrderRepository
 import cz.feicargo.order.service.OrderStatusSyncResult
 import cz.feicargo.order.service.OrderStatusSyncService
-import cz.feicargo.station.entity.StationNames
+import cz.feicargo.station.entity.Station
 import cz.feicargo.station.persistence.StationRepository
-import cz.feicargo.station.persistence.selectNames
 import cz.feicargo.trainset.entity.TrainSet
 import cz.feicargo.trainset.persistence.TrainSetRepository
 import cz.feicargo.user.entity.User
@@ -62,11 +61,10 @@ class OrderStatusSyncServiceImpl(
                 val userIds = allCandidateOrders.map { User.Id(it.userId) }.distinct()
                 val usersById = userRepository.select(userIds).associateBy { it.id.value }
 
-                val stationNames =
-                    stationRepository.selectNames(
-                        allCandidateOrders.mapNotNull { it.route }.flatMap { listOf(it.stationFrom, it.stationTo) } +
-                            trainSetsById.values.flatMap { listOf(it.stationFrom, it.stationTo) },
-                    )
+                val stationIds =
+                    allCandidateOrders.mapNotNull { it.route }.flatMap { listOf(it.stationFrom, it.stationTo) } +
+                        trainSetsById.values.flatMap { listOf(Station.Id(it.stationFrom), Station.Id(it.stationTo)) }
+                val stationsById = stationRepository.select(stationIds.distinct()).associateBy { it.id }
 
                 val inTransitEmails = mutableListOf<PendingStatusEmail>()
                 val deliveredEmails = mutableListOf<PendingStatusEmail>()
@@ -83,7 +81,7 @@ class OrderStatusSyncServiceImpl(
                         )
                         movedToInTransit++
 
-                        buildPendingEmail(order, trainSet, usersById, stationNames)?.let {
+                        buildPendingEmail(order, trainSet, usersById, stationsById)?.let {
                             inTransitEmails.add(it)
                         }
                     }
@@ -109,7 +107,7 @@ class OrderStatusSyncServiceImpl(
                         )
                         movedToDelivered++
 
-                        buildPendingEmail(order, trainSet, usersById, stationNames)?.let {
+                        buildPendingEmail(order, trainSet, usersById, stationsById)?.let {
                             deliveredEmails.add(it)
                         }
                     }
@@ -158,16 +156,19 @@ class OrderStatusSyncServiceImpl(
         order: Order,
         trainSet: TrainSet,
         usersById: Map<kotlin.uuid.Uuid, User>,
-        stationNames: StationNames,
+        stationsById: Map<Station.Id, Station>,
     ): PendingStatusEmail? {
         val user = usersById[order.userId] ?: return null
+        val stationFrom = order.route?.stationFrom ?: Station.Id(trainSet.stationFrom)
+        val stationTo = order.route?.stationTo ?: Station.Id(trainSet.stationTo)
 
         return PendingStatusEmail(
             user = user,
             order = order,
             trainSet = trainSet,
-            stationFromName = stationNames[order.route?.stationFrom ?: trainSet.stationFrom],
-            stationToName = stationNames[order.route?.stationTo ?: trainSet.stationTo],
+            // U neznámé stanice se místo názvu použije její ID
+            stationFromName = stationsById[stationFrom]?.name?.value ?: stationFrom.value.toString(),
+            stationToName = stationsById[stationTo]?.name?.value ?: stationTo.value.toString(),
         )
     }
 }

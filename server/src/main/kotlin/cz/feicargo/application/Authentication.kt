@@ -115,11 +115,15 @@ private fun AuthenticationConfig.keycloakConfiguration(
     }
 }
 
-fun AuthenticationConfig.swaggerConfiguration(username: String, password: String) = basic("swagger") {
+fun AuthenticationConfig.swaggerConfiguration(
+    username: String,
+    password: String,
+) = basic("swagger") {
     realm = "feicargo"
     validate { credentials ->
-        val isValid = credentials.name == username &&
-            credentials.password == password
+        val isValid =
+            credentials.name == username &&
+                credentials.password == password
         if (isValid) {
             UserIdPrincipal(credentials.name)
         } else {
@@ -127,7 +131,6 @@ fun AuthenticationConfig.swaggerConfiguration(username: String, password: String
         }
     }
 }
-
 
 /**
  * Po ověření tokenu zajistí, že uživatel existuje v databázi (uživatelé registrovaní

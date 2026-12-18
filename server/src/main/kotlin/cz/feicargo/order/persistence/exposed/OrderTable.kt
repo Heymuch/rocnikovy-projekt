@@ -5,6 +5,7 @@ import cz.feicargo.order.entity.OrderCargo
 import cz.feicargo.order.entity.OrderRoute
 import cz.feicargo.order.entity.OrderStatus
 import cz.feicargo.order.entity.OrderStatusHistory
+import cz.feicargo.station.entity.Station
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.dao.id.UuidTable
 import org.jetbrains.exposed.v1.javatime.timestamp
@@ -59,8 +60,8 @@ fun ResultRow.toOrderRoute() =
     OrderRoute(
         id = this[OrderRouteTable.id].value.let(OrderRoute::Id),
         orderId = this[OrderRouteTable.orderId],
-        stationFrom = this[OrderRouteTable.stationFrom],
-        stationTo = this[OrderRouteTable.stationTo],
+        stationFrom = Station.Id(this[OrderRouteTable.stationFrom]),
+        stationTo = Station.Id(this[OrderRouteTable.stationTo]),
         route = this[OrderRouteTable.route].map { it.toKotlinUuid() },
     )
 

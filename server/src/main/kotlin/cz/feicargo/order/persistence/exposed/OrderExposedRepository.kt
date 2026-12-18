@@ -198,8 +198,8 @@ class OrderExposedRepository : OrderRepository {
         OrderRouteTable.insert {
             it[id] = route.id.value
             it[OrderRouteTable.orderId] = orderId
-            it[stationFrom] = route.stationFrom
-            it[stationTo] = route.stationTo
+            it[stationFrom] = route.stationFrom.value
+            it[stationTo] = route.stationTo.value
             it[OrderRouteTable.route] = route.route.map { node -> node.toJavaUuid() }
         }
 
@@ -236,8 +236,8 @@ class OrderExposedRepository : OrderRepository {
 
         val route = order.route ?: throw IllegalStateException("Route is required for updating an order.")
         OrderRouteTable.update({ OrderRouteTable.orderId eq orderId }) {
-            it[stationFrom] = route.stationFrom
-            it[stationTo] = route.stationTo
+            it[stationFrom] = route.stationFrom.value
+            it[stationTo] = route.stationTo.value
             it[OrderRouteTable.route] = route.route.map { node -> node.toJavaUuid() }
         }
 

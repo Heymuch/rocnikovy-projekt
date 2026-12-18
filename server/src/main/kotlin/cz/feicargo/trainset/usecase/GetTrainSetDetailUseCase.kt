@@ -99,9 +99,9 @@ class GetTrainSetDetailUseCase(
             stations =
                 includes.loadIf(Include.STATION) {
                     val stationIds =
-                        listOf(trainSet.stationFrom, trainSet.stationTo) +
+                        listOf(Station.Id(trainSet.stationFrom), Station.Id(trainSet.stationTo)) +
                             orders.mapNotNull { it.route }.flatMap { listOf(it.stationFrom, it.stationTo) }
-                    stationRepository.selectByIds(stationIds.distinct().map { Station.Id(it) })
+                    stationRepository.select(stationIds.distinct())
                 },
             railwayNodes =
                 includes.loadIf(Include.RAILWAY_NODE) {

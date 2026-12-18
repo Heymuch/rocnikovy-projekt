@@ -7,9 +7,8 @@ import cz.feicargo.order.entity.Order
 import cz.feicargo.order.entity.OrderStatus
 import cz.feicargo.order.persistence.OrderRepository
 import cz.feicargo.order.service.OrderCalculationService
-import cz.feicargo.station.entity.StationNames
+import cz.feicargo.station.entity.Station
 import cz.feicargo.station.persistence.StationRepository
-import cz.feicargo.station.persistence.selectNames
 import cz.feicargo.user.entity.User
 import cz.feicargo.user.persistence.UserRepository
 import kotlin.uuid.Uuid
@@ -53,7 +52,7 @@ class UpdateOrderUseCase(
         data class Saved(
             val order: Order,
             val user: User?,
-            val stationNames: StationNames,
+            val stations: Map<Station.Id, Station>,
         ) : Outcome
     }
 
@@ -86,7 +85,10 @@ class UpdateOrderUseCase(
                 Outcome.Saved(
                     order = savedOrder,
                     user = userRepository.select(listOf(User.Id(savedOrder.userId))).firstOrNull(),
-                    stationNames = stationRepository.selectNames(listOf(input.stationFrom, input.stationTo)),
+                    stations =
+                        stationRepository
+                            .select(listOf(Station.Id(input.stationFrom), Station.Id(input.stationTo)))
+                            .associateBy { it.id },
                 )
             }
 
@@ -97,8 +99,10 @@ class UpdateOrderUseCase(
                     emailNotificationService.sendOrderUpdated(
                         user = user,
                         order = outcome.order,
-                        stationFromName = outcome.stationNames[input.stationFrom],
-                        stationToName = outcome.stationNames[input.stationTo],
+                        stationFromName =
+                            outcome.stations[Station.Id(input.stationFrom)]?.name?.value ?: input.stationFrom.toString(),
+                        stationToName =
+                            outcome.stations[Station.Id(input.stationTo)]?.name?.value ?: input.stationTo.toString(),
                         routeLengthKm = calculation.routeLengthKm,
                     )
                 }

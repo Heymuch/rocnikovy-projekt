@@ -33,7 +33,7 @@ class SearchTrainSetsUseCase(
             val stations =
                 if (Include.STATION in context.includes && trainSets.isNotEmpty()) {
                     val stationIds = trainSets.flatMap { listOf(it.stationFrom, it.stationTo) }.distinct()
-                    stationRepository.selectByIds(stationIds.map { Station.Id(it) })
+                    stationRepository.select(stationIds.map { Station.Id(it) })
                 } else {
                     null
                 }

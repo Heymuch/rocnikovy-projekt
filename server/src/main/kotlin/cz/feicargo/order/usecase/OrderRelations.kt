@@ -59,7 +59,7 @@ class OrderRelationsLoader(
             stations =
                 includes.loadIf(Include.STATION) {
                     val stationIds = routes.flatMap { listOf(it.stationFrom, it.stationTo) }.distinct()
-                    stationRepository.selectByIds(stationIds.map { Station.Id(it) })
+                    stationRepository.select(stationIds)
                 },
             wagons =
                 includes.loadIf(Include.WAGON) {
