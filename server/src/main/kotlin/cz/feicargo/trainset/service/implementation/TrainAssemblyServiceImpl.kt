@@ -118,7 +118,7 @@ class TrainAssemblyServiceImpl(
     private suspend fun assembleInTransaction(): Pair<TrainAssemblyResult, List<PendingEmail>> {
         val now = Instant.now()
         val queuedOrders = orderRepository.findByStatus(OrderStatus.IN_QUEUE, forUpdate = true)
-        val locomotives = locomotiveRepository.selectAll().sortedBy { it.fixedRentPrice.value }
+        val locomotives = locomotiveRepository.select().sortedBy { it.fixedRentPrice.value }
 
         if (queuedOrders.isEmpty() || locomotives.isEmpty()) {
             return TrainAssemblyResult(0, 0, emptyList()) to emptyList()

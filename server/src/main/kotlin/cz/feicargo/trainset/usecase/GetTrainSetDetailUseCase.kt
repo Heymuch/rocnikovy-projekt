@@ -86,7 +86,7 @@ class GetTrainSetDetailUseCase(
         return TrainSetRelations(
             locomotives =
                 includes.loadIf(Include.LOCOMOTIVE) {
-                    locomotiveRepository.selectById(listOf(trainSet.locomotiveId.let(Locomotive::Id)))
+                    locomotiveRepository.select(trainSet.locomotiveId.let(Locomotive::Id))
                 },
             wagons =
                 includes.loadIf(Include.WAGON) {

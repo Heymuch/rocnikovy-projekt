@@ -71,7 +71,7 @@ class OrderCalculationServiceImpl(
 
                 val maxLocoPrice =
                     locomotiveRepository
-                        .selectAll()
+                        .select()
                         .maxOfOrNull { it.fixedRentPrice.value }
                         ?: throw IllegalStateException("No locomotives found in database.")
 
