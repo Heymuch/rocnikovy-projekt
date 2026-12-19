@@ -7,7 +7,7 @@ import {
   input,
   model,
   signal,
-  viewChild
+  viewChild,
 } from '@angular/core';
 
 import { FormControl, Validators } from '@angular/forms';

@@ -3,7 +3,7 @@ import {
   departureNotBeforeOriginalValidator,
   getMinDepartureDay,
   minDepartureDateValidator,
-  notBlank
+  notBlank,
 } from './order.validators';
 
 const NOW = new Date(2026, 11, 8, 14, 0);

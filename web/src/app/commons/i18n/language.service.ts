@@ -40,7 +40,7 @@ export class LanguageService {
   readonly dateTimeFormat = computed(() => DATE_TIME_FORMATS[this.#current()]);
   readonly next = computed<Language>(() => (this.#current() === 'cs' ? 'en' : 'cs'));
 
- init(): Observable<unknown> {
+  init(): Observable<unknown> {
     return this.use(this.#resolveInitial());
   }
 

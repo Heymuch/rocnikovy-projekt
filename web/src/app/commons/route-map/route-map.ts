@@ -8,7 +8,7 @@ import {
   Injector,
   input,
   OnDestroy,
-  ViewChild
+  ViewChild,
 } from '@angular/core';
 import * as L from 'leaflet';
 import { RoutePoint } from 'src/app/commons/route-map/route-map.model';

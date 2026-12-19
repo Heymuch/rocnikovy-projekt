@@ -10,7 +10,7 @@ import {
   MatNoDataRow,
   MatRow,
   MatRowDef,
-  MatTable
+  MatTable,
 } from '@angular/material/table';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DaytimeDisplayPipe } from 'src/app/commons/daytime-display.pipe';

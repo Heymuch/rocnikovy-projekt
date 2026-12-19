@@ -4,7 +4,7 @@ import {
   OrderDetail,
   OrderDetailResponseDTO,
   OrderOverview,
-  OrderOverviewResponseDTO
+  OrderOverviewResponseDTO,
 } from 'src/app/order/order';
 import { transformRoutePoints } from 'src/app/commons/route-map/route-map.transformer';
 import { indexById } from 'src/app/commons/index-by-id';

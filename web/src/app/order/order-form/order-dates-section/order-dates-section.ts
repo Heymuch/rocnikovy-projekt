@@ -5,9 +5,15 @@ import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DaytimeDisplayPipe } from 'src/app/commons/daytime-display.pipe';
 import { ValidationErrorResult } from 'src/app/commons/error/validation-error.pipe';
-import { DateTimeControls, DateTimeField } from 'src/app/commons/ui/date-time-field/date-time-field';
+import {
+  DateTimeControls,
+  DateTimeField,
+} from 'src/app/commons/ui/date-time-field/date-time-field';
 import { ORDER_VALIDATION } from 'src/app/order/order.validation';
-import { ArrivalErrorStateMatcher, DepartureTimeErrorStateMatcher } from 'src/app/order/order.validators';
+import {
+  ArrivalErrorStateMatcher,
+  DepartureTimeErrorStateMatcher,
+} from 'src/app/order/order.validators';
 
 @Component({
   selector: 'app-order-dates-section',

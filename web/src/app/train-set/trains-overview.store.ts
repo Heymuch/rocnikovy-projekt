@@ -10,7 +10,7 @@ import { TranslateService } from '@ngx-translate/core';
 import {
   AssembleTrainSetsResponseDTO,
   TrainSetOverview,
-  TrainSetOverviewResponseDTO
+  TrainSetOverviewResponseDTO,
 } from 'src/app/train-set/train-set';
 
 import { TrainSetPageRequest, TrainSetsService } from 'src/app/train-set/train-set.service';

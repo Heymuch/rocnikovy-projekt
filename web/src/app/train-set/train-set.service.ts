@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import {
   AssembleTrainSetsResponseDTO,
   TrainSetDetailResponseDTO,
-  TrainSetOverviewResponseDTO
+  TrainSetOverviewResponseDTO,
 } from 'src/app/train-set/train-set';
 import { HttpParams } from '@angular/common/http';
 import { includeHeaders } from 'src/app/commons/include-header';

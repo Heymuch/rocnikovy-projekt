@@ -43,7 +43,7 @@ describe('AuthService', () => {
   }
 
   it('role čte z payloadu, který dekóduje OIDC knihovna (ne vlastním atob)', () => {
-      const auth = setup({
+    const auth = setup({
       token: 'token',
       payload: { name: 'Petr Dvořák', roles: ['customer'] },
     });

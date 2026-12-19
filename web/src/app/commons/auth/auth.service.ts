@@ -19,7 +19,7 @@ export class AuthService {
     initialValue: null,
   });
 
-   private readonly tokenPayload = toSignal(
+  private readonly tokenPayload = toSignal(
     this.events.registerForEvents().pipe(
       filter(
         (event) =>
@@ -65,7 +65,7 @@ export class AuthService {
     this.oidc.authorize(undefined, { customParams: this.keycloakParams() });
   }
 
-   register(): void {
+  register(): void {
     this.oidc.authorize(undefined, {
       customParams: { ...this.keycloakParams(), prompt: 'create' },
     });
@@ -75,7 +75,7 @@ export class AuthService {
     this.oidc.logoff().subscribe();
   }
 
-    private keycloakParams(): Record<string, string> {
+  private keycloakParams(): Record<string, string> {
     return { ui_locales: this.language.current() };
   }
 }

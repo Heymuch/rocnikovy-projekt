@@ -3,7 +3,7 @@ import {
   TrainSetDetailResponseDTO,
   TrainSetOrderDetail,
   TrainSetOverview,
-  TrainSetOverviewResponseDTO
+  TrainSetOverviewResponseDTO,
 } from 'src/app/train-set/train-set';
 
 import { OrderTrainSet } from 'src/app/order/order';
