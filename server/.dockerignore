@@ -1,0 +1,8 @@
+# Do obrazu patří jen to, co je potřeba k sestavení
+*
+!gradlew
+!settings.gradle.kts
+!build.gradle.kts
+!gradle.properties
+!gradle
+!src/main

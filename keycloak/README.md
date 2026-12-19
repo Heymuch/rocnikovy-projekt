@@ -14,7 +14,7 @@ do tohoto souboru.
 
 | Client ID         | Typ          | Použití                                                                    |
 |-------------------|--------------|----------------------------------------------------------------------------|
-| `feicargo-web`    | veřejný      | Angular (`web/`), Authorization Code flow + PKCE (S256), `http://localhost:4200` |
+| `feicargo-web`    | veřejný      | Angular (`web/`), Authorization Code flow + PKCE (S256), `http://localhost:4200` a `https://localhost:4443` |
 | `feicargo-server` | resource server | Ktor (`server/`), sám se nepřihlašuje, jen ověřuje JWT                  |
 
 Access token vydaný pro `feicargo-web` obsahuje:

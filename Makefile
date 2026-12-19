@@ -1,6 +1,10 @@
 .PHONY: up
 up:
-	@podman compose up;
+	@podman compose up --build;
+
+.PHONY: infra
+infra:
+	@podman compose up postgres pgadmin keycloak mailpit;
 
 .PHONY: down
 down:

@@ -16,7 +16,7 @@ services:
             - postgres-data:/var/lib/postgresql
             - ./database/init:/docker-entrypoint-initdb.d:ro,z
         healthcheck:
-            test: [ "CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}" ]
+            test: [ "CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}" ]
             interval: 10s
             timeout: 5s
             retries: 5
@@ -70,6 +70,47 @@ services:
         ports:
             - "127.0.0.1:${MAILPIT_SMTP_PORT:-1025}:1025"
             - "127.0.0.1:${MAILPIT_WEB_PORT:-8025}:8025"
+
+    server:
+        build: ./server
+        container_name: server
+        restart: unless-stopped
+        environment:
+            POSTGRES_SERVER: postgres
+            POSTGRES_PORT: 5432
+            POSTGRES_DB: ${POSTGRES_DB:-feicargo}
+            POSTGRES_USER: ${POSTGRES_USER:-app}
+            POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-password}
+            FLYWAY_USER: ${FLYWAY_USER:-flyway}
+            FLYWAY_PASSWORD: ${FLYWAY_PASSWORD:-password}
+            # Issuer je adresa, kterou vidí prohlížeč; sám server volá Keycloak po vnitřní síti
+            KEYCLOAK_ISSUER: http://localhost:${KEYCLOAK_PORT:-8180}/realms/feicargo
+            KEYCLOAK_JWKS_URL: http://keycloak:8080/realms/feicargo/protocol/openid-connect/certs
+            KEYCLOAK_TOKEN_URL: http://keycloak:8080/realms/feicargo/protocol/openid-connect/token
+            KEYCLOAK_ADMIN_USERS_URL: http://keycloak:8080/admin/realms/feicargo/users
+            MAIL_HOST: mailpit
+            MAIL_PORT: 1025
+        ports:
+            - "127.0.0.1:${SERVER_PORT:-8080}:8080"
+        depends_on:
+            postgres:
+                condition: service_healthy
+            keycloak:
+                condition: service_healthy
+            mailpit:
+                condition: service_started
+
+    web:
+        build: ./web
+        container_name: web
+        restart: unless-stopped
+        ports:
+            - "127.0.0.1:4200:80"
+            - "127.0.0.1:4443:443"
+        volumes:
+            - ./web/certs:/etc/nginx/certs:z
+        depends_on:
+            - server
 
 volumes:
     postgres-data:

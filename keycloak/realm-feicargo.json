@@ -55,11 +55,11 @@
             "frontchannelLogout": true,
             "rootUrl": "http://localhost:4200",
             "baseUrl": "/",
-            "redirectUris": ["http://localhost:4200/*"],
-            "webOrigins": ["http://localhost:4200"],
+            "redirectUris": ["http://localhost:4200/*", "https://localhost:4443/*"],
+            "webOrigins": ["http://localhost:4200", "https://localhost:4443"],
             "attributes": {
                 "pkce.code.challenge.method": "S256",
-                "post.logout.redirect.uris": "http://localhost:4200/*"
+                "post.logout.redirect.uris": "http://localhost:4200/*##https://localhost:4443/*"
             },
             "defaultClientScopes": ["web-origins", "acr", "profile", "roles", "basic", "email"],
             "optionalClientScopes": ["offline_access"],

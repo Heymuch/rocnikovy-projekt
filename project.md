@@ -111,8 +111,8 @@ flowchart LR
 │           ├── application.yaml
 │           └── database/migration/{structure,data}/   # Flyway migrace
 ├── web/                 # Angular frontend
-├── docker-compose.yml   # postgres, pgAdmin, Keycloak, Mailpit
-└── Makefile             # make up / make down
+├── docker-compose.yml   # postgres, pgAdmin, Keycloak, Mailpit, server, web
+└── Makefile             # make up / make infra / make down
 ```
 
 ---
@@ -702,11 +702,26 @@ se kromě úvodní načítají líně (`loadComponent`).
 
 ## 12. Spuštění a vývoj
 
-Předpoklady: Podman (+ podman-compose), JDK 25 (nebo `server/.jdk`), Node.js + npm.
+Celá aplikace v kontejnerech vyžaduje jen Podman (+ podman-compose):
+
+```sh
+make up     # sestaví obrazy serveru a webu a spustí vše, aplikace běží na http://localhost:4200 a https://localhost:4443
+```
+
+Při prvním startu server nahrává data do databáze (~90 MB SQL), do té doby API vrací `502`.
+Web v kontejneru obsluhuje nginx (`web/nginx.conf.template`), který předává `/api` serveru.
+Po změně kódu je potřeba `make up` spustit znovu.
+
+Pro HTTPS se při prvním startu vytvoří self-signed certifikát ve `web/certs/` (mimo git), prohlížeč
+proto zobrazí varování. Vlastní certifikát (např. z `mkcert`) se použije, když se do této složky
+uloží jako `server.crt` a `server.key` a kontejner `web` se restartuje.
+
+Pro vývoj se server a web spouští lokálně, navíc je potřeba JDK 25 (nebo `server/.jdk`)
+a Node.js + npm. Kontejnery `server` a `web` přitom nesmí běžet, používají stejné porty.
 
 ```sh
 # 1. infrastruktura: PostgreSQL (pgRouting), pgAdmin, Keycloak, Mailpit
-make up
+make infra
 
 # 2. server: při prvním startu Flyway vytvoří schéma a nahraje data (~90 MB SQL)
 cd server && ./gradlew run          # http://localhost:8080
@@ -718,6 +733,7 @@ cd web && npm install && npm start  # http://localhost:4200
 | Služba      | Adresa                           | Přístup                              |
 |-------------|----------------------------------|--------------------------------------|
 | aplikace    | http://localhost:4200            | uživatelé z `keycloak/README.md`     |
+| aplikace (HTTPS) | https://localhost:4443      | jen v kontejneru, self-signed certifikát |
 | API, Swagger| http://localhost:8080/docs/swagger |                                    |
 | Keycloak    | http://localhost:8180/admin      | `admin` / `password`                 |
 | pgAdmin     | http://127.0.0.1:5050            | `admin@example.com` / `password`     |

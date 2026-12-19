@@ -12,7 +12,8 @@ Cílem je webová aplikace pro objednávání přepravy nákladní vlakovou dopr
 - Lokální běh používá **Podman** (ne Docker) přes `docker-compose.yml`.
 - Databáze se inicializuje až po prvním spuštění serveru (není zde dedikovaný migrační kontejner, server spouští Flyway při startu).
 - Příkazy:
-    - `make up` (podman compose up: postgres + pgAdmin, compose projekt `feicargo`)
+    - `make up` (podman compose up --build: celá aplikace včetně serveru a webu, compose projekt `feicargo`)
+    - `make infra` (jen postgres, pgAdmin, Keycloak, Mailpit; server a web se spouští lokálně)
     - `make down` (podman compose down --volumes - rovnou SMAŽE databázi)
 - Služby:
     - PostgreSQL: `127.0.0.1:5432`, db `feicargo`, user `app` / `password`.

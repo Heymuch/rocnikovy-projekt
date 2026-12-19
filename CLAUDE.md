@@ -15,7 +15,8 @@ Angular SPA (`web/`, :4200) → Ktor/Kotlin REST API (`server/`, :8080) → Post
 Runs with **Podman** (not Docker) via `docker-compose.yml`:
 
 ```sh
-make up     # podman compose up — postgres, pgAdmin, Keycloak, Mailpit (foreground)
+make up     # podman compose up --build — everything including server (:8080) and web (:4200), foreground
+make infra  # only postgres, pgAdmin, Keycloak, Mailpit; for running server and web locally
 make down   # podman compose down --volumes — also WIPES the database
 ```
 
@@ -23,6 +24,7 @@ make down   # podman compose down --volumes — also WIPES the database
 - pgAdmin: http://127.0.0.1:5050 (`admin@example.com` / `password`)
 - Keycloak: http://localhost:8180 (`admin` / `password`). Realm `feicargo` is imported from `keycloak/realm-feicargo.json` on every container start and there is no volume, so admin-console changes are lost; edit the JSON instead. App users (password `Password123!`) are listed in `keycloak/README.md`.
 - Mailpit (outgoing e-mails): http://localhost:8025, SMTP on 1025
+- Containerized `server` is configured by environment variables in `docker-compose.yml` (defaults in `application.yaml` are for a local run). The JWT issuer must stay the browser-visible `localhost:8180`, while the server calls Keycloak at `keycloak:8080`. `web` is nginx serving the production build and proxying `/api` (`web/nginx.conf.template`), over HTTP (:4200) and HTTPS (:4443). The certificate is read from `web/certs/` (git-ignored) and generated as self-signed if missing. Both origins must be allowed in the realm JSON.
 - There is no migration container: the server runs Flyway on startup, so the schema exists only after the server has been started once (the first start loads ~90 MB of SQL).
 
 ## Server (`server/`)

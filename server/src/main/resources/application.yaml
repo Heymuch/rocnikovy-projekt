@@ -11,7 +11,6 @@ ktor:
             - cz.feicargo.application.RoutingKt.routingModule
             - cz.feicargo.application.SchedulingKt.schedulingModule
 
-# Hodnoty lze přepsat proměnnými prostředí (při nasazení povinně KEYCLOAK_CLIENT_SECRET)
 keycloak:
     issuer: "$KEYCLOAK_ISSUER:http://localhost:8180/realms/feicargo"
     jwksUrl: "$KEYCLOAK_JWKS_URL:http://localhost:8180/realms/feicargo/protocol/openid-connect/certs"
@@ -26,22 +25,21 @@ swagger:
     password: "$SWAGGER_PASSWORD:password"
 
 postgresql:
-    server: localhost
-    port: 5432
-    database: feicargo
-    username: app
-    password: password
+    server: "$POSTGRES_SERVER:localhost"
+    port: "$POSTGRES_PORT:5432"
+    database: "$POSTGRES_DB:feicargo"
+    username: "$POSTGRES_USER:app"
+    password: "$POSTGRES_PASSWORD:password"
 
 flyway:
-    # Migrace běží pod samostatnou rolí flyway (viz database/init/01-create-flyway-user.sh)
-    username: flyway
-    password: password
+    username: "$FLYWAY_USER:flyway"
+    password: "$FLYWAY_PASSWORD:password"
     locations:
         - classpath:database/migration
 
 mail:
-    host: "localhost"
-    port: 1025
+    host: "$MAIL_HOST:localhost"
+    port: "$MAIL_PORT:1025"
     from: "noreply@feicargo.cz"
     fromName: "FEICargo"
     username: ""
