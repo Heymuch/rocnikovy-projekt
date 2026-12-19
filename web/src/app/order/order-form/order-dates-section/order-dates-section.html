@@ -8,7 +8,6 @@
 
   <mat-card-content>
     <div class="form-row">
-      <!-- Preferovaný odjezd -->
       <app-date-time-field
         heading="order.field.preferredDeparture"
         [group]="departure()"
@@ -17,7 +16,6 @@
         [timeExtraError]="departureTimeError()"
       />
 
-      <!-- Preferovaný příjezd -->
       <app-date-time-field
         heading="order.field.preferredArrival"
         [group]="arrival()"
@@ -28,13 +26,11 @@
       />
     </div>
 
-    <!-- Informace o nejbližším možném termínu -->
     <div class="form-info">
       <mat-icon aria-hidden="true"> info_outline </mat-icon>
 
       <span>
         @if (keepsOriginalDeparture()) {
-          <!-- Úprava objednávky s odjezdem blíž než 7 dní -->
           {{
             'order.form.departureInfoKeepOriginal'
               | translate

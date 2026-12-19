@@ -1,5 +1,4 @@
 <form [formGroup]="formGroup" (ngSubmit)="calculate()" class="card-grid card-grid--2">
-  <!-- Karta 1: Informace o objednávce -->
   <app-order-cargo-section
     [name]="name"
     [cargoTypeId]="cargoTypeId"
@@ -7,7 +6,6 @@
     [weight]="weight"
   />
 
-  <!-- Karta 2: Trasa přepravy -->
   <app-order-route-section
     [stationFrom]="stationFrom"
     [stationTo]="stationTo"
@@ -16,7 +14,6 @@
     [sameStations]="formGroup.hasError('sameStations')"
   />
 
-  <!-- Karta 3: Termíny přepravy -->
   <app-order-dates-section
     [departure]="formGroup.controls.preferredDeparture"
     [arrival]="formGroup.controls.preferredArrival"
@@ -27,14 +24,12 @@
     [groupErrors]="formGroup.errors"
   />
 
-  <!-- Chybová hláška -->
   @if (error(); as errorKey) {
     <p class="alert-error card-grid__full" role="alert">
       {{ errorKey | translate }}
     </p>
   }
 
-  <!-- Tlačítka -->
   <div class="form-actions card-grid__full">
     <button
       type="button"

@@ -8,7 +8,6 @@
 
   <mat-card-content>
     <div class="form-fields">
-      <!-- Název objednávky -->
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
         <mat-label>
           {{ 'order.field.name' | translate }}
@@ -27,11 +26,9 @@
         }
       </mat-form-field>
 
-      <!-- Typ zboží -->
       <app-cargo-type-select [control]="cargoTypeId()" />
 
       <div class="form-row">
-        <!-- Objem nákladu -->
         <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>
             {{ 'order.field.volume' | translate }}
@@ -55,7 +52,6 @@
           }
         </mat-form-field>
 
-        <!-- Hmotnost nákladu -->
         <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>
             {{ 'order.field.weight' | translate }}

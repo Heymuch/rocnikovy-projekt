@@ -1,5 +1,4 @@
 import { FormControl, FormGroup } from '@angular/forms';
-
 import {
   departureNotBeforeOriginalValidator,
   getMinDepartureDay,
@@ -7,7 +6,6 @@ import {
   notBlank
 } from './order.validators';
 
-/** „Dnes“ = 8. 12. 2026 14:00 → hranice 7 dní = 15. 12. 2026 00:00 */
 const NOW = new Date(2026, 11, 8, 14, 0);
 const day = (d: number, h = 0, m = 0) => new Date(2026, 11, d, h, m);
 

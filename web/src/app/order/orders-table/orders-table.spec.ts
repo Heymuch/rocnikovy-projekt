@@ -5,7 +5,6 @@ import { registerLocaleData } from '@angular/common';
 import localeCs from '@angular/common/locales/cs';
 import localeEnGb from '@angular/common/locales/en-GB';
 import { provideDateFnsAdapter } from '@angular/material-date-fns-adapter';
-
 import { OrdersTable } from './orders-table';
 import { OrderOverview } from 'src/app/order/order';
 import { OrderStatus } from 'src/app/order/order-status/order-status';
@@ -29,7 +28,6 @@ function order(partial: Partial<OrderOverview>): OrderOverview {
   };
 }
 
-// Stejně jako v app.config.ts – pipe daytimeDisplay formátuje podle jazyka.
 registerLocaleData(localeCs, 'cs-CZ');
 registerLocaleData(localeEnGb, 'en-GB');
 

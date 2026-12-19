@@ -5,7 +5,6 @@ import { MAT_DATE_LOCALE, MatDateFormats } from '@angular/material/core';
 import { provideDateFnsAdapter } from '@angular/material-date-fns-adapter';
 import { provideTranslateService } from '@ngx-translate/core';
 import { cs } from 'date-fns/locale';
-
 import { OrderForm } from './order-form';
 
 const DATE_FORMATS: MatDateFormats = {
@@ -88,7 +87,6 @@ describe('OrderForm', () => {
 
     preferredDeparture.controls.date.setValue(daysFromNow(30));
 
-    // Okno pro příjezd jsou 3 dny: o den později je ještě brzy, o 4 dny už stačí.
     preferredArrival.controls.date.setValue(daysFromNow(31));
     await fixture.whenStable();
     expect(preferredArrival.controls.date.hasError('matDatepickerMin')).toBe(true);

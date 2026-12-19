@@ -30,7 +30,6 @@ import { CargoTypesStore } from 'src/app/cargo/cargo-types.store';
 export class CargoTypeSelect {
   protected readonly store = inject(CargoTypesStore);
 
-  // Formulářová kontrolka předaná z nadřazeného formuláře
   readonly control = input.required<FormControl>();
 
   constructor() {

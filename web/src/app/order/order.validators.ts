@@ -2,9 +2,6 @@ import { AbstractControl, FormGroupDirective, NgForm, ValidationErrors, Validato
 import { ErrorStateMatcher } from '@angular/material/core';
 import { ORDER_VALIDATION } from './order.validation';
 
-/**
- * Vrátí nejbližší povolené datum odjezdu (půlnoc za N dní od dneška).
- */
 export function getMinDepartureDate(
   daysOffset: number = ORDER_VALIDATION.dates.minDaysBeforeDeparture,
 ): Date {
@@ -14,17 +11,12 @@ export function getMinDepartureDate(
   return date;
 }
 
-/** Původní odjezd zaokrouhlený dolů na minuty (formulář pracuje s minutami). */
 function toMinutes(date: Date): Date {
   const result = new Date(date);
   result.setSeconds(0, 0);
   return result;
 }
 
-/**
- * Při úpravě objednávky: je původní odjezd blíž než N dní?
- * Pak smí zůstat zachovaný (nebo se posunout později), ale ne dřív.
- */
 export function isOriginalDepartureBound(
   originalDeparture: Date | null,
 ): originalDeparture is Date {
@@ -35,11 +27,6 @@ export function isOriginalDepartureBound(
   );
 }
 
-/**
- * Nejbližší povolený den odjezdu (půlnoc):
- *  - nová objednávka: za N dní,
- *  - úprava s původním odjezdem blíž než N dní: den původního odjezdu.
- */
 export function getMinDepartureDay(originalDeparture: Date | null = null): Date {
   if (!isOriginalDepartureBound(originalDeparture)) {
     return getMinDepartureDate();
@@ -50,12 +37,6 @@ export function getMinDepartureDay(originalDeparture: Date | null = null): Date 
   return day;
 }
 
-/**
- * Kontroluje den termínu: alespoň N dní dopředu, při úpravě objednávky
- * s blízkým odjezdem nejdřív v den původního odjezdu.
- *
- * @param getOriginalDeparture při úpravě vrací původní odjezd objednávky, jinak `null`.
- */
 export function minDepartureDateValidator(
   getOriginalDeparture: () => Date | null = () => null,
 ): ValidatorFn {
@@ -78,11 +59,6 @@ export function minDepartureDateValidator(
   };
 }
 
-/**
- * Křížový validátor pro úpravu objednávky s blízkým odjezdem: ve stejný den
- * jako původní odjezd nesmí být čas dřív než původní (ostatní dny hlídá
- * `minDepartureDateValidator` na poli data).
- */
 export function departureNotBeforeOriginalValidator(
   getOriginalDeparture: () => Date | null,
 ): ValidatorFn {
@@ -107,10 +83,6 @@ export function departureNotBeforeOriginalValidator(
   };
 }
 
-/**
- * Zobrazí chybový stav na poli času odjezdu i při křížové chybě
- * `departureBeforeOriginal` na hlavní FormGroup.
- */
 export class DepartureTimeErrorStateMatcher implements ErrorStateMatcher {
   isErrorState(control: AbstractControl | null, form: FormGroupDirective | NgForm | null): boolean {
     const isInteracted = !!(control?.dirty || control?.touched || form?.submitted);
@@ -119,10 +91,6 @@ export class DepartureTimeErrorStateMatcher implements ErrorStateMatcher {
   }
 }
 
-/**
- * Křížový validátor na úrovni FormGroup: příjezd musí být až po odjezdu
- * a mezi odjezdem a příjezdem musí být alespoň N dní.
- */
 export const arrivalAfterDepartureValidator: ValidatorFn = (
   group: AbstractControl,
 ): ValidationErrors | null => {
@@ -158,9 +126,6 @@ export const arrivalAfterDepartureValidator: ValidatorFn = (
   return arrival.getTime() < minArrival.getTime() ? { minTimeWindow: { days } } : null;
 };
 
-/**
- * Zobrazí chybový stav na polích příjezdu i v případě křížové chyby na hlavní FormGroup.
- */
 export class ArrivalErrorStateMatcher implements ErrorStateMatcher {
   isErrorState(control: AbstractControl | null, form: FormGroupDirective | NgForm | null): boolean {
     const isSubmitted = !!form?.submitted;
@@ -188,7 +153,6 @@ export const differentStationsValidator: ValidatorFn = (
   return from === to ? { sameStations: true } : null;
 };
 
-/** Neprázdný text nesmí obsahovat jen mezery (prázdné pole hlídá `Validators.required`). */
 export const notBlank: ValidatorFn = (control) =>
   typeof control.value === 'string' && control.value.length > 0 && control.value.trim() === ''
     ? { notBlank: true }

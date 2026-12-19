@@ -27,7 +27,6 @@ import { OrderSummary } from 'src/app/order/order-summary/order-summary';
   styleUrl: './edit-order.scss',
 })
 export class EditOrder {
-  /** ID upravované objednávky z URL (`/order-overview/:id/edit`), předává ho router. */
   readonly id = input.required<string>();
 
   readonly store = inject(EditOrderStore);
@@ -37,7 +36,6 @@ export class EditOrder {
   protected readonly stationToName = signal('');
 
   constructor() {
-    // Při změně ID v URL se objednávka načte znovu.
     this.store.loadOrder(this.id);
   }
 

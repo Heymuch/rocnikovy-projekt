@@ -1,15 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
-
 import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
-
 import { OrderStatus } from 'src/app/order/order-status/order-status';
 import { DaytimeDisplayPipe } from 'src/app/commons/daytime-display.pipe';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-
 import { OrderDetailStore } from 'src/app/order/order-detail/order-detail.store';
 import { RouteMap } from 'src/app/commons/route-map/route-map';
 import { OrderStatusHistory } from 'src/app/order/order-status-history/order-status-history';
@@ -47,7 +44,6 @@ import { AuthService } from 'src/app/commons/auth/auth.service';
 export class OrderDetail {
   private readonly router = inject(Router);
 
-  /** ID objednávky z URL (`/order-overview/:id`), předává ho router. */
   readonly id = input.required<string>();
 
   readonly store = inject(OrderDetailStore);
@@ -68,7 +64,6 @@ export class OrderDetail {
   });
 
   constructor() {
-    // Při změně ID v URL se detail načte znovu.
     this.store.loadOrder(
       computed(() => ({
         id: this.id(),
@@ -77,7 +72,6 @@ export class OrderDetail {
     );
   }
 
-  /** Návrat na přehled objednávek (funguje i po otevření detailu v novém panelu). */
   goBack(): void {
     void this.router.navigate(['/order-overview']);
   }

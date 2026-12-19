@@ -5,7 +5,6 @@ import { exhaustMap, pipe, switchMap, tap } from 'rxjs';
 import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { tapResponse } from '@ngrx/operators';
-
 import { OrdersService } from 'src/app/order/order.service';
 import { OrderCreateRequestDTO, OrderDetail, OrderDetailResponseDTO } from 'src/app/order/order';
 import { OrderStatus } from 'src/app/order/order-status/order-status';
@@ -16,7 +15,6 @@ import { apiErrorKey } from 'src/app/commons/error/api-error';
 interface EditOrderState {
   order: OrderDetail | null;
   isLoading: boolean;
-  /** Překladový klíč chyby načtení, `null` = bez chyby. */
   loadError: string | null;
   isSubmitting: boolean;
 }
@@ -103,7 +101,6 @@ export const EditOrderStore = signalStore(
 
                 patchState(state, {
                   isSubmitting: false,
-                  // 409 = objednávka mezitím přestala být ve frontě (byla potvrzena)
                   error: apiErrorKey(error, 'order.form.updateError', {
                     400: 'order.form.invalidRequest',
                     403: 'order.errors.forbidden',

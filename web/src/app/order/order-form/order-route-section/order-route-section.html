@@ -8,7 +8,6 @@
 
   <mat-card-content>
     <div class="station-route">
-      <!-- Výchozí stanice -->
       <div class="station-route-row">
         <div class="station-route-marker departure-marker">
           <mat-icon aria-hidden="true"> radio_button_checked </mat-icon>
@@ -21,10 +20,8 @@
         />
       </div>
 
-      <!-- Propojení stanic -->
       <div class="station-route-connector" aria-hidden="true"></div>
 
-      <!-- Cílová stanice -->
       <div class="station-route-row">
         <div class="station-route-marker arrival-marker">
           <mat-icon aria-hidden="true"> location_on </mat-icon>
@@ -38,7 +35,6 @@
       </div>
     </div>
 
-    <!-- Kontrola rozdílných stanic -->
     @if (sameStations() && (stationFrom().touched || stationTo().touched)) {
       <p class="form-error" role="alert">
         {{ 'validation.sameStations' | translate }}

@@ -43,11 +43,8 @@ export type OrderOverviewResponseDTO = {
   totalPages: number;
 };
 
-// Údaje o vlaku, které potřebuje tabulka objednávek (skutečné časy).
-// Plný TrainSetDTO z /orders/search sem pasuje; detail vlaku ho skládá ze svých polí.
 export type OrderTrainSet = Pick<TrainSetDTO, 'id' | 'code' | 'departureDate' | 'arrivalDate'>;
 
-// UI modely - hlavní pro Frontend
 export type OrderOverview = OrderDTO & {
   stationFrom?: StationDTO | null;
   stationTo?: StationDTO | null;
@@ -85,7 +82,6 @@ export type OrderDetailResponseDTO = {
   extend?: OrderDetailExtendDTO | null;
 };
 
-// UI model detailu objednávky
 export type OrderDetail = OrderDetailDTO & {
   stationFrom: StationDTO | null;
   stationTo: StationDTO | null;
@@ -133,7 +129,6 @@ export type OrderCalculateResponseDTO = {
   } | null;
 };
 
-// UI model pro krok souhrnu (s přemapovanými body pro mapu)
 export type OrderCalculation = {
   totalPrice: number;
   priceBreakdown: OrderPriceBreakdown;

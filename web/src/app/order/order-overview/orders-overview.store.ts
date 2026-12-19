@@ -65,7 +65,6 @@ export const OrdersOverviewStore = signalStore(
         loadOrders({ pageNumber, pageSize });
       },
 
-      /** Znovu načte aktuální stránku (např. po chybě). */
       reload(): void {
         loadOrders({ pageNumber: store.page(), pageSize: store.size() });
       },

@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
-
 import { OrderStatusHistoryDTO } from 'src/app/order/order';
 import { DaytimeDisplayPipe } from 'src/app/commons/daytime-display.pipe';
 import { StatusChip } from 'src/app/commons/ui/status-chip/status-chip';

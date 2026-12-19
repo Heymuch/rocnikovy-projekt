@@ -1,8 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-
 import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
-
 import { ORDER_VALIDATION } from 'src/app/order/order.validation';
 import { TranslatePipe } from '@ngx-translate/core';
 import { OrderCargoSection } from 'src/app/order/order-form/order-cargo-section/order-cargo-section';
@@ -59,21 +57,15 @@ export class OrderForm {
   readonly calculateRequested = output<OrderFormCalculation>();
   readonly cancelRequested = output<void>();
 
-  /** Při úpravě objednávky její původní odjezd, při vytváření `null`. */
   protected readonly originalDeparture = computed(() => {
     const order = this.initialOrder();
     return order ? new Date(order.preferredDeparture) : null;
   });
 
-  /**
-   * Původní odjezd je blíž než 7 dní: smí zůstat, nebo se posunout později,
-   * ale ne dřív (stejné pravidlo hlídá backend v UpdateOrderUseCase).
-   */
   protected readonly keepsOriginalDeparture = computed(() =>
     isOriginalDepartureBound(this.originalDeparture()),
   );
 
-  /** Nejbližší povolený den odjezdu pro datepicker i validaci. */
   protected readonly minDate = computed(() => getMinDepartureDay(this.originalDeparture()));
 
   readonly formGroup = this.#fb.group(
@@ -211,12 +203,10 @@ export class OrderForm {
     return this.formGroup.controls.stationTo;
   }
 
-  /** Zvolený den odjezdu jako signál, aby se z něj dal odvodit nejbližší příjezd. */
   private readonly departureDate = toSignal(this.preferredDepartureDate.valueChanges, {
     initialValue: this.preferredDepartureDate.value,
   });
 
-  /** Nejbližší povolený den příjezdu: den odjezdu (nebo nejbližší možný) + časové okno. */
   protected readonly minArrivalDate = computed(() => {
     const departure = this.departureDate();
     const minDate = this.minDate();

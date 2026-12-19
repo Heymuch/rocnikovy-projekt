@@ -5,21 +5,16 @@ import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { tapResponse } from '@ngrx/operators';
 import { exhaustMap, pipe, switchMap, tap } from 'rxjs';
-
 import { OrderDetail, OrderDetailResponseDTO } from 'src/app/order/order';
-
 import { ApiIncludes, OrdersService } from 'src/app/order/order.service';
-
 import { transformOrderDetailResponse } from 'src/app/order/order.transformer';
 import { apiErrorKey } from 'src/app/commons/error/api-error';
 
 interface OrderDetailState {
   order: OrderDetail | null;
   isLoading: boolean;
-  /** Překladový klíč chyby načtení, `null` = bez chyby. */
   error: string | null;
   isCancelling: boolean;
-  /** Překladový klíč chyby zrušení, `null` = bez chyby. */
   cancelError: string | null;
 }
 
@@ -116,7 +111,6 @@ export const OrderDetailStore = signalStore(
 
                 patchState(state, {
                   isCancelling: false,
-                  // 409 = objednávka mezitím přestala být ve frontě (byla potvrzena)
                   cancelError: apiErrorKey(err, 'order.cancel.error', {
                     403: 'order.errors.forbidden',
                     404: 'order.errors.notFound',

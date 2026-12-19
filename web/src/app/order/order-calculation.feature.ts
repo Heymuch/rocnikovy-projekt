@@ -4,7 +4,6 @@ import { pipe, switchMap, tap } from 'rxjs';
 import { patchState, signalStoreFeature, withMethods, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { tapResponse } from '@ngrx/operators';
-
 import { OrderCalculateRequestDTO, OrderCalculateResponseDTO, OrderCalculation } from 'src/app/order/order';
 import { OrdersService } from 'src/app/order/order.service';
 import { transformOrderCalculationResponse } from 'src/app/order/order.transformer';

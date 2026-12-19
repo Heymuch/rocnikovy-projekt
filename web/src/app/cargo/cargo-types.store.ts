@@ -20,11 +20,6 @@ const initialState: CargoTypesState = {
   error: false,
 };
 
-/**
- * Číselník typů zboží. Je pro všechny formuláře stejný, proto je store
- * v rootu a seznam se ze serveru stáhne jen jednou (další `load()` už nic nedělá).
- * Po chybě se při dalším `load()` zkusí načtení znovu.
- */
 export const CargoTypesStore = signalStore(
   { providedIn: 'root' },
   withState(initialState),

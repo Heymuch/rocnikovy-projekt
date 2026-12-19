@@ -6,12 +6,10 @@ import {
   OrderOverview,
   OrderOverviewResponseDTO
 } from 'src/app/order/order';
-
 import { transformRoutePoints } from 'src/app/commons/route-map/route-map.transformer';
 import { indexById } from 'src/app/commons/index-by-id';
 
 export function transformOrdersResponse(response: OrderOverviewResponseDTO): OrderOverview[] {
-  // Ochrana před chybějícími daty
   if (!response || !response.items) {
     return [];
   }

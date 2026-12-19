@@ -39,8 +39,6 @@
 
     <ng-container matColumnDef="departure">
       <th mat-header-cell *matHeaderCellDef>{{ 'order.field.departure' | translate }}</th>
-      <!-- Objednávka s přiřazeným vlakem (potvrzená a dál): skutečný čas vlaku.
-           Bez vlaku (ve frontě): preferovaný čas zákazníka + popisek. -->
       <td mat-cell *matCellDef="let order">
         @if (order.trainSet; as trainSet) {
           {{ trainSet.departureDate | daytimeDisplay }}
@@ -53,8 +51,6 @@
 
     <ng-container matColumnDef="arrival">
       <th mat-header-cell *matHeaderCellDef>{{ 'order.field.arrival' | translate }}</th>
-      <!-- Objednávka s přiřazeným vlakem (potvrzená a dál): skutečný čas vlaku.
-           Bez vlaku (ve frontě): preferovaný čas zákazníka + popisek. -->
       <td mat-cell *matCellDef="let order">
         @if (order.trainSet; as trainSet) {
           {{ trainSet.arrivalDate | daytimeDisplay }}

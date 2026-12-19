@@ -4,7 +4,6 @@
     <p>{{ 'order.form.description' | translate }}</p>
   </header>
 
-  <!-- Krok 1: Formulář objednávky -->
   <div [hidden]="store.step() !== 'form'">
     <app-order-form
       [isCalculating]="store.isCalculating()"
@@ -14,7 +13,6 @@
     />
   </div>
 
-  <!-- Krok 2: Souhrn a potvrzení objednávky -->
   @if (store.step() === 'summary') {
     @if (store.calculation(); as calc) {
       @if (pendingOrder(); as order) {

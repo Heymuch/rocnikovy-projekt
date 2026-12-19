@@ -1,6 +1,5 @@
 @use 'styles/breakpoints' as bp;
 
-// Asymetrická mřížka detailu objednávky
 .detail-grid {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   grid-template-areas:
