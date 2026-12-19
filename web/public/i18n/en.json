@@ -259,6 +259,7 @@
     "minLength": "Minimum length is {{ min }} characters.",
     "maxLength": "Maximum length is {{ max }} characters.",
     "min": "Minimum value is {{ min }}.",
+    "step": "Enter a value in steps of 0.5 (e.g. 10 or 10.5).",
     "max": "Maximum value is {{ max }}.",
     "invalid": "Invalid value.",
     "invalidDate": "Please enter a valid date.",

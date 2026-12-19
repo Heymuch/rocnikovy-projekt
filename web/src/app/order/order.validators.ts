@@ -211,3 +211,16 @@ export function combineDateAndTime(
 
   return result;
 }
+
+export function stepValidator(step: number): ValidatorFn {
+  return (control: AbstractControl): ValidationErrors | null => {
+    const value = control.value;
+
+    if (value === null || value === '' || typeof value !== 'number') {
+      return null;
+    }
+
+    const multiple = value / step;
+    return Math.abs(multiple - Math.round(multiple)) < 1e-9 ? null : { step: true };
+  };
+}

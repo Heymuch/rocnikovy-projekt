@@ -17,7 +17,7 @@ import {
   getMinDepartureDay,
   isOriginalDepartureBound,
   minDepartureDateValidator,
-  notBlank
+  notBlank, stepValidator
 } from 'src/app/order/order.validators';
 
 import { MatIconModule } from '@angular/material/icon';
@@ -107,12 +107,14 @@ export class OrderForm {
           Validators.required,
           Validators.min(this.validation.cargo.volume.min),
           Validators.max(this.validation.cargo.volume.max),
+          stepValidator(this.validation.cargo.volume.step),
         ]),
 
         weight: this.#fb.control<number | null>(null, [
           Validators.required,
           Validators.min(this.validation.cargo.weight.min),
           Validators.max(this.validation.cargo.weight.max),
+          stepValidator(this.validation.cargo.volume.step),
         ]),
       }),
 
