@@ -1,8 +1,6 @@
 @use '@angular/material' as mat;
 @use 'breakpoints' as bp;
 
-// Formuláře
-
 html {
   @include mat.form-field-overrides(
     (
@@ -46,7 +44,6 @@ html {
   font-weight: 500;
 }
 
-// Chyba mimo mat-form-field (např. validace celé skupiny)
 .form-error {
   margin: 0.5rem 0 0;
   color: var(--mat-sys-error);
@@ -80,7 +77,6 @@ html {
   }
 }
 
-// Chybová hláška akce (alert)
 .alert-error {
   margin: 0;
   padding: 1rem;

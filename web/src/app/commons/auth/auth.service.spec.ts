@@ -43,8 +43,7 @@ describe('AuthService', () => {
   }
 
   it('role čte z payloadu, který dekóduje OIDC knihovna (ne vlastním atob)', () => {
-    // Regrese bodu 1.1: jméno s diakritikou dřív rozbilo ruční dekódování tokenu.
-    const auth = setup({
+      const auth = setup({
       token: 'token',
       payload: { name: 'Petr Dvořák', roles: ['customer'] },
     });

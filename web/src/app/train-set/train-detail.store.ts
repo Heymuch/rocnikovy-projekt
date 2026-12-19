@@ -15,7 +15,6 @@ import { apiErrorKey } from 'src/app/commons/error/api-error';
 interface TrainDetailState {
   train: TrainSetDetail | null;
   isLoading: boolean;
-  /** Překladový klíč chyby načtení, `null` = bez chyby. */
   error: string | null;
 }
 

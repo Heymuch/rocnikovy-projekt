@@ -15,7 +15,6 @@ import { UsersService } from './users.service';
 
 interface UsersOverviewState {
   users: UserOverview[];
-  /** Uživatelé, jejichž blokování právě probíhá. */
   pendingIds: string[];
 }
 
@@ -35,8 +34,6 @@ export const UsersOverviewStore = signalStore(
       snackBar = inject(MatSnackBar),
       translate = inject(TranslateService),
     ) => {
-      // `switchMap` zahodí odpověď staršího požadavku, takže stará data
-      // nikdy nepřepíšou novější stránku.
       const loadUsers = rxMethod<PageRequest>(
         pipe(
           tap((request) => store._startLoading(request)),
@@ -71,8 +68,6 @@ export const UsersOverviewStore = signalStore(
         snackBar.open(message, undefined, { duration });
       };
 
-      // Různí uživatelé se mohou blokovat souběžně (`mergeMap`),
-      // druhé kliknutí na stejného uživatele se ignoruje.
       const toggleBlocked = rxMethod<UserOverview>(
         pipe(
           filter((user) => !store.pendingIds().includes(user.id)),
@@ -107,7 +102,6 @@ export const UsersOverviewStore = signalStore(
 
                   removePending(user.id);
 
-                  // 401, zablokovaný účet a 5xx už ohlásil apiErrorInterceptor.
                   if (globalApiErrorKey(err)) return;
 
                   showMessage(
@@ -134,7 +128,6 @@ export const UsersOverviewStore = signalStore(
           loadUsers({ pageNumber, pageSize });
         },
 
-        /** Znovu načte aktuální stránku (např. po chybě). */
         reload(): void {
           loadUsers({ pageNumber: store.page(), pageSize: store.size() });
         },

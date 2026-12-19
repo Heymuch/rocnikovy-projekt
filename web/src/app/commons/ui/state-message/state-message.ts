@@ -11,10 +11,6 @@ const DEFAULT_MESSAGES: Record<ViewState, string> = {
   empty: 'common.state.noData',
 };
 
-/**
- * Jednotné zobrazení stavu načítání / chyby / prázdných dat.
- * Případné akce (např. tlačítko Zpět) se vkládají jako obsah.
- */
 @Component({
   selector: 'app-state-message',
   imports: [MatIcon, MatProgressSpinner, TranslatePipe],
@@ -28,7 +24,6 @@ const DEFAULT_MESSAGES: Record<ViewState, string> = {
 })
 export class StateMessage {
   readonly state = input.required<ViewState>();
-  /** Volitelný vlastní překladový klíč. */
   readonly message = input<string>();
 
   protected readonly messageKey = computed(() => this.message() ?? DEFAULT_MESSAGES[this.state()]);

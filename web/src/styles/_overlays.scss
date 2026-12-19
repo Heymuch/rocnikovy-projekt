@@ -1,8 +1,4 @@
 @use '@angular/material' as mat;
-
-// Vyskakovací panely (select, datepicker, timepicker, combobox stanic).
-// Záměrně bílé pozadí s jemným rámečkem místo výchozích šedých M3 ploch.
-
 :root {
   --app-overlay-background: light-dark(#ffffff, var(--mat-sys-surface-container));
   --app-disabled-date-color: light-dark(#b0b8bc, #5c666a);
@@ -48,8 +44,6 @@ html {
   );
 }
 
-// Rámeček a zaoblení (pro tyto vlastnosti Material token nemá).
-// Prefix .cdk-overlay-pane zvyšuje specificitu nad styly Materialu, takže není potřeba !important.
 .cdk-overlay-pane {
   div.mat-mdc-select-panel,
   .mat-datepicker-content,

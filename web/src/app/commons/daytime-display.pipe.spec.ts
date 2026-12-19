@@ -35,7 +35,6 @@ describe('DaytimeDisplayPipe', () => {
     pipe = TestBed.inject(DaytimeDisplayPipe);
   });
 
-  // Lokální čas, aby výsledek nezávisel na časovém pásmu počítače.
   const date = new Date(2026, 11, 1, 14, 5);
 
   it('česky zobrazí datum ve tvaru „1. 12. 2026 14:05“', () => {

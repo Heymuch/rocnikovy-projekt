@@ -2,10 +2,6 @@ import { inject, Pipe, PipeTransform } from '@angular/core';
 import { formatDate } from '@angular/common';
 import { LanguageService } from 'src/app/commons/i18n/language.service';
 
-/**
- * Formátuje datum a čas podle aktuálního jazyka (cs: 1. 12. 2026 14:48, en: 1 Dec 2026, 14:48).
- * Pipe je impure, aby reagovala na přepnutí jazyka; výsledek se cachuje.
- */
 @Pipe({
   name: 'daytimeDisplay',
   pure: false,

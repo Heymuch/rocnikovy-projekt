@@ -10,9 +10,7 @@ import {
   OnDestroy,
   ViewChild
 } from '@angular/core';
-
 import * as L from 'leaflet';
-
 import { RoutePoint } from 'src/app/commons/route-map/route-map.model';
 
 @Component({
@@ -29,9 +27,7 @@ export class RouteMap implements AfterViewInit, OnDestroy {
 
   @ViewChild('mapContainer')
   private mapContainer!: ElementRef<HTMLDivElement>;
-
   private readonly injector = inject(Injector);
-
   private map?: L.Map;
   private routeLayer?: L.LayerGroup;
   private resizeObserver?: ResizeObserver;
@@ -52,20 +48,17 @@ export class RouteMap implements AfterViewInit, OnDestroy {
   private initMap(): void {
     this.map = L.map(this.mapContainer.nativeElement).setView([49.8, 15.5], 7);
 
-    // Základní mapový podklad
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: '© OpenStreetMap contributors',
     }).addTo(this.map);
 
-    // Železniční síť
     L.tileLayer('https://{s}.tiles.openrailwaymap.org/standard/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: '© OpenRailwayMap',
       opacity: 0.5,
     }).addTo(this.map);
 
-    // Vrstva pro vlastní trasu a stanice
     this.routeLayer = L.layerGroup().addTo(this.map);
 
     this.resizeObserver = new ResizeObserver(() => {
@@ -92,7 +85,6 @@ export class RouteMap implements AfterViewInit, OnDestroy {
       point.longitude,
     ]);
 
-    // Obrys trasy
     L.polyline(coordinates, {
       color: this.themeColor('--mat-sys-surface-container-lowest'),
       weight: 9,
@@ -103,7 +95,6 @@ export class RouteMap implements AfterViewInit, OnDestroy {
       interactive: false,
     }).addTo(this.routeLayer);
 
-    // Hlavní zvýrazněná trasa
     const polyline = L.polyline(coordinates, {
       color: this.themeColor('--mat-sys-primary'),
       weight: 5,
@@ -116,10 +107,8 @@ export class RouteMap implements AfterViewInit, OnDestroy {
     const start = coordinates[0];
     const end = coordinates[coordinates.length - 1];
 
-    // Výchozí stanice
     this.addStationMarker(start, stationFrom, this.themeColor('--app-station-start-color'));
 
-    // Cílová stanice
     this.addStationMarker(end, stationTo, this.themeColor('--app-station-end-color'));
 
     this.map.invalidateSize();
@@ -130,11 +119,6 @@ export class RouteMap implements AfterViewInit, OnDestroy {
     });
   }
 
-  /**
-   * Barvy mapy se berou z theme, aby odpovídaly světlému i tmavému režimu.
-   * Tokeny jsou definované přes light-dark(), proto se hodnota nechá prohlížečem
-   * vyhodnotit jako `color` a přečte se výsledná rgb() barva.
-   */
   private themeColor(token: string): string {
     const element = this.mapContainer.nativeElement;
     element.style.color = `var(${token})`;

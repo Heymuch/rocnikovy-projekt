@@ -1,7 +1,5 @@
 @use 'sass:map';
 
-// Jediné místo, kde jsou definované breakpointy aplikace.
-// Desktop-first: mixin `down` platí pro šířku MENŠÍ nebo rovnou breakpointu.
 $breakpoints: (
   xs: 380px,
   sm: 600px,

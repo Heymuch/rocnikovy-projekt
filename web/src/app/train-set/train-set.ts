@@ -12,7 +12,6 @@ export type TrainSetDTO = {
   expirationDate: string;
 };
 
-// Data vlakové soupravy z endpointu /train-sets/search
 export type TrainSetOverviewDTO = TrainSetDTO & {
   stationFromId: string;
   stationToId: string;
@@ -29,14 +28,12 @@ export type TrainSetOverviewResponseDTO = {
   totalPages: number;
 };
 
-// Odpověď na POST /train-sets/assemble (ruční sestavení vlaků)
 export type AssembleTrainSetsResponseDTO = {
   createdTrainSetsCount: number;
   assignedOrdersCount: number;
   createdTrainSetCodes: string[];
 };
 
-// UI model - hlavní pro frontend
 export type TrainSetOverview = TrainSetOverviewDTO & {
   stationFrom?: StationDTO | null;
   stationTo?: StationDTO | null;
@@ -87,12 +84,10 @@ export type TrainSetDetailResponseDTO = {
   extend?: TrainSetDetailExtendDTO | null;
 };
 
-// UI model objednávky přiřazené k vlaku
 export type TrainSetOrderDetail = OrderOverview & {
   user: UserDTO;
 };
 
-// UI model detailu vlaku
 export type TrainSetDetail = Omit<TrainSetDetailResponseDTO, 'orders' | 'extend'> & {
   stationFrom: StationDTO | null;
   stationTo: StationDTO | null;

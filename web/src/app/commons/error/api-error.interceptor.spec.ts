@@ -17,7 +17,6 @@ describe('apiErrorInterceptor', () => {
   let login: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
-    // Každý test o minutu později, aby se hlášky nededuplikovaly mezi testy.
     clock += 60_000;
     vi.useFakeTimers();
     vi.setSystemTime(clock);

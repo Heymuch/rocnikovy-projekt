@@ -2,16 +2,8 @@ import { Routes } from '@angular/router';
 import { Home } from './home/home';
 import { roleGuard } from 'src/app/commons/auth/auth.guard';
 
-/**
- * Home zůstává v hlavním balíčku (je to první stránka, kterou uvidí každý).
- * Ostatní stránky se načítají líně přes `loadComponent` – každá dostane
- * vlastní chunk, sdílený kód (např. Leaflet v RouteMap) si builder vyčlení
- * do společného chunku, který se stáhne až při otevření stránky s mapou.
- */
 export const routes: Routes = [
   { path: '', component: Home },
-
-  // --- Objednávky (zákazník + admin) ---
   {
     path: 'order-overview',
     loadComponent: () =>
@@ -38,8 +30,6 @@ export const routes: Routes = [
     canActivate: [roleGuard],
     data: { roles: ['customer'] },
   },
-
-  // --- Administrace ---
   {
     path: 'train-overview',
     loadComponent: () =>
@@ -60,6 +50,5 @@ export const routes: Routes = [
     canActivate: [roleGuard],
     data: { roles: ['admin'] },
   },
-
   { path: '**', redirectTo: '' },
 ];

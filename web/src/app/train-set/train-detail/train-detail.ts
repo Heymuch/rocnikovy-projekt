@@ -42,7 +42,6 @@ import { StatusChip } from 'src/app/commons/ui/status-chip/status-chip';
 export class TrainDetail {
   private readonly router = inject(Router);
 
-  /** ID vlaku z URL (`/train-overview/:id`), předává ho router. */
   readonly id = input.required<string>();
 
   readonly store = inject(TrainDetailStore);
@@ -51,7 +50,6 @@ export class TrainDetail {
   protected readonly trainStatus = getTrainStatus;
 
   constructor() {
-    // Při změně ID v URL se detail načte znovu.
     this.store.loadTrain(this.id);
   }
 
@@ -63,7 +61,6 @@ export class TrainDetail {
     return train.wagons.map((wagon) => wagon.name).join(', ') || '—';
   }
 
-  /** Návrat na přehled vlaků (funguje i po otevření detailu v novém panelu). */
   goBack(): void {
     void this.router.navigate(['/train-overview']);
   }

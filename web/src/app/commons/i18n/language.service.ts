@@ -10,19 +10,16 @@ export type Language = (typeof SUPPORTED_LANGUAGES)[number];
 
 export const DEFAULT_LANGUAGE: Language = 'cs';
 
-/** Locale pro Angular pipes (date, number, currency). */
 const LOCALES: Record<Language, string> = {
   cs: 'cs-CZ',
   en: 'en-GB',
 };
 
-/** Locale objekty pro DateFnsAdapter (Material datepicker a timepicker). */
 const DATE_ADAPTER_LOCALES: Record<Language, Locale> = {
   cs,
   en: enGB,
 };
 
-/** Formát data a času pro DaytimeDisplayPipe. */
 const DATE_TIME_FORMATS: Record<Language, string> = {
   cs: 'd. M. y H:mm',
   en: 'd MMM y, HH:mm',
@@ -30,10 +27,6 @@ const DATE_TIME_FORMATS: Record<Language, string> = {
 
 const STORAGE_KEY = 'feicargo.language';
 
-/**
- * Jediné místo, které řídí jazyk aplikace:
- * ngx-translate, <html lang>, uložení volby a locale pro formátování.
- */
 @Injectable({ providedIn: 'root' })
 export class LanguageService {
   readonly #translate = inject(TranslateService);
@@ -47,8 +40,7 @@ export class LanguageService {
   readonly dateTimeFormat = computed(() => DATE_TIME_FORMATS[this.#current()]);
   readonly next = computed<Language>(() => (this.#current() === 'cs' ? 'en' : 'cs'));
 
-  /** Volá se z provideAppInitializer – aplikace se vykreslí až s načtenými překlady. */
-  init(): Observable<unknown> {
+ init(): Observable<unknown> {
     return this.use(this.#resolveInitial());
   }
 

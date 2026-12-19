@@ -1,8 +1,6 @@
 @use '@angular/material' as mat;
 @use 'breakpoints' as bp;
 
-// Tabulky (table mat-table class="app-table" uvnitř .table-container)
-
 .table-container {
   width: 100%;
   overflow-x: auto;

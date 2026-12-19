@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 
-/** Řádek „Odkud → Kam“ v hlavičce karty. */
 @Component({
   selector: 'app-route-header',
   imports: [MatIcon],

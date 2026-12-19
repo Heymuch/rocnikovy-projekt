@@ -37,19 +37,13 @@ export interface DateTimeControls {
   host: { style: 'display: block' },
 })
 export class DateTimeField {
-  /** Překladový klíč nadpisu (nepoužité jméno `title`, aby se nezobrazoval jako tooltip). */
   readonly heading = input.required<string>();
   readonly group = input.required<FormGroup<DateTimeControls>>();
-
   readonly dateLabel = input('common.field.date');
   readonly timeLabel = input('common.field.time');
-
-  /** Nejbližší vybratelný den v kalendáři. */
   readonly minDate = input<Date | null>(null);
-
   readonly dateErrorMatcher = input<ErrorStateMatcher>(inject(ErrorStateMatcher));
   readonly timeErrorMatcher = input<ErrorStateMatcher>(inject(ErrorStateMatcher));
-
   readonly dateExtraError = input<ValidationErrorResult | null>(null);
   readonly timeExtraError = input<ValidationErrorResult | null>(null);
 

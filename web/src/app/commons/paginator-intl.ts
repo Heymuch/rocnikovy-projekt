@@ -22,13 +22,9 @@ export class PaginatorIntl extends MatPaginatorIntl {
 
   private translateLabels(): void {
     this.itemsPerPageLabel = this.translate.instant('common.pagination.itemsPerPage');
-
     this.nextPageLabel = this.translate.instant('common.pagination.nextPage');
-
     this.previousPageLabel = this.translate.instant('common.pagination.previousPage');
-
     this.firstPageLabel = this.translate.instant('common.pagination.firstPage');
-
     this.lastPageLabel = this.translate.instant('common.pagination.lastPage');
 
     this.changes.next();

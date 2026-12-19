@@ -13,15 +13,12 @@ import { indexById } from 'src/app/commons/index-by-id';
 export function transformTrainSetsResponse(
   response: TrainSetOverviewResponseDTO,
 ): TrainSetOverview[] {
-  // Ochrana před chybějícími daty
   if (!response || !response.items) {
     return [];
   }
 
-  // Příprava mapy stanic podle jejich ID
   const stationsMap = indexById(response.extend?.stations);
 
-  // Přiřazení stanic k jednotlivým vlakům
   return response.items.map((trainSet) => {
     const stationFrom = stationsMap.get(trainSet.stationFromId) ?? null;
     const stationTo = stationsMap.get(trainSet.stationToId) ?? null;
@@ -37,14 +34,9 @@ export function transformTrainSetsResponse(
 export function transformTrainSetDetailResponse(
   response: TrainSetDetailResponseDTO,
 ): TrainSetDetail {
-  // Mapa stanic podle ID
   const stationsMap = indexById(response.extend?.stations);
-
-  // Mapa typů zboží podle ID
   const cargoTypesMap = indexById(response.extend?.cargoTypes);
 
-  // Všechny objednávky v detailu patří k tomuto vlaku – tabulka objednávek
-  // pak u nich ukáže skutečné časy vlaku místo preferovaných.
   const trainSet: OrderTrainSet = {
     id: response.id,
     code: response.code,
@@ -52,7 +44,6 @@ export function transformTrainSetDetailResponse(
     arrivalDate: response.arrivalDate,
   };
 
-  // Transformace přiřazených objednávek
   const orders: TrainSetOrderDetail[] = response.orders.map(({ order, user }) => ({
     ...order,
     user,
@@ -67,16 +58,12 @@ export function transformTrainSetDetailResponse(
     cargoType: order.cargo ? (cargoTypesMap.get(order.cargo.cargoTypeId) ?? null) : null,
   }));
 
-  // Transformace souřadnic železniční trasy
   const routePoints = transformRoutePoints(response.route, response.extend?.railwayNodes);
 
   return {
     ...response,
-
     stationFrom: response.stationFromId ? (stationsMap.get(response.stationFromId) ?? null) : null,
-
     stationTo: response.stationToId ? (stationsMap.get(response.stationToId) ?? null) : null,
-
     locomotives: response.extend?.locomotives ?? [],
     wagons: response.extend?.wagons ?? [],
     orders,

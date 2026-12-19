@@ -51,10 +51,6 @@ export class TrainSetsService extends ApiService {
     });
   }
 
-  /**
-   * Ručně spustí sestavení vlaků z objednávek ve frontě (jen admin).
-   * Bez `retry` – POST není idempotentní, opakování by mohlo sestavit vlaky znovu.
-   */
   assembleTrainSets(): Observable<AssembleTrainSetsResponseDTO> {
     return this.http.post<AssembleTrainSetsResponseDTO>(`${this.endpoint}/assemble`, {});
   }

@@ -19,12 +19,10 @@ import { transformTrainSetsResponse } from 'src/app/train-set/train-set.transfor
 import { apiErrorKey, globalApiErrorKey } from 'src/app/commons/error/api-error';
 import { withPagination } from 'src/app/commons/store/with-pagination.feature';
 
-/** Kolik kódů nových souprav vypsat ve snackbaru, zbytek se zkrátí na „…“. */
 const MAX_CODES_IN_MESSAGE = 3;
 
 interface TrainsOverviewState {
   trains: TrainSetOverview[];
-  /** Probíhá ruční sestavení vlaků – tlačítko je zablokované, aby nešlo spustit dvakrát. */
   isAssembling: boolean;
 }
 
@@ -89,7 +87,6 @@ export const TrainsOverviewStore = signalStore(
         });
       };
 
-      /** Spustí POST /train-sets/assemble, ukáže souhrn a znovu načte seznam. */
       const assembleTrains = rxMethod<void>(
         pipe(
           exhaustMap(() => {
@@ -101,8 +98,6 @@ export const TrainsOverviewStore = signalStore(
                   patchState(store, { isAssembling: false });
                   showMessage(buildSummary(result), 8000);
 
-                  // Nadcházející vlaky jsou řazené podle odjezdu, nové soupravy
-                  // proto budou na začátku – načteme první stránku.
                   loadTrains({
                     pageNumber: 0,
                     pageSize: store.size(),
@@ -113,7 +108,6 @@ export const TrainsOverviewStore = signalStore(
                   console.error('Failed to assemble train sets', err);
                   patchState(store, { isAssembling: false });
 
-                  // 401, zablokovaný účet a 5xx už ohlásil apiErrorInterceptor.
                   if (globalApiErrorKey(err)) return;
 
                   showMessage(
@@ -142,7 +136,6 @@ export const TrainsOverviewStore = signalStore(
           });
         },
 
-        /** Znovu načte aktuální stránku (např. po chybě). */
         reload(): void {
           loadTrains({
             pageNumber: store.page(),

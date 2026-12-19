@@ -1,6 +1,4 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-
-/** Barevná varianta štítku = hodnota stavu z backendu (OrderStatus) nebo stav vlaku. */
 export type StatusTone =
   | 'IN_QUEUE'
   | 'CONFIRMED'
@@ -11,10 +9,6 @@ export type StatusTone =
   | 'UPCOMING'
   | 'DEPARTED';
 
-/**
- * Barevný štítek stavu. Text se předává přes content projection:
- * <app-status-chip [tone]="order.status">{{ 'order.status.' + order.status | translate }}</app-status-chip>
- */
 @Component({
   selector: 'app-status-chip',
   template: '<ng-content />',

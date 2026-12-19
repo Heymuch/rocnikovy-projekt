@@ -10,7 +10,6 @@ export class UsersService extends ApiService {
 
   searchUsers(page: number, size: number): Observable<UsersSearchResponse> {
     const params = new HttpParams().set('page', page).set('size', size);
-
     return this.http.get<UsersSearchResponse>(`${this.endpoint}/search`, { params });
   }
 

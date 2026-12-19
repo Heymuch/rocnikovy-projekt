@@ -6,11 +6,6 @@ export type ValidationErrorResult = {
   params?: Record<string, unknown>;
 };
 
-/**
- * Vestavěné chyby Angularu / Materialu mají jiný název nebo parametry než náš překlad.
- * Vlastní validátory nic mapovat nemusí: chyba `sameStations` → klíč `validation.sameStations`,
- * pokud je hodnota chyby objekt, předá se jako parametry překladu.
- */
 const BUILT_IN_ERRORS: Record<string, (error: any) => ValidationErrorResult> = {
   required: () => ({ key: 'validation.required' }),
   maxlength: (e) => ({ key: 'validation.maxLength', params: { max: e.requiredLength } }),

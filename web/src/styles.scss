@@ -1,7 +1,3 @@
-// Globální styly aplikace.
-// Sem patří jen theme, reset, layout a sdílené vzory použité ve více komponentách.
-// Styly konkrétní komponenty patří do jejího vlastního .scss souboru.
-
 @use 'styles/theme';
 @use 'styles/base';
 @use 'styles/layout';

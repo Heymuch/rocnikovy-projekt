@@ -1,7 +1,4 @@
 @use 'breakpoints' as bp;
-
-// Stránka
-
 .page {
   display: flex;
   flex-direction: column;
@@ -31,8 +28,6 @@
     font-size: 0.95rem;
   }
 }
-
-// Mřížka karet
 
 .card-grid {
   display: grid;

@@ -1,7 +1,5 @@
 @use 'breakpoints' as bp;
 
-// Karta s daty (mat-card class="data-card")
-
 .mat-mdc-card.data-card {
   min-width: 0;
   padding: 2rem;
@@ -43,8 +41,6 @@
     }
   }
 }
-
-// Seznam hodnot (dl.data-list > div.data-list__row > dt + dd)
 
 .data-list {
   display: flex;
@@ -126,8 +122,6 @@
     }
   }
 }
-
-// Interaktivní karta (domovská stránka)
 
 .app-card {
   display: flex;

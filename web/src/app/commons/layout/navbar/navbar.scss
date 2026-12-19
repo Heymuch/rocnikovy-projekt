@@ -74,14 +74,11 @@
   }
 }
 
-// Text tlačítka přihlášení/odhlášení je na desktopu skrytý (jen ikona),
-// v rozbaleném mobilním menu se zobrazí.
 .label-collapsible {
   display: none;
 }
 
 @include bp.down(lg) {
-  // Host drží místo, samotná lišta je fixní.
   :host {
     position: static;
     height: var(--app-navbar-height);

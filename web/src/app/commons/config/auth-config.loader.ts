@@ -2,8 +2,6 @@ import { HttpClient } from '@angular/common/http';
 import { map } from 'rxjs';
 import { StsConfigHttpLoader, StsConfigLoader } from 'angular-auth-oidc-client';
 
-// Konfigurace prostředí načítaná za běhu z public/config.json.
-// Při nasazení se přepíše jen tento soubor, aplikaci není potřeba znovu buildit.
 interface RuntimeConfig {
   keycloakUrl: string;
   keycloakClientId: string;

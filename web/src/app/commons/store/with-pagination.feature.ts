@@ -3,13 +3,11 @@ import { patchState, signalStoreFeature, withComputed, withMethods, withState } 
 
 import { apiErrorKey } from 'src/app/commons/error/api-error';
 
-/** Stránka, kterou chceme načíst. */
 export interface PageRequest {
   pageNumber: number;
   pageSize: number;
 }
 
-/** Údaje o stránkování z odpovědi API. */
 export interface PageInfo {
   page: number;
   size: number;
@@ -26,17 +24,9 @@ export interface PaginationState {
 }
 
 export interface PaginationOptions {
-  /** Počáteční velikost stránky. */
   pageSize?: number;
 }
 
-/**
- * Společný stav stránkovaných přehledů (objednávky, vlaky, uživatelé):
- * stránka, velikost, celkový počet, načítání a chyba.
- *
- * Store si ve svém `rxMethod` jen zavolá `_startLoading` před požadavkem
- * a `_setLoaded` / `_setFailed` po odpovědi. Samotná data si drží sám.
- */
 export function withPagination(options: PaginationOptions = {}) {
   const initialState: PaginationState = {
     page: 0,

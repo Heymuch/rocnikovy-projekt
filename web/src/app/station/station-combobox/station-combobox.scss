@@ -1,8 +1,5 @@
 @use 'styles/breakpoints' as bp;
 
-// Pozn.: obsah <ng-template cdkConnectedOverlay> se vykresluje v overlay kontejneru,
-// ale pořád patří do šablony této komponenty – encapsulace stylů na něj funguje.
-
 :host {
   display: block;
 }
@@ -26,7 +23,6 @@
 .dropdown {
   display: flex;
   flex-direction: column;
-  // Overlay pane je flex kontejner – bez šířky by se panel smrskl na obsah.
   width: 100%;
   margin-top: 4px;
   overflow: hidden;

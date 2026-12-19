@@ -51,13 +51,10 @@ export class StationCombobox {
   protected readonly searchQuery = signal('');
   readonly selectedStation = model<StationDTO | null>(null);
 
-  /** Vyhledávací pole v rozbalené nabídce (existuje jen, když je nabídka otevřená). */
   private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
 
   constructor() {
     refreshOnControlEvents(() => [this.control()]);
-
-    // Po otevření nabídky dát kurzor rovnou do vyhledávání, aby šlo hned psát.
     effect(() => {
       this.searchInput()?.nativeElement.focus();
     });

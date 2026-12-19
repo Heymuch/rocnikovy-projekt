@@ -7,8 +7,6 @@ import { App } from './app';
 import { AuthService } from 'src/app/commons/auth/auth.service';
 import { LanguageService } from 'src/app/commons/i18n/language.service';
 
-// Navbar potřebuje přihlášení a jazyk; do testu stačí jednoduché náhrady
-// místo OIDC klienta a načítání překladů.
 const authServiceStub = {
   isAuthenticated: signal(false),
   isAdmin: signal(false),
