@@ -259,6 +259,7 @@
     "minLength": "Minimální délka je {{ min }} znaků.",
     "maxLength": "Maximální délka je {{ max }} znaků.",
     "min": "Minimální hodnota je {{ min }}.",
+    "step": "Zadejte hodnotu po 0,5 (např. 10 nebo 10,5).",
     "max": "Maximální hodnota je {{ max }}.",
     "invalid": "Neplatná hodnota.",
     "invalidDate": "Zadejte platné datum.",
