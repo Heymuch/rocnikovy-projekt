@@ -44,9 +44,9 @@ Cílem je webová aplikace pro objednávání přepravy zboží nákladní žele
 
 - zákazník zadá parametry nákladu (typ, objem, hmotnost), výchozí a cílovou stanici a časové
   okno přepravy,
-- systém **určí vhodný typ a počet vagónů**, **najde trasu** po skutečné železniční síti ČR
-  (data z OpenStreetMap) a **spočítá cenu přepravy**,
-- menší objednávky se v **inteligentní frontě spojují do společných vlaků**, takže se
+- systém určí vhodný typ a počet vagónů, najde trasu po skutečné železniční síti ČR
+  (data z OpenStreetMap) a spočítá cenu přepravy,
+- menší objednávky se v inteligentní frontě spojují do společných vlaků, takže se
   zákazníci dělí o náklady na lokomotivu,
 - každý uživatel má vlastní účet (Keycloak) a vidí jen své objednávky; administrátor vidí vše,
   spravuje vlaky a uživatele.
@@ -154,17 +154,17 @@ Moduly se načítají v pořadí z `application.yaml`:
 
    | Úloha                     | První spuštění | Interval | Popis                                                         |
    |---------------------------|---------------:|---------:|---------------------------------------------------------------|
-   | sestavování vlaků         | 1 min          | 24 h     | [8.4](#84-spojování-objednávek-do-vlaků)                      |
-   | synchronizace stavů       | 1 min          | 30 min   | `CONFIRMED → IN_TRANSIT → DELIVERED` podle jízdních časů      |
-   | synchronizace s Keycloakem| 10 s           | 10 min   | propsání blokací uživatelů (Keycloak běží bez perzistence)   |
+   | sestavování vlaků         | 1 min          |      1 h | [8.4](#84-spojování-objednávek-do-vlaků)                      |
+   | synchronizace stavů       | 1 min          |   30 min | `CONFIRMED → IN_TRANSIT → DELIVERED` podle jízdních časů      |
+   | synchronizace s Keycloakem| 10 s           |   10 min | propsání blokací uživatelů (Keycloak běží bez perzistence)   |
 
 ### 4.3 Transakce a souběh
 
-- Pomalé operace (hledání trasy) běží **mimo** transakce, které zamykají data.
+- Pomalé operace (hledání trasy) běží mimo transakce, které zamykají data.
 - Sestavování vlaků i synchronizace stavů načítají objednávky pomocí `SELECT … FOR UPDATE`.
   Úprava a zrušení objednávky ji znovu načtou pod zámkem a zkontrolují stav. Když mezitím
   objednávka přešla do vlaku, operace skončí `409 Conflict`.
-- E-maily se odesílají až **po potvrzení transakce** (asynchronně přes `AsyncEmailDispatcher`).
+- E-maily se odesílají až po potvrzení transakce (asynchronně přes `AsyncEmailDispatcher`).
   Chyba SMTP tak nikdy nevrátí změnu v databázi a e-mail nikdy neodejde o změně, která se
   neuložila.
 
@@ -178,7 +178,7 @@ Moduly se načítají v pořadí z `application.yaml`:
   `aud = feicargo-server` a expiraci. Identita uživatele je claim `sub` (UUID), role jsou
   v claimu `roles` (`admin`, `customer`).
 - `UserAccessPlugin` při každém požadavku založí nebo aktualizuje uživatele v tabulce `users`
-  podle claimů tokenu a **zablokovanému uživateli vrátí `403`**, a to i během platnosti tokenu.
+  podle claimů tokenu a zablokovanému uživateli vrátí `403`, a to i během platnosti tokenu.
 - Blokace se zapisuje do databáze (zdroj pravdy) a zároveň do Keycloaku přes Admin API
   (`enabled = false`, ukončení relací). Pokud Keycloak není dostupný, změna se vrátí
   a API odpoví `502`.
@@ -199,43 +199,43 @@ Moduly se načítají v pořadí z `application.yaml`:
 Kompletní ER diagram je v [`database/README.md`](database/README.md). Schéma vytváří migrace
 `V01_00_00__initial_stucture.sql`.
 
-| Tabulka                | Obsah                                                                              |
-|------------------------|------------------------------------------------------------------------------------|
-| `railway_nodes`        | uzly železniční sítě (GPS bod, UUID + číselné `vertex_id` pro pgRouting)           |
-| `railway_graph`        | neorientované hrany mezi uzly, `distance` v metrech                                |
-| `stations`             | pojmenované stanice; **sdílí ID s uzlem** (`stations.id → railway_nodes.id`), fulltext `search_vector` |
-| `cargo_types`          | číselník typů nákladu (`WOOD`, `COAL`, `IRON_ORE`, `BULK_MATERIALS`, `LIQUID_CHEMICALS`) |
-| `wagons`               | typy vagónů: tara, nosnost, objem, `rent_price` (Kč/km), `fixed_rent_price` (Kč)   |
-| `locomotives`          | lokomotivy: max. tažená hmotnost, rychlost, `fixed_rent_price` (Kč)                |
-| `users`                | uživatelé (ID z Keycloaku), `is_blocked`                                           |
+| Tabulka                | Obsah                                                                                                                |
+|------------------------|----------------------------------------------------------------------------------------------------------------------|
+| `railway_nodes`        | uzly železniční sítě (GPS bod, UUID + číselné `vertex_id` pro pgRouting)                                             |
+| `railway_graph`        | neorientované hrany mezi uzly, `distance` v metrech                                                                  |
+| `stations`             | pojmenované stanice; sdílí ID s uzlem (`stations.id → railway_nodes.id`), fulltext `search_vector`                   |
+| `cargo_types`          | číselník typů nákladu (`WOOD`, `COAL`, `IRON_ORE`, `BULK_MATERIALS`, `LIQUID_CHEMICALS`)                             |
+| `wagons`               | typy vagónů: tara, nosnost, objem, `rent_price` (Kč/km), `fixed_rent_price` (Kč)                                     |
+| `locomotives`          | lokomotivy: max. tažená hmotnost, rychlost, `fixed_rent_price` (Kč)                                                  |
+| `users`                | uživatelé (ID z Keycloaku), `is_blocked`                                                                             |
 | `orders`               | objednávka: stav, kód, `total_price`, `locomotive_price`, preferované termíny, termíny nakládky/vykládky, `train_set_id` |
-| `order_cargoes`        | náklad objednávky (1:1): typ, objem, hmotnost, **typ a počet vagónů**              |
-| `order_routes`         | trasa objednávky (1:1): stanice a **sled uzlů trasy** `uuid[]`                      |
-| `order_status_history` | historie změn stavu objednávky                                                     |
-| `train_sets`           | vlakové soupravy: lokomotiva, stanice, odjezd, příjezd, expirace, kód              |
+| `order_cargoes`        | náklad objednávky (1:1): typ, objem, hmotnost, typ a počet vagónů                                                    |
+| `order_routes`         | trasa objednávky (1:1): stanice a sled uzlů trasy `uuid[]`                                                           |
+| `order_status_history` | historie změn stavu objednávky                                                                                       |
+| `train_sets`           | vlakové soupravy: lokomotiva, stanice, odjezd, příjezd, expirace, kód                                                |
 
 Číselníky (typy nákladu, vagóny, lokomotivy), železniční síť a testovací data plní datové
 migrace v `migration/data/`.
 
 ### Vagóny (`V01_00_50__insert_wagons.sql`)
 
-| Typ   | Náklad              | Tara (t) | Nosnost (t) | Objem (m³) | Kč/km | Fixně (Kč) |
-|-------|---------------------|---------:|------------:|-----------:|------:|-----------:|
-| Roos  | dřevo               | 24,5     | 65,5        | 115        | 10,0  | 1 800      |
-| Eaos  | uhlí                | 22,0     | 58,0        | 72         | 9,5   | 2 000      |
-| Falns | železná ruda        | 24,5     | 65,5        | 75         | 12,0  | 2 400      |
-| Tadns | sypké materiály     | 24,5     | 65,5        | 76         | 12,5  | 2 200      |
-| Zacns | kapalné chemikálie  | 23,5     | 66,5        | 95         | 16,5  | 3 200      |
+| Typ   | Náklad              | Tara (t) | Nosnost (t) | Objem (m³) | Kč/km | Fixní cena (Kč) |
+|-------|---------------------|---------:|------------:|-----------:|------:|----------------:|
+| Roos  | dřevo               | 24,5     | 65,5        | 115        | 10,0  |           1 800 |
+| Eaos  | uhlí                | 22,0     | 58,0        | 72         | 9,5   |           2 000 |
+| Falns | železná ruda        | 24,5     | 65,5        | 75         | 12,0  |           2 400 |
+| Tadns | sypké materiály     | 24,5     | 65,5        | 76         | 12,5  |           2 200 |
+| Zacns | kapalné chemikálie  | 23,5     | 66,5        | 95         | 16,5  |           3 200 |
 
 ### Lokomotivy (`V01_00_60__insert_locomotives.sql`)
 
-| Lokomotiva                  | Max. tažená hmotnost (t) | Rychlost (km/h) | Fixně (Kč) |
-|-----------------------------|-------------------------:|----------------:|-----------:|
-| CZ LOKO EffiShunter 1000    | 1 200                    | 100             | 18 000     |
-| ČD Cargo 363.5 (Eso)        | 2 000                    | 120             | 26 000     |
-| Bombardier TRAXX F140 MS    | 2 500                    | 140             | 38 000     |
-| Škoda 109E (Emil Zátopek)   | 2 000                    | 200             | 42 000     |
-| Siemens Vectron MS          | 3 200                    | 160             | 48 000     |
+| Lokomotiva                  | Max. tažená hmotnost (t) | Rychlost (km/h) | Fixní cena (Kč) |
+|-----------------------------|-------------------------:|----------------:|----------------:|
+| CZ LOKO EffiShunter 1000    | 1 200                    | 100             |          18 000 |
+| ČD Cargo 363.5 (Eso)        | 2 000                    | 120             |          26 000 |
+| Bombardier TRAXX F140 MS    | 2 500                    | 140             |          38 000 |
+| Škoda 109E (Emil Zátopek)   | 2 000                    | 200             |          42 000 |
+| Siemens Vectron MS          | 3 200                    | 160             |          48 000 |
 
 ---
 
@@ -257,15 +257,15 @@ flowchart LR
 
 1. **Stažení dat** z Overpass API, území ČR (`ISO3166-1 = CZ`):
    - stanice: `railway=station` (bez metra, tramvají, lanovek apod.),
-   - tratě: `railway=rail|narrow_gauge` **bez** `service=*` (vlečky, kolejiště a odstavné koleje
+   - tratě: `railway=rail|narrow_gauge` bez `service=*` (vlečky, kolejiště a odstavné koleje
      se vynechávají).
 2. **Rozložení tratí na úseky** (`rail_segments.py`): každá trať (OSM *way*) se rozdělí na
    úsečky mezi sousedními body geometrie. Délka úseku se počítá Haversinovým vzorcem
    (velkokružnicová vzdálenost, poloměr Země 6 371 008,8 m). Úseky jsou neorientované a každý
    je uložen jen jednou.
 3. **Napojení stanic** (`station_segments.py --max-distance 60`): bod stanice z OSM obvykle
-   neleží přímo na koleji. Pro každou stanici se najdou **všechny** úseky do 60 m, každý se
-   rozdělí na *A – stanice – B* a stanice se tak stane uzlem grafu. Napojení na všechny blízké
+   neleží přímo na koleji. Pro každou stanici se najdou všechny úseky do 60 m, každý se
+   rozdělí na A – stanice – B a stanice se tak stane uzlem grafu. Napojení na všechny blízké
    úseky, a ne jen na nejbližší, zajistí, že se graf ve stanicích s více kolejemi nerozpadne.
    Vzdálenost bodu od úsečky se počítá v lokální ekvidistantní projekci. Vyhledávání
    urychluje mřížkový prostorový index s buňkou 0,01°.
@@ -290,8 +290,8 @@ Jádro řešení tvoří tři služby serveru:
 | `OrderCalculationService` | `order/service/implementation/OrderCalculationServiceImpl.kt` | vagóny a cena            |
 | `TrainAssemblyService`    | `trainset/service/implementation/TrainAssemblyServiceImpl.kt` | spojování objednávek do vlaků |
 
-Výpočet (`OrderCalculationService.calculate`) se volá při **kalkulaci** (`POST
-/api/orders/calculate`, náhled bez uložení), při **vytvoření** i při **úpravě** objednávky.
+Výpočet (`OrderCalculationService.calculate`) se volá při kalkulaci (`POST
+/api/orders/calculate`, náhled bez uložení), při vytvoření i při úpravě objednávky.
 Výsledky (sled uzlů trasy, typ a počet vagónů, maximální cena, podíl ceny za lokomotivu) se
 uloží k objednávce, takže je sestavování vlaků už nemusí počítat znovu.
 
@@ -320,18 +320,22 @@ sequenceDiagram
 
 ### 8.1 Určení vagónů
 
-**Výběr typu vagónu.** Typ nákladu určuje jeden konkrétní typ vagónu (mapování
+**Výběr typu vagónu**
+
+Typ nákladu určuje jeden konkrétní typ vagónu (mapování
 `CARGO_TO_WAGON` v `OrderCalculationServiceImpl`):
 
-| Typ nákladu        | Vagón | Důvod                                               |
-|--------------------|-------|-----------------------------------------------------|
-| `WOOD`             | Roos  | plošinový vagón s klanicemi pro kulatinu a řezivo   |
-| `COAL`             | Eaos  | otevřený vysokostěnný vagón                         |
-| `IRON_ORE`         | Falns | výsypný vagón pro těžké sypké substráty             |
-| `BULK_MATERIALS`   | Tadns | krytý výsypný vagón (písek, štěrk, obilí…)          |
-| `LIQUID_CHEMICALS` | Zacns | cisternový vagón                                    |
+| Typ nákladu        | Vagón | Popis                                             |
+|--------------------|-------|---------------------------------------------------|
+| `WOOD`             | Roos  | plošinový vagón s klanicemi pro kulatinu a řezivo |
+| `COAL`             | Eaos  | otevřený vysokostěnný vagón                       |
+| `IRON_ORE`         | Falns | výsypný vagón pro těžké sypké substráty           |
+| `BULK_MATERIALS`   | Tadns | krytý výsypný vagón (písek, štěrk, obilí…)        |
+| `LIQUID_CHEMICALS` | Zacns | cisternový vagón                                  |
 
-**Počet vagónů.** Vagón má dvě omezení: nosnost (t) a objem (m³). Náklad se musí vejít
+**Počet vagónů**
+
+Vagón má dvě omezení: nosnost (t) a objem (m³). Náklad se musí vejít
 z obou hledisek, takže rozhoduje to přísnější:
 
 ```
@@ -339,18 +343,21 @@ vagónyPodleHmotnosti = ⌈ hmotnost / nosnost ⌉
 vagónyPodleObjemu    = ⌈ objem / objemVagónu ⌉
 početVagónů          = max(1, vagónyPodleHmotnosti, vagónyPodleObjemu)
 ```
+**Volná kapacita**
 
-Pro informaci zákazníka se počítá i **volná kapacita** (zaokrouhlená na setiny):
+Pro informaci zákazníka se počítá i volná kapacita (zaokrouhlená na setiny):
 
 ```
 volnáNosnost = početVagónů · nosnost − hmotnost
 volnýObjem   = početVagónů · objemVagónu − objem
 ```
 
-Každá objednávka má **vlastní vagóny**. Náklady různých zákazníků se do jednoho vagónu
+Každá objednávka má vlastní vagóny. Náklady různých zákazníků se do jednoho vagónu
 nemíchají, sdílí se jen lokomotiva (viz [8.4](#84-spojování-objednávek-do-vlaků)).
 
-**Hrubá hmotnost** zásilky, kterou musí lokomotiva utáhnout a podle které se počítá energie:
+**Hrubá hmotnost**
+
+Hrubá hmotnost zásilky, kterou musí lokomotiva utáhnout a podle které se počítá energie:
 
 ```
 hrubáHmotnost = hmotnost + početVagónů · tara
@@ -358,11 +365,15 @@ hrubáHmotnost = hmotnost + početVagónů · tara
 
 ### 8.2 Výpočet trasy
 
-**Graf.** Uzly jsou body železniční sítě (`railway_nodes`), hrany jsou neorientované úseky
+**Graf**
+
+Uzly jsou body železniční sítě (`railway_nodes`), hrany jsou neorientované úseky
 kolejí s délkou v metrech (`railway_graph`). Stanice jsou uzly grafu se stejným ID, takže
 hledání trasy mezi stanicemi je hledání cesty mezi dvěma uzly.
 
-**Algoritmus.** Nejkratší cestu hledá **Dijkstrův algoritmus** z rozšíření **pgRouting**
+**Algoritmus**
+
+Nejkratší cestu hledá Dijkstrův algoritmus z rozšíření pgRouting
 (`pgr_dijkstra`) přímo v databázi. Je zabalený v SQL funkci `find_shortest_path(p_from,
 p_to)` (migrace `V01_00_01__shortest_path_function.sql`):
 
@@ -370,7 +381,7 @@ p_to)` (migrace `V01_00_01__shortest_path_function.sql`):
   generovaný sloupec `vertex_id` (`bigint identity`),
 - hrany se předávají jako `source = vertex_id(a)`, `target = vertex_id(b)`, `cost = distance`,
   `directed => false`,
-- funkce vrací uzly trasy **v pořadí** od počáteční po cílovou stanici (včetně), pro stejný
+- funkce vrací uzly trasy v pořadí od počáteční po cílovou stanici (včetně), pro stejný
   počátek a cíl jeden uzel, a pokud cesta neexistuje, nic.
 
 Výpočet v databázi má tyto výhody:
@@ -378,7 +389,9 @@ Výpočet v databázi má tyto výhody:
 - pgRouting je ověřená implementace s binární haldou,
 - funkci lze volat a ladit přímo z SQL (pgAdmin).
 
-**Délka trasy.** `RoutePostgresService.calculateRouteLengthKm` načte hrany mezi uzly trasy
+**Délka trasy**
+
+`RoutePostgresService.calculateRouteLengthKm` načte hrany mezi uzly trasy
 (`selectEdgesBetweenNodes`), sestaví z nich mapu vzdáleností v obou směrech a sečte délky
 po sobě jdoucích dvojic uzlů. Výsledek se převede na km a zaokrouhlí na setiny:
 
@@ -386,7 +399,11 @@ po sobě jdoucích dvojic uzlů. Výsledek se převede na km a zaokrouhlí na se
 délka_km = round( Σ distance(uᵢ, uᵢ₊₁) / 10 ) / 100
 ```
 
-**Uložení.** Sled uzlů se uloží do `order_routes.route` (`uuid[]`). Slouží:
+**Uložení**
+
+Sled uzlů se uloží do `order_routes.route` (`uuid[]`).
+
+Slouží:
 - k vykreslení trasy na mapě (frontend si přes hlavičku `Include: railwayNode` vyžádá GPS
   souřadnice uzlů),
 - jako klíč pro spojování objednávek se stejnou trasou (viz [8.4](#84-spojování-objednávek-do-vlaků)).
@@ -396,16 +413,16 @@ Když trasa neexistuje (stanice v odpojené části sítě), výpočet skončí 
 
 ### 8.3 Výpočet ceny přepravy
 
-Cena se skládá ze čtyř složek. Při objednání se počítá **maximální cena**, která předpokládá,
+Cena se skládá ze čtyř složek. Při objednání se počítá maximální možná cena, která předpokládá,
 že zásilka pojede samostatně s nejdražší lokomotivou:
 
-| Složka                         | Vzorec                                                    |
-|--------------------------------|-----------------------------------------------------------|
-| fixní pronájem vagónů          | `početVagónů · fixed_rent_price(vagón)`                   |
-| variabilní pronájem vagónů     | `délka_km · rent_price(vagón) · početVagónů`              |
-| energie a trakce               | `délka_km · hrubáHmotnost · 0,12 Kč/(t·km)`               |
-| lokomotiva (maximum)           | `max(fixed_rent_price)` přes všechny lokomotivy           |
-| **celková maximální cena**     | součet všech složek                                       |
+| Složka                           | Vzorec                                                    |
+|----------------------------------|-----------------------------------------------------------|
+| fixní pronájem vagónů            | `početVagónů · fixed_rent_price(vagón)`                   |
+| variabilní pronájem vagónů       | `délka_km · rent_price(vagón) · početVagónů`              |
+| energie a trakce                 | `délka_km · hrubáHmotnost · 0,12 Kč/(t·km)`               |
+| lokomotiva (maximum)             | `max(fixed_rent_price)` přes všechny lokomotivy           |
+| **celková maximální možná cena** | součet všech složek                                       |
 
 - Každá složka se zaokrouhlí na haléře (`BigDecimal`, `HALF_UP`), v databázi je cena uložena
   jako `numeric(12, 2)`.
@@ -421,8 +438,8 @@ konečnáCena = (total_price − locomotive_price) + cenaLokomotivyNaObjednávku
 ```
 
 Zvolená lokomotiva je nejlevnější, která soupravu utáhne. Její cena tedy nepřesáhne cenu
-nejdražší lokomotivy a dělí se nejméně jednou objednávkou. **Konečná cena proto nikdy
-nepřesáhne maximální cenu, kterou zákazník viděl při objednání.**
+nejdražší lokomotivy a dělí se nejméně jednou objednávkou. Konečná cena proto nikdy
+nepřesáhne maximální cenu, kterou zákazník viděl při objednání.
 
 #### Příklad
 
@@ -450,7 +467,7 @@ s tažnou silou ≥ 2 300 t je TRAXX F140 MS (38 000 Kč). Na každou objednávk
 
 Spojování (sestavování vlaků) provádí `TrainAssemblyServiceImpl.assembleTrains()`. Spouští ho:
 
-- plánovač **jednou za 24 h** (poprvé 1 min po startu serveru),
+- plánovač jednou za hodinu (poprvé 1 min po startu serveru),
 - administrátor tlačítkem *Aktualizovat spojení vlaků* (`POST /api/train-sets/assemble`).
 
 Celý běh probíhá v jedné transakci. Objednávky ve stavu `IN_QUEUE` se načtou se zámkem
@@ -476,7 +493,7 @@ nejpozdějšíOdjezd(o) = preferredArrival(o) − T
 ```
 
 Odjezd vlaku v tomto okně zaručí, že vlak neodjede před preferovaným odjezdem a dorazí
-nejpozději v preferovaný příjezd. Okno skupiny objednávek je **průnikem** oken jejích členů.
+nejpozději v preferovaný příjezd. Okno skupiny objednávek je průnikem oken jejích členů.
 
 #### Algoritmus
 
@@ -525,21 +542,21 @@ po potvrzení transakce: e-maily „potvrzeno“ / „nelze zrealizovat“
 
 #### Zdůvodnění návrhu
 
-- **Seskupení podle stejné trasy.** Vlak jede z jedné stanice do druhé a všechny objednávky
+- **Seskupení podle stejné trasy:** Vlak jede z jedné stanice do druhé a všechny objednávky
   ve vlaku mají stejný začátek i konec. Protože pgRouting vrací pro stejnou dvojici stanic
   stejnou trasu, stačí porovnat uložený sled uzlů.
-- **Řazení podle preferovaného odjezdu.** Objednávky, které spěchají nejvíc, se zpracují jako
+- **Řazení podle preferovaného odjezdu:** Objednávky, které spěchají nejvíc, se zpracují jako
   první a kandidáti s blízkými termíny mají největší šanci na neprázdný průnik oken.
-- **Hladový přístup (first-fit).** Optimální rozdělení objednávek do vlaků je varianta
+- **Hladový přístup (first-fit):** Optimální rozdělení objednávek do vlaků je varianta
   bin-packingu (NP-těžká úloha) s časovými okny. Hladová heuristika má složitost O(n²) na
   trasu, je deterministická a pro reálné počty objednávek dává rozumné výsledky.
-- **Práh vytížení + naléhavost.** Vlak se nevypraví hned s první objednávkou. Čeká se,
+- **Práh vytížení + naléhavost:** Vlak se nevypraví hned s první objednávkou. Čeká se,
   dokud se nenaplní aspoň ze 70 %, aby se cena lokomotivy rozdělila mezi víc zákazníků.
   Nejpozději 72 h před preferovaným odjezdem ale objednávka odjede vždy. Protože se objednává
   aspoň 7 dní dopředu, má každá objednávka aspoň ~4 dny na spojení s dalšími.
-- **Nejlevnější vhodná lokomotiva.** Lokomotivy jsou seřazené podle ceny a vybere se první,
+- **Nejlevnější vhodná lokomotiva:** Lokomotivy jsou seřazené podle ceny a vybere se první,
   která utáhne hrubou hmotnost celé soupravy.
-- **Rovnoměrné dělení ceny lokomotivy.** Dělení rovným dílem je jednoduché a pro zákazníka
+- **Rovnoměrné dělení ceny lokomotivy:** Dělení rovným dílem je jednoduché a pro zákazníka
   předvídatelné: čím víc objednávek, tím levněji.
 
 #### Příklad
@@ -707,7 +724,7 @@ cd web && npm install && npm start  # http://localhost:4200
 | PostgreSQL  | 127.0.0.1:5432, db `feicargo`    | `app` / `password`                   |
 | Mailpit     | http://localhost:8025            |                                      |
 
-- `make down` zastaví kontejnery a **smaže databázi** (volumes).
+- `make down` zastaví kontejnery a smaže databázi (volumes).
 - Keycloak běží bez perzistence a realm se při každém startu importuje z
   `keycloak/realm-feicargo.json`. Změny se proto dělají v tomto souboru.
 - Migrace se nikdy needitují zpětně, každá změna je nový soubor
@@ -733,17 +750,17 @@ cd web && npm install && npm start  # http://localhost:4200
 
 ## 14. Omezení a možná rozšíření
 
-- **Spojují se jen objednávky se shodnou trasou.** Objednávky s trasou ležící *na trase* jiné
+- **Spojují se jen objednávky se shodnou trasou:** Objednávky s trasou ležící *na trase* jiné
   (např. Pardubice → Ostrava ve vlaku Praha → Ostrava) se nespojují. Rozšířením by bylo
   porovnávání podposloupností uzlů a vlak s mezizastávkami.
 - **Hladová heuristika** nehledá globálně optimální rozdělení objednávek. Pro větší objemy lze
   zvážit ILP/CP solver (např. OR-Tools).
-- **Jeden typ vagónu na typ nákladu.** Výběr by mohl minimalizovat cenu mezi více vhodnými
+- **Jeden typ vagónu na typ nákladu:** Výběr by mohl minimalizovat cenu mezi více vhodnými
   typy a hlídat i `gross_weight_limit` vagónu, který se zatím nepoužívá.
 - **Jízdní doba** se odhaduje konstantní průměrnou rychlostí 60 km/h. Neberou se v úvahu
   maximální rychlost lokomotivy, traťové rychlosti ani kapacita tratí a lokomotiv (každý vlak
   dostane lokomotivu bez ohledu na to, zda je v daném čase volná).
-- **Graf je neorientovaný a bez omezení.** Neuvažuje elektrifikaci, rozchod (úzkorozchodné
+- **Graf je neorientovaný a bez omezení:** Neuvažuje elektrifikaci, rozchod (úzkorozchodné
   tratě jsou v grafu spolu s normálními), sklonové poměry ani zákazy pro nákladní dopravu.
 - `find_shortest_path` sestavuje pro pgRouting graf celé sítě při každém volání. Pro vyšší
   zátěž by pomohla cache tras mezi dvojicemi stanic nebo předpočítané kontrakční hierarchie

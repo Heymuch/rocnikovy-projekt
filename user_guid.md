@@ -44,7 +44,7 @@ Aplikace běží v prohlížeči (při lokálním spuštění na `http://localho
 veřejná. Ostatní stránky vyžadují přihlášení.
 
 1. Klikněte vpravo nahoře na **Přihlásit se**.
-2. Otevře se přihlašovací stránka (Keycloak). Zadejte uživatelské jméno **nebo** e-mail a heslo.
+2. Otevře se přihlašovací stránka (Keycloak). Zadejte uživatelské jméno nebo e-mail a heslo.
 3. Po přihlášení se vrátíte do aplikace, a pokud jste předtím otevřeli chráněnou stránku, rovnou
    na ni.
 
@@ -61,7 +61,7 @@ Na přihlašovací stránce je odkaz na registraci. Každý nově registrovaný 
 
 ### Testovací účty (lokální vývojové prostředí)
 
-Heslo všech účtů je `password`.
+Heslo všech účtů je `Password123!`.
 
 | Jméno            | E-mail                         | Role          |
 |------------------|--------------------------------|---------------|
@@ -118,12 +118,12 @@ Typ zboží určuje, jaký vagón se použije (viz [3.2](#32-souhrn-a-kalkulace-
 
 #### Termíny přepravy
 
-| Pole                   | Pravidla                                                         |
-|------------------------|------------------------------------------------------------------|
-| **Preferovaný odjezd** | datum a čas, **nejdříve za 7 dní** (počítáno od dnešní půlnoci) |
-| **Preferovaný příjezd**| datum a čas, **alespoň 3 dny po** preferovaném odjezdu          |
+| Pole                   | Pravidla                                                 |
+|------------------------|----------------------------------------------------------|
+| **Preferovaný odjezd** | datum a čas, nejdříve za 7 dní (počítáno od dnešní půlnoci) |
+| **Preferovaný příjezd**| datum a čas, alespoň 3 dny po preferovaném odjezdu      |
 
-Termíny vymezují **časové okno**, ve kterém má přeprava proběhnout. Vlak neodjede dřív než
+Termíny vymezují časové okno, ve kterém má přeprava proběhnout. Vlak neodjede dřív než
 v preferovaný odjezd a dorazí nejpozději v preferovaný příjezd. Čím širší okno zadáte, tím
 větší je šance, že se objednávka spojí s dalšími do společného vlaku a cena klesne.
 
@@ -160,14 +160,14 @@ Po výpočtu se zobrazí **Souhrn objednávky**. Ještě nic není objednáno. S
 
 **Kalkulace ceny**
 
-| Položka                          | Význam                                                       |
-|----------------------------------|--------------------------------------------------------------|
-| Fixní pronájem vagónů            | jednorázový poplatek za každý vagón                          |
-| Variabilní pronájem vagónů       | cena za km × počet vagónů                                    |
-| Celkem za vagóny                 | součet dvou předchozích řádků                                |
-| Energie a trakce                 | podle vzdálenosti a celkové hmotnosti (náklad + vagóny)      |
-| Fixní cena lokomotivy (max.)     | cena **nejdražší** lokomotivy, jako by váš náklad jel sám    |
-| **Celková maximální cena**       | nejvyšší částka, kterou za přepravu zaplatíte                |
+| Položka                          | Význam                                                  |
+|----------------------------------|---------------------------------------------------------|
+| Fixní pronájem vagónů            | jednorázový poplatek za každý vagón                     |
+| Variabilní pronájem vagónů       | cena za km × počet vagónů                               |
+| Celkem za vagóny                 | součet dvou předchozích řádků                           |
+| Energie a trakce                 | podle vzdálenosti a celkové hmotnosti (náklad + vagóny) |
+| Fixní cena lokomotivy (max.)     | cena nejdražší lokomotivy, jako by váš náklad jel sám   |
+| **Celková maximální možná cena** | nejvyšší možná částka, kterou za přepravu zaplatíte     |
 
 Pak můžete:
 
@@ -175,23 +175,23 @@ Pak můžete:
 - **Objednat**: odeslat objednávku. Dostane označení `ORD-XXXXXXXX`, přejde do stavu
   **Čeká ve frontě** a přijde vám potvrzovací e-mail.
 
-> Pokud mezi stanicemi nevede po železnici žádná trasa, výpočet skončí hláškou *„Zadané údaje
-> nelze zpracovat. Zkontrolujte stanice – mezi nimi nemusí vést trasa.“* Zvolte jinou stanici.
+Pokud mezi stanicemi nevede po železnici žádná trasa, výpočet skončí hláškou *„Zadané údaje
+nelze zpracovat. Zkontrolujte stanice – mezi nimi nemusí vést trasa.“* Zvolte jinou stanici.
 
 ### 3.3 Přehled objednávek
 
 **Přehled objednávek** ukazuje všechny vaše objednávky v tabulce:
 
-| Sloupec            | Obsah                                                              |
-|--------------------|--------------------------------------------------------------------|
-| Označení           | kód objednávky (`ORD-…`)                                           |
-| Název              | váš název objednávky                                               |
-| Stav               | barevně odlišený stav (viz [3.7](#37-stavy-objednávky))            |
-| Typ zboží          |                                                                    |
-| Trasa              | výchozí → cílová stanice                                           |
+| Sloupec            | Obsah                                                                                  |
+|--------------------|----------------------------------------------------------------------------------------|
+| Označení           | kód objednávky (`ORD-…`)                                                               |
+| Název              | váš název objednávky                                                                   |
+| Stav               | barevně odlišený stav (viz [3.7](#37-stavy-objednávky))                                |
+| Typ zboží          | typ zboží                                                                              |
+| Trasa              | výchozí → cílová stanice                                                               |
 | Odjezd / Příjezd   | termíny vlaku; dokud vlak není přidělen, preferované termíny s poznámkou „preferovaný“ |
 
-Kliknutím na řádek otevřete detail.
+Kliknutím na řádek otevřete detail příslušné objednávky.
 
 ### 3.4 Detail objednávky
 
@@ -223,8 +223,8 @@ Zvláštní pravidlo pro termín odjezdu: pokud do původního preferovaného od
 7 dní, můžete ho ponechat nebo posunout na pozdější dobu, ale ne dříve. Formulář na to
 upozorní.
 
-> Systém sestavuje vlaky průběžně. Pokud se objednávka mezitím dostala do vlaku, uložení
-> skončí hláškou *„Objednávku již nelze upravit – mezitím byla potvrzena.“*
+Systém sestavuje vlaky průběžně. Pokud se objednávka mezitím dostala do vlaku, uložení
+skončí hláškou *„Objednávku již nelze upravit – mezitím byla potvrzena.“*
 
 ### 3.6 Zrušení objednávky
 
@@ -255,11 +255,11 @@ stateDiagram-v2
 | Stav                  | Kód          | Význam                                                                         | Úprava / zrušení |
 |-----------------------|--------------|--------------------------------------------------------------------------------|:----------------:|
 | **Čeká ve frontě**    | `IN_QUEUE`   | objednávka čeká na zařazení do vlaku, cena je zatím maximální                  |        ✔         |
-| **Potvrzená**         | `CONFIRMED`  | objednávka je ve vlaku, termíny i konečná cena jsou známé                      |                  |
-| **V přepravě**        | `IN_TRANSIT` | vlak odjel                                                                     |                  |
-| **Dokončená**         | `DELIVERED`  | vlak dorazil do cílové stanice                                                 |                  |
-| **Nelze zrealizovat** | `EXPIRED`    | přepravu nelze uskutečnit (viz níže)                                           |                  |
-| **Zrušená**           | `CANCELLED`  | objednávku zrušil zákazník nebo administrátor                                  |                  |
+| **Potvrzená**         | `CONFIRMED`  | objednávka je ve vlaku, termíny i konečná cena jsou známé                      |        ✘         |
+| **V přepravě**        | `IN_TRANSIT` | vlak odjel                                                                     |        ✘         |
+| **Dokončená**         | `DELIVERED`  | vlak dorazil do cílové stanice                                                 |        ✘         |
+| **Nelze zrealizovat** | `EXPIRED`    | přepravu nelze uskutečnit (viz níže)                                           |        ✘         |
+| **Zrušená**           | `CANCELLED`  | objednávku zrušil zákazník nebo administrátor                                  |        ✘         |
 
 Objednávka skončí ve stavu **Nelze zrealizovat**, když:
 
@@ -272,17 +272,17 @@ Za objednávky ve stavu *Nelze zrealizovat* a *Zrušená* se neplatí.
 ### 3.8 Jak vzniká konečná cena
 
 Při objednání se počítá s tím, že váš náklad pojede sám a potáhne ho nejdražší lokomotiva.
-Proto se zobrazuje **maximální** cena.
+Proto se zobrazuje maximální cena.
 
-Systém pak hledá další objednávky se **stejnou trasou** a **překrývajícím se časovým oknem**
-a spojuje je do jednoho vlaku. Pro vlak vybere **nejlevnější lokomotivu**, která utáhne celou
-soupravu, a její cenu **rozdělí rovným dílem** mezi všechny objednávky ve vlaku. Ostatní
+Systém pak hledá další objednávky se stejnou trasou a překrývajícím se časovým oknem
+a spojuje je do jednoho vlaku. Pro vlak vybere nejlevnější lokomotivu, která utáhne celou
+soupravu, a její cenu rozdělí rovným dílem mezi všechny objednávky ve vlaku. Ostatní
 položky (vagóny, energie) se nemění.
 
-**Konečná cena proto nikdy nepřesáhne maximální cenu.** Obvykle je nižší, a to tím víc, čím víc
+Konečná cena proto nikdy nepřesáhne maximální cenu. Obvykle je nižší, a to tím víc, čím víc
 objednávek jede ve stejném vlaku.
 
-*Příklad:* maximální cena 98 094 Kč obsahuje 48 000 Kč za nejdražší lokomotivu. Pokud pojede
+**Příklad:** maximální cena 98 094 Kč obsahuje 48 000 Kč za nejdražší lokomotivu. Pokud pojede
 objednávka ve vlaku se dvěma dalšími a postačí lokomotiva za 38 000 Kč, připadne na ni
 12 666,67 Kč. Konečná cena je 98 094 − 48 000 + 12 666,67 = **62 760,67 Kč**.
 
@@ -306,8 +306,8 @@ Na e-mail z vašeho účtu přijde zpráva při každé důležité události:
 | příjezd vlaku (Dokončená)                 | termín dokončení vykládky                               |
 | objednávku nelze splnit (Nelze zrealizovat)| důvod                                                  |
 
-> V lokálním vývojovém prostředí se e-maily skutečně neodesílají. Zachytává je Mailpit
-> a najdete je na `http://localhost:8025`.
+V lokálním vývojovém prostředí se e-maily skutečně neodesílají. Zachytává je Mailpit
+a najdete je na `http://localhost:8025`.
 
 ---
 
@@ -321,7 +321,7 @@ protože ty zakládají jen zákazníci.
 Funguje stejně jako u zákazníka (viz [3.3](#33-přehled-objednávek)–[3.6](#36-zrušení-objednávky)),
 s těmito rozdíly:
 
-- tabulka obsahuje objednávky **všech** zákazníků a má navíc sloupec **Uživatel**,
+- tabulka obsahuje objednávky všech zákazníků a má navíc sloupec **Uživatel**,
 - detail objednávky ukazuje **Zadavatele** a **Přiřazený vlak** (nebo „Nepřiřazeno“),
 - administrátor může upravit nebo zrušit objednávku kteréhokoli zákazníka, ale také jen ve
   stavu *Čeká ve frontě*.
@@ -340,11 +340,11 @@ s těmito rozdíly:
 
 #### Tlačítko „Aktualizovat spojení vlaků“
 
-Systém sestavuje vlaky automaticky **jednou za 24 hodin** (poprvé minutu po startu serveru).
+Systém sestavuje vlaky automaticky jednou za hodinu (poprvé minutu po startu serveru).
 Tlačítkem **Aktualizovat spojení vlaků** spustíte sestavení hned. Po doběhnutí se zobrazí
 výsledek, například:
 
-> *Sestaveno vlaků: 2, přiřazeno objednávek: 5. Nové soupravy: TRAIN-2026-3F9A1C, TRAIN-2026-77B0E2*
+*Sestaveno vlaků: 2, přiřazeno objednávek: 5. Nové soupravy: TRAIN-2026-3F9A1C, TRAIN-2026-77B0E2*
 
 nebo *„Žádné nové vlaky nebylo možné sestavit.“*. To nastane, když ve frontě nejsou objednávky,
 které by už měly odjet nebo dostatečně naplnily vlak.
@@ -369,15 +369,15 @@ Kliknutím na vlak otevřete detail:
 
 **Přehled uživatelů** obsahuje všechny uživatele, kteří se do aplikace někdy přihlásili:
 
-| Sloupec            | Obsah                                                                  |
-|--------------------|------------------------------------------------------------------------|
-| Uživatelské jméno  |                                                                        |
-| E-mail             |                                                                        |
-| Počet objednávek   | všechny objednávky uživatele                                           |
-| Celková útrata     | součet cen objednávek kromě zrušených a nezrealizovaných               |
-| Poslední aktivita  | kdy uživatel naposledy vytvořil objednávku                             |
-| Stav               | **Aktivní** / **Blokován**                                             |
-| Akce               | **Blokovat** / **Odblokovat**                                          |
+| Sloupec            | Obsah                                                    |
+|--------------------|----------------------------------------------------------|
+| Uživatelské jméno  | uživatelské jméno                                        |
+| E-mail             | e-mail uživatele                                         |
+| Počet objednávek   | všechny objednávky uživatele                             |
+| Celková útrata     | součet cen objednávek kromě zrušených a nezrealizovaných |
+| Poslední aktivita  | kdy uživatel naposledy vytvořil objednávku               |
+| Stav               | **Aktivní** / **Blokován**                               |
+| Akce               | **Blokovat** / **Odblokovat**                            |
 
 Zablokovaný uživatel se nemůže přihlásit. Pokud je zrovna přihlášený, server odmítne už jeho
 další požadavek a aplikace ukáže hlášku *„Váš účet byl zablokován. Pro odblokování
@@ -411,7 +411,7 @@ překrývají a které společně utáhne jedna lokomotiva.
 |--------------------------------------------------------------------------|--------------------------------------------------------------------|
 | *Zadané údaje nelze zpracovat. Zkontrolujte stanice…*                   | mezi stanicemi nevede trasa nebo jsou údaje neplatné, změňte stanici |
 | *Objednávku již nelze upravit – mezitím byla potvrzena.*                | objednávka je už ve vlaku, vraťte se na detail                     |
-| *Objednávku už nelze zrušit – mezitím byla potvrzena.*                  | dtto                                                               |
+| *Objednávku už nelze zrušit – mezitím byla potvrzena.*                  | objednávka je už ve vlaku, vraťte se na detail                                                               |
 | *Objednávky mohou vytvářet jen zákazníci.*                              | přihlaste se zákaznickým účtem                                     |
 | *K této objednávce nemáte přístup.*                                     | objednávka patří jinému zákazníkovi                                |
 | *Vaše přihlášení vypršelo. Přihlaste se prosím znovu.*                  | klikněte na **Přihlásit se**                                       |
