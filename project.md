@@ -760,6 +760,9 @@ cd web && npm install && npm start  # http://localhost:4200
 | server   | JUnit, Testcontainers (PostgreSQL + pgRouting), vlastní vydavatel testovacích JWT | `cd server && ./gradlew test` |
 | web      | Vitest (`@angular/build:unit-test`)         | `cd web && npm test`            |
 
+- **Jednotkové testy serveru** ověřují doménovou logiku (validace, ceny, skládání vlaků,
+  synchronizace stavů, e-maily, Keycloak) bez databáze a kontejnerů; repozitáře a služby
+  nahrazují třídy z `util/InMemoryRepositories.kt` a `util/FakeServices.kt`.
 - **Repozitářové testy** (`ExposedRepositoryTest`) běží proti skutečné databázi
   v kontejneru se stejnými migracemi.
 - **E2E testy API** (`E2ETest`) spouští aplikaci Ktor s testovacími tokeny (`TestTokenIssuer`,

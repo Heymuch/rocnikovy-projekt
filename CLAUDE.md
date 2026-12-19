@@ -71,8 +71,9 @@ Swagger UI: http://localhost:8080/docs/swagger (basic auth `swagger` / `password
 
 ### Tests
 
-Tests run against a real pgRouting container (Testcontainers) with the production migrations, including the seed data. With Podman, its socket must be running and `DOCKER_HOST` must point to it (`unix:///run/user/<uid>/podman/podman.sock`). The compose stack is not needed.
+Repository and E2E tests run against a real pgRouting container (Testcontainers) with the production migrations, including the seed data. With Podman, its socket must be running and `DOCKER_HOST` must point to it (`unix:///run/user/<uid>/podman/podman.sock`). The compose stack is not needed.
 
+- Unit tests (services, use cases, validation, e-mail templates) need no container: `runBlocking<Unit> { }` with the fakes from `util/InMemoryRepositories.kt` and `util/FakeServices.kt` and entities from `util/SampleData.kt`; no mocking library. `FakeTransactionManager` fails the test when a repository is called outside of a transaction, or an e-mail, Keycloak or order calculation inside of one.
 - `ExposedRepositoryTest` → `repositoryTest { }`: each test is rolled back.
 - `E2ETest` → `e2eTest { client -> }`: starts the whole application without the scheduler, with `FakeKeycloak`, `TestTokenIssuer` and `TestEmailSender`; afterwards the tables listed in `TestDatabase.mutableTables` are restored. Add a table there if the application starts writing to it.
 - `TestData.kt` holds IDs of seeded stations, orders and train sets from `V01_00_80__insert_complex_test_data.sql`. Those rows have fixed calendar dates, so derive time-sensitive test input from `daysFromNow()`.
