@@ -1,13 +1,16 @@
+.env:
+	@cp .env.example .env;
+
 .PHONY: up
-up:
+up: .env
 	@podman compose up --build;
 
 .PHONY: infra
-infra:
+infra: .env
 	@podman compose up postgres pgadmin keycloak mailpit;
 
 .PHONY: down
-down:
+down: .env
 	@podman compose down --volumes;
 
 .PHONY: init_server

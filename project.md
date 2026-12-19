@@ -708,6 +708,10 @@ Celá aplikace v kontejnerech vyžaduje jen Podman (+ podman-compose):
 make up     # sestaví obrazy serveru a webu a spustí vše, aplikace běží na http://localhost:4200 a https://localhost:4443
 ```
 
+Porty, hesla a další nastavení kontejnerů jsou v souboru `.env` (mimo git). Při prvním spuštění ho
+`make` vytvoří z `.env.example`; při volání `podman compose` napřímo je potřeba ho nejdřív zkopírovat.
+`docker-compose.yml` výchozí hodnoty nemá a bez nastavené proměnné skončí chybou.
+
 Při prvním startu server nahrává data do databáze (~90 MB SQL), do té doby API vrací `502`.
 Web v kontejneru obsluhuje nginx (`web/nginx.conf.template`), který předává `/api` serveru.
 Po změně kódu je potřeba `make up` spustit znovu.
